@@ -1,0 +1,221 @@
+{
+  "id": "2026-11-30-223805",
+  "generated_at": "2026-11-30T19:38:05.26003Z",
+  "language": "en",
+  "pages": [
+    {
+      "slug": "1-overview",
+      "title": "Overview",
+      "file": "1-overview.md",
+      "section": "Get Started",
+      "level": "Beginner"
+    },
+    {
+      "slug": "2-quick-start",
+      "title": "Quick Start",
+      "file": "2-quick-start.md",
+      "section": "Get Started",
+      "level": "Beginner"
+    },
+    {
+      "slug": "3-integrating-with-zuraffa-subscriptions",
+      "title": "Integrating with Zuraffa Subscriptions",
+      "file": "3-integrating-with-zuraffa-subscriptions.md",
+      "section": "Get Started",
+      "group": "Core Usage and Integration",
+      "level": "Beginner"
+    },
+    {
+      "slug": "4-dependency-injection-and-platform-registration",
+      "title": "Dependency Injection and Platform Registration",
+      "file": "4-dependency-injection-and-platform-registration.md",
+      "section": "Get Started",
+      "group": "Core Usage and Integration",
+      "level": "Beginner"
+    },
+    {
+      "slug": "5-querying-products-and-launching-purchases",
+      "title": "Querying Products and Launching Purchases",
+      "file": "5-querying-products-and-launching-purchases.md",
+      "section": "Get Started",
+      "group": "Core Usage and Integration",
+      "level": "Beginner"
+    },
+    {
+      "slug": "6-restoring-and-finishing-transactions",
+      "title": "Restoring and Finishing Transactions",
+      "file": "6-restoring-and-finishing-transactions.md",
+      "section": "Get Started",
+      "group": "Core Usage and Integration",
+      "level": "Beginner"
+    },
+    {
+      "slug": "7-local-development-and-monorepo-linking",
+      "title": "Local Development and Monorepo Linking",
+      "file": "7-local-development-and-monorepo-linking.md",
+      "section": "Get Started",
+      "group": "Development Environment and Quality Gates",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "8-running-tests-and-mutation-verification",
+      "title": "Running Tests and Mutation Verification",
+      "file": "8-running-tests-and-mutation-verification.md",
+      "section": "Get Started",
+      "group": "Development Environment and Quality Gates",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "9-spec-driven-development-and-tdd-workflow",
+      "title": "Spec-Driven Development and TDD Workflow",
+      "file": "9-spec-driven-development-and-tdd-workflow.md",
+      "section": "Get Started",
+      "group": "Development Environment and Quality Gates",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "10-federated-package-topology-and-acyclic-dependencies",
+      "title": "Federated Package Topology and Acyclic Dependencies",
+      "file": "10-federated-package-topology-and-acyclic-dependencies.md",
+      "section": "Deep Dive",
+      "group": "Architecture and Design Philosophy",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "11-hexagonal-architecture-and-dual-port-seams",
+      "title": "Hexagonal Architecture and Dual Port Seams",
+      "file": "11-hexagonal-architecture-and-dual-port-seams.md",
+      "section": "Deep Dive",
+      "group": "Architecture and Design Philosophy",
+      "level": "Advanced"
+    },
+    {
+      "slug": "12-lazy-store-resolution-and-unwired-port-safeguards",
+      "title": "Lazy Store Resolution and Unwired Port Safeguards",
+      "file": "12-lazy-store-resolution-and-unwired-port-safeguards.md",
+      "section": "Deep Dive",
+      "group": "Architecture and Design Philosophy",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "13-purchase-domain-entities-and-value-objects",
+      "title": "Purchase Domain Entities and Value Objects",
+      "file": "13-purchase-domain-entities-and-value-objects.md",
+      "section": "Deep Dive",
+      "group": "Domain Model and Error Taxonomy",
+      "level": "Beginner"
+    },
+    {
+      "slug": "14-typed-failure-taxonomy-and-error-translation",
+      "title": "Typed Failure Taxonomy and Error Translation",
+      "file": "14-typed-failure-taxonomy-and-error-translation.md",
+      "section": "Deep Dive",
+      "group": "Domain Model and Error Taxonomy",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "15-subscription-entitlement-mapping-and-billing-periods",
+      "title": "Subscription Entitlement Mapping and Billing Periods",
+      "file": "15-subscription-entitlement-mapping-and-billing-periods.md",
+      "section": "Deep Dive",
+      "group": "Domain Model and Error Taxonomy",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "16-store-client-transport-and-in-app-purchase-adapter",
+      "title": "Store Client Transport and In-App Purchase Adapter",
+      "file": "16-store-client-transport-and-in-app-purchase-adapter.md",
+      "section": "Deep Dive",
+      "group": "Platform Store Core and Event Orchestration",
+      "level": "Advanced"
+    },
+    {
+      "slug": "17-sequence-guarded-event-queue-and-race-prevention",
+      "title": "Sequence-Guarded Event Queue and Race Prevention",
+      "file": "17-sequence-guarded-event-queue-and-race-prevention.md",
+      "section": "Deep Dive",
+      "group": "Platform Store Core and Event Orchestration",
+      "level": "Advanced"
+    },
+    {
+      "slug": "18-terminal-purchase-waiting-and-quiet-window-restore-flow",
+      "title": "Terminal Purchase Waiting and Quiet-Window Restore Flow",
+      "file": "18-terminal-purchase-waiting-and-quiet-window-restore-flow.md",
+      "section": "Deep Dive",
+      "group": "Platform Store Core and Event Orchestration",
+      "level": "Advanced"
+    },
+    {
+      "slug": "19-platform-dialect-seams-and-iso-8601-period-resolution",
+      "title": "Platform Dialect Seams and ISO-8601 Period Resolution",
+      "file": "19-platform-dialect-seams-and-iso-8601-period-resolution.md",
+      "section": "Deep Dive",
+      "group": "Platform Store Core and Event Orchestration",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "20-storekit-integration-on-ios-and-macos",
+      "title": "StoreKit Integration on iOS and macOS",
+      "file": "20-storekit-integration-on-ios-and-macos.md",
+      "section": "Deep Dive",
+      "group": "Native Store Adapters and Platform Dialects",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "21-play-billing-integration-on-android",
+      "title": "Play Billing Integration on Android",
+      "file": "21-play-billing-integration-on-android.md",
+      "section": "Deep Dive",
+      "group": "Native Store Adapters and Platform Dialects",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "22-subscription-plan-changes-and-proration-handling",
+      "title": "Subscription Plan Changes and Proration Handling",
+      "file": "22-subscription-plan-changes-and-proration-handling.md",
+      "section": "Deep Dive",
+      "group": "Native Store Adapters and Platform Dialects",
+      "level": "Advanced"
+    },
+    {
+      "slug": "23-native-error-mapping-and-platform-exceptions",
+      "title": "Native Error Mapping and Platform Exceptions",
+      "file": "23-native-error-mapping-and-platform-exceptions.md",
+      "section": "Deep Dive",
+      "group": "Native Store Adapters and Platform Dialects",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "24-test-doubles-and-scriptable-seams",
+      "title": "Test Doubles and Scriptable Seams",
+      "file": "24-test-doubles-and-scriptable-seams.md",
+      "section": "Deep Dive",
+      "group": "Testing, Tooling, and Release Pipeline",
+      "level": "Beginner"
+    },
+    {
+      "slug": "25-tdd-harness-and-seam-wiring-scripts",
+      "title": "TDD Harness and Seam Wiring Scripts",
+      "file": "25-tdd-harness-and-seam-wiring-scripts.md",
+      "section": "Deep Dive",
+      "group": "Testing, Tooling, and Release Pipeline",
+      "level": "Advanced"
+    },
+    {
+      "slug": "26-federated-publishing-and-version-alignment",
+      "title": "Federated Publishing and Version Alignment",
+      "file": "26-federated-publishing-and-version-alignment.md",
+      "section": "Deep Dive",
+      "group": "Testing, Tooling, and Release Pipeline",
+      "level": "Advanced"
+    },
+    {
+      "slug": "27-fleet-governance-and-contribution-rules",
+      "title": "Fleet Governance and Contribution Rules",
+      "file": "27-fleet-governance-and-contribution-rules.md",
+      "section": "Deep Dive",
+      "group": "Testing, Tooling, and Release Pipeline",
+      "level": "Intermediate"
+    }
+  ]
+}
