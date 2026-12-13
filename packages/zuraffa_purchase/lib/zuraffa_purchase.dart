@@ -25,13 +25,20 @@
 library;
 
 export 'src/catalog_product.dart';
+export 'src/entitlement_document.dart';
+export 'src/entitlement_projection.dart';
+export 'src/migration.dart';
+export 'src/mock_purchase_store.dart';
 export 'src/di.dart';
 export 'src/purchase_exception.dart';
 export 'src/purchase_intent.dart';
+export 'src/purchase_journal.dart';
 export 'src/purchase_outcome.dart';
 export 'src/purchase_port.dart';
 export 'src/purchase_service.dart';
 export 'src/purchase_status.dart';
+export 'src/purchase_telemetry.dart';
+export 'src/purchase_store_adapter.dart';
 export 'src/purchase_subscription_store.dart';
 export 'src/recording_store_api.dart';
 export 'src/scripted_purchase_port.dart';

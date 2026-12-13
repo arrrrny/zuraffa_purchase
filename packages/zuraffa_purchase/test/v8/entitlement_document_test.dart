@@ -1,0 +1,141 @@
+import 'dart:convert';
+
+import 'package:test/test.dart';
+import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
+    show EntitlementState;
+
+void main() {
+  group('EntitlementDocument', () {
+    test('a grant adds the entry and stamps exactly its leaves as changed', () {
+      final empty = EntitlementDocument.empty('user-1', now: 10);
+      final granted = empty.apply(
+        const GrantEntitlement(
+          productId: 'pro.monthly',
+          grantedAt: 1000,
+          expiresAt: 5000,
+        ),
+      );
+
+      expect(granted.entries.keys, ['pro.monthly']);
+      expect(granted.grants('pro.monthly'), isTrue);
+      expect(granted.revision, empty.revision + 1);
+      expect(granted.generatedAt, greaterThanOrEqualTo(empty.generatedAt));
+      expect(granted.changedLeavesFrom(empty), {
+        const EntitlementLeaf('pro.monthly', EntitlementField.presence),
+        const EntitlementLeaf('pro.monthly', EntitlementField.state),
+        const EntitlementLeaf('pro.monthly', EntitlementField.grantedAt),
+        const EntitlementLeaf('pro.monthly', EntitlementField.expiresAt),
+      });
+    });
+
+    test('a patch that changes nothing keeps the revision', () {
+      const grant = GrantEntitlement(
+        productId: 'pro.monthly',
+        grantedAt: 1000,
+        expiresAt: 5000,
+      );
+      final granted = EntitlementDocument.empty('user-1').apply(grant);
+      final again = granted.apply(grant);
+
+      expect(again.revision, granted.revision);
+      expect(again.changedLeavesFrom(granted), isEmpty);
+      expect(again, granted);
+    });
+
+    test('a revoke flips the state to revoked and keeps the entry', () {
+      final granted = EntitlementDocument.empty('user-1').apply(
+        const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1000),
+      );
+      final revoked = granted.apply(
+        const RevokeEntitlement(productId: 'pro.monthly'),
+      );
+
+      expect(revoked.entries['pro.monthly']!.state, EntitlementState.revoked);
+      expect(revoked.grants('pro.monthly'), isFalse);
+      expect(revoked.changedLeavesFrom(granted), {
+        const EntitlementLeaf('pro.monthly', EntitlementField.state),
+      });
+    });
+
+    test('an expire flips the state to expired', () {
+      final granted = EntitlementDocument.empty('user-1').apply(
+        const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1000),
+      );
+      final expired = granted.apply(
+        const ExpireEntitlement(productId: 'pro.monthly'),
+      );
+
+      expect(expired.entries['pro.monthly']!.state, EntitlementState.expired);
+      expect(expired.grants('pro.monthly'), isFalse);
+    });
+
+    test('a restore grants every entry it carries', () {
+      final restored = EntitlementDocument.empty('user-1').apply(
+        const RestoreEntitlements([
+          EntitlementEntry(productId: 'pro.monthly', grantedAt: 1),
+          EntitlementEntry(productId: 'pro.yearly', grantedAt: 2),
+        ]),
+      );
+
+      expect(restored.entries.keys.toList()..sort(), [
+        'pro.monthly',
+        'pro.yearly',
+      ]);
+      expect(restored.grants('pro.yearly'), isTrue);
+    });
+
+    test('the wire form is normalized and round-trips', () {
+      final document = EntitlementDocument.empty('user-1')
+          .apply(const GrantEntitlement(productId: 'pro.yearly', grantedAt: 2))
+          .apply(
+            const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1),
+          );
+
+      final wire = document.toWire();
+      final entries = wire['entries']! as Map<String, Object?>;
+      expect(entries.keys.toList(), ['pro.monthly', 'pro.yearly']);
+      expect(EntitlementDocument.fromWire(wire), document);
+    });
+
+    test('nothing in the document carries a receipt or a store payload', () {
+      final document = EntitlementDocument.empty(
+        'user-1',
+      ).apply(const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1));
+
+      final encoded = jsonEncode(document.toWire());
+      for (final forbidden in sensitiveFieldNames) {
+        expect(encoded, isNot(contains(forbidden)));
+      }
+    });
+
+    test('leafValue reads the leaf it names', () {
+      final document = EntitlementDocument.empty('user-1').apply(
+        const GrantEntitlement(
+          productId: 'pro.monthly',
+          grantedAt: 1000,
+          expiresAt: 5000,
+        ),
+      );
+
+      expect(
+        document.leafValue(
+          const EntitlementLeaf('pro.monthly', EntitlementField.state),
+        ),
+        EntitlementState.active,
+      );
+      expect(
+        document.leafValue(
+          const EntitlementLeaf('pro.monthly', EntitlementField.expiresAt),
+        ),
+        5000,
+      );
+      expect(
+        document.leafValue(
+          const EntitlementLeaf('pro.yearly', EntitlementField.presence),
+        ),
+        isFalse,
+      );
+    });
+  });
+}

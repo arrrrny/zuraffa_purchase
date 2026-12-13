@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa/zuraffa.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_purchase_macos/zuraffa_purchase_macos.dart';
 import 'package:zuraffa_purchase_platform/zuraffa_purchase_platform.dart';
@@ -36,24 +35,12 @@ void main() {
       expect(store, isA<StoreApi>());
     });
 
-    test('registers the store on the locator', () {
-      final getIt = GetIt.asNewInstance();
+    test('composes the store into the purchase module', () {
       final store = createMacosPurchaseStore(client: _FakeStoreClient());
+      final module = createMacosPurchaseModule(store: store);
 
-      registerMacosPurchaseDependencies(getIt, store: store);
-
-      expect(getIt.isRegistered<StoreApi>(), isTrue);
-      expect(getIt<StoreApi>(), same(store));
-    });
-
-    test('keeps an already registered store', () {
-      final getIt = GetIt.asNewInstance();
-      final store = createMacosPurchaseStore(client: _FakeStoreClient());
-      getIt.registerSingleton<StoreApi>(store);
-
-      registerMacosPurchaseDependencies(getIt);
-
-      expect(getIt<StoreApi>(), same(store));
+      expect(module.port, isA<StoreApiPurchasePort>());
+      expect(module.subscriptionStore, isA<PurchaseStoreAdapter>());
     });
 
     test('classifies the native failure codes', () {

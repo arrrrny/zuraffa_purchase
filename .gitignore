@@ -10,3 +10,6 @@ mutation-test-report/
 # the same time, so those receipts are either tracked or ignored — never
 # both. They are excluded from the published archive by .pubignore.
 .pub-cache/
+
+# Dev-only family interlink (never committed to pubspecs, never published).
+pubspec_overrides.yaml

@@ -1,3 +1,11 @@
+## 8.0.0-dev.1
+
+- Zuraffa v8 migration (arrrrny/zuraffa_purchase#11):
+  `createMacosPurchaseModule` replaces the GetIt registration and composes
+  the StoreKit store into the family's `PurchaseModule`.
+- Contract tests cover the v8 store adapter's success, cancelled, failed,
+  plan-change-unsupported and store-unavailable paths.
+
 ## 7.6.1 - 2026-11-20
 
 - Fleet alignment to 7.6.1 and pub.dev 160/160 pana compliance.

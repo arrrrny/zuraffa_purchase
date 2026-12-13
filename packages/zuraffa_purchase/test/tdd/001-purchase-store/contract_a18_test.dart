@@ -17,7 +17,6 @@
 library;
 
 import 'package:test/test.dart';
-import 'package:zuraffa/zuraffa.dart';
 import 'package:zuraffa_purchase/tdd/001-purchase-store/contract_a18_subject.dart'
     as subject;
 
@@ -32,7 +31,7 @@ void main() {
         // only — a tearoff of the declared function type is never null; the
         // invocation and the declared outcome are Case 2 and Case 3 (issue
         // #1751).
-        final impl = subject.registerPurchaseDependencies;
+        final impl = subject.purchaseModule;
         expect(
           impl,
           isNotNull,
@@ -48,7 +47,7 @@ void main() {
         // representative argument) PASSES this case: the seam is
         // implemented and validating (issue #1541) — the outcome split is
         // recorded below, never an uncaught error.
-        final Object? outcome = _captured(() => impl(GetIt.asNewInstance()));
+        final Object? outcome = _captured(() => impl());
         expect(
           outcome,
           isNot(isA<UnimplementedError>()),
