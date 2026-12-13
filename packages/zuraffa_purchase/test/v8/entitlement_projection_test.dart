@@ -104,4 +104,74 @@ void main() {
     expect(await handle.changes.first, isTrue);
     addTearDown(handle.close);
   });
+
+  test('a change applied before listen is replayed exactly once', () async {
+    final projection = EntitlementProjection(
+      store: store,
+      initial: EntitlementDocument.empty('user-1'),
+    );
+    final handle = projection.watch(
+      const EntitlementLeaf('pro.monthly', EntitlementField.expiresAt),
+    );
+    projection.apply(
+      const GrantEntitlement(
+        productId: 'pro.monthly',
+        grantedAt: 1,
+        expiresAt: 5000,
+      ),
+    );
+
+    final events = <Object?>[];
+    handle.changes.listen(events.add);
+    await pumpEventQueue();
+
+    expect(events, [5000]);
+    addTearDown(handle.close);
+  });
+
+  test('two watchers of one leaf each get a live subscription', () async {
+    final projection = EntitlementProjection(
+      store: store,
+      initial: EntitlementDocument.empty('user-1'),
+    );
+    const leaf = EntitlementLeaf('pro.monthly', EntitlementField.expiresAt);
+    final first = projection.watch(leaf);
+    final second = projection.watch(leaf);
+    expect(identical(first, second), isFalse);
+
+    final firstEvents = <Object?>[];
+    final secondEvents = <Object?>[];
+    first.changes.listen(firstEvents.add);
+    second.changes.listen(secondEvents.add);
+    await pumpEventQueue();
+    firstEvents.clear();
+    secondEvents.clear();
+
+    projection.apply(
+      const GrantEntitlement(
+        productId: 'pro.monthly',
+        grantedAt: 1,
+        expiresAt: 5000,
+      ),
+    );
+    await pumpEventQueue();
+    expect(firstEvents, [5000]);
+    expect(secondEvents, [5000]);
+
+    await first.close();
+    projection.apply(
+      const GrantEntitlement(
+        productId: 'pro.monthly',
+        grantedAt: 1,
+        expiresAt: 6000,
+      ),
+    );
+    await pumpEventQueue();
+    expect(secondEvents, [5000, 6000]);
+
+    final third = projection.watch(leaf);
+    expect(await third.changes.first, 6000);
+    addTearDown(second.close);
+    addTearDown(third.close);
+  });
 }

@@ -20,15 +20,22 @@ const sensitiveFieldNames = <String>{
   'storePayload',
 };
 
-/// Throws when [fields] carries a sensitive store field.
-void assertNoSensitiveFields(Map<String, Object?> fields) {
-  for (final key in fields.keys) {
-    if (sensitiveFieldNames.contains(key)) {
-      throw ArgumentError.value(
-        key,
-        'fields',
-        'a sensitive store field must not cross the UI/telemetry boundary',
-      );
+/// Throws when [fields] carries a sensitive store field at any depth.
+void assertNoSensitiveFields(Object? fields) {
+  if (fields is Map) {
+    for (final entry in fields.entries) {
+      if (sensitiveFieldNames.contains(entry.key)) {
+        throw ArgumentError.value(
+          entry.key,
+          'fields',
+          'a sensitive store field must not cross the UI/telemetry boundary',
+        );
+      }
+      assertNoSensitiveFields(entry.value);
+    }
+  } else if (fields is Iterable) {
+    for (final value in fields) {
+      assertNoSensitiveFields(value);
     }
   }
 }

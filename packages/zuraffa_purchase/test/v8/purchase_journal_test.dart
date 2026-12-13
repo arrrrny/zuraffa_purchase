@@ -75,5 +75,44 @@ void main() {
     expect(raw, contains('"transactionIds"'));
     expect(raw, contains('tx-1'));
     expect(raw, isNot(contains('receipt')));
+    expect(
+      await File('$path.tmp').exists(),
+      isFalse,
+      reason: 'the journal is renamed into place, not left half-written',
+    );
   });
+
+  test('a failed write does not consume the transaction id', () async {
+    final storage = _FlakyJournalStorage();
+    final journal = await PurchaseJournal.open(storage, userId: 'user-1');
+
+    await expectLater(
+      journal.record(purchase),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(journal.appliedTransactionIds, isEmpty);
+    expect(journal.document.entries, isEmpty);
+
+    final retried = await journal.record(purchase);
+    expect(retried, isNotNull, reason: 'the retry is not a duplicate');
+    expect(storage.data!['transactionIds'], ['tx-1']);
+    expect(journal.appliedTransactionIds, contains('tx-1'));
+    expect(journal.document.entries.keys, ['pro.monthly']);
+  });
+}
+
+/// A storage whose first write fails, then succeeds.
+final class _FlakyJournalStorage implements PurchaseJournalStorage {
+  Map<String, Object?>? data;
+  int _writes = 0;
+
+  @override
+  Future<Map<String, Object?>?> read() async =>
+      data == null ? null : Map<String, Object?>.of(data!);
+
+  @override
+  Future<void> write(Map<String, Object?> data) async {
+    if (++_writes == 1) throw const FileSystemException('disk full');
+    this.data = Map<String, Object?>.of(data);
+  }
 }

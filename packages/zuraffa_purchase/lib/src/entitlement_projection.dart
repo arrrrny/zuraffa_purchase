@@ -10,21 +10,22 @@ import 'entitlement_document.dart';
 ///
 /// [changes] is a single-subscription stream: the first listener receives the
 /// current value, and every later event is a value the leaf actually
-/// changed to.
+/// changed to. Each [EntitlementProjection.watch] call returns its own handle,
+/// so several consumers of the same leaf never share a stream.
 final class EntitlementLeafHandle {
-  EntitlementLeafHandle._(this.leaf, Object? value) : _value = value {
-    _controller.onListen = () {
-      if (_value != null || _hasValue) _controller.add(_value);
-    };
+  EntitlementLeafHandle._(this.leaf, Object? value, this._onClose)
+    : _value = value {
+    _controller.onListen = () => _controller.add(_value);
   }
 
   /// The leaf this handle observes.
   final EntitlementLeaf leaf;
 
   final StreamController<Object?> _controller = StreamController<Object?>();
+  final void Function(EntitlementLeafHandle handle) _onClose;
 
   Object? _value;
-  bool _hasValue = true;
+  bool _closed = false;
 
   /// The latest value of the leaf.
   Object? get value => _value;
@@ -34,12 +35,19 @@ final class EntitlementLeafHandle {
 
   void _emit(Object? value) {
     _value = value;
-    _hasValue = true;
-    if (!_controller.isClosed) _controller.add(value);
+    // A single-subscription controller buffers an add made before anyone
+    // listens; onListen then replays _value once, so buffering here would
+    // deliver that change twice.
+    if (!_closed && _controller.hasListener) _controller.add(value);
   }
 
   /// Ends the subscription.
-  Future<void> close() => _controller.close();
+  Future<void> close() async {
+    if (_closed) return;
+    _closed = true;
+    _onClose(this);
+    await _controller.close();
+  }
 }
 
 /// The reactive entitlement state over a [ZfaStore] backend.
@@ -63,8 +71,8 @@ final class EntitlementProjection {
   /// The store the entitlement rows are persisted through.
   final ZfaStore store;
   final int Function() _now;
-  final Map<EntitlementLeaf, EntitlementLeafHandle> _handles =
-      <EntitlementLeaf, EntitlementLeafHandle>{};
+  final Map<EntitlementLeaf, Set<EntitlementLeafHandle>> _handles =
+      <EntitlementLeaf, Set<EntitlementLeafHandle>>{};
   EntitlementDocument _document;
 
   /// The current document.
@@ -82,21 +90,35 @@ final class EntitlementProjection {
     }
     _document = next;
     for (final leaf in next.changedLeavesFrom(before)) {
-      _handles[leaf]?._emit(next.leafValue(leaf));
+      for (final handle in _handles[leaf] ?? const <EntitlementLeafHandle>{}) {
+        handle._emit(next.leafValue(leaf));
+      }
     }
     return next;
   }
 
   /// Subscribes to [leaf]: the returned handle replays its current value and
-  /// then emits only changes of that leaf.
-  EntitlementLeafHandle watch(EntitlementLeaf leaf) => _handles.putIfAbsent(
-    leaf,
-    () => EntitlementLeafHandle._(leaf, _document.leafValue(leaf)),
-  );
+  /// then emits only changes of that leaf. Every call returns a fresh handle.
+  EntitlementLeafHandle watch(EntitlementLeaf leaf) {
+    final handle = EntitlementLeafHandle._(
+      leaf,
+      _document.leafValue(leaf),
+      _release,
+    );
+    (_handles[leaf] ??= <EntitlementLeafHandle>{}).add(handle);
+    return handle;
+  }
+
+  void _release(EntitlementLeafHandle handle) {
+    final handles = _handles[handle.leaf];
+    if (handles == null) return;
+    handles.remove(handle);
+    if (handles.isEmpty) _handles.remove(handle.leaf);
+  }
 
   /// Releases every open leaf subscription.
   Future<void> dispose() async {
-    final handles = _handles.values.toList();
+    final handles = [for (final set in _handles.values) ...set];
     _handles.clear();
     for (final handle in handles) {
       await handle.close();

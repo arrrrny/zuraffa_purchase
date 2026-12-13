@@ -48,7 +48,13 @@ final class FilePurchaseJournalStorage implements PurchaseJournalStorage {
 
   @override
   Future<void> write(Map<String, Object?> data) async {
-    await File(path).writeAsString(jsonEncode(data));
+    // Write beside the journal and rename over it: a crash or a full disk
+    // mid-write then leaves the previous journal intact instead of a
+    // truncated file the next open() cannot decode.
+    final target = File(path);
+    final tmp = File('$path.tmp');
+    await tmp.writeAsString(jsonEncode(data), flush: true);
+    await tmp.rename(target.path);
   }
 }
 
@@ -119,14 +125,18 @@ final class PurchaseJournal {
   /// transaction was already applied (a duplicate grants nothing).
   Future<EntitlementDocument?> record(StorePurchase purchase) async {
     if (_transactionIds.contains(purchase.transactionId)) return null;
-    _transactionIds.add(purchase.transactionId);
     final next = _patchFor(purchase).apply(_document, now: _now());
-    _document = next;
+    final ids = {..._transactionIds, purchase.transactionId};
+    // Commit the in-memory state only after the write lands: a failed write
+    // must not consume the transaction id, or the retry is refused as a
+    // duplicate and the purchase is lost for good.
     await storage.write({
       'userId': userId,
-      'transactionIds': _transactionIds.toList()..sort(),
+      'transactionIds': ids.toList()..sort(),
       'document': next.toWire(),
     });
+    _transactionIds.add(purchase.transactionId);
+    _document = next;
     return next;
   }
 }
