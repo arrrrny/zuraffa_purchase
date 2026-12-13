@@ -1,77 +1,34 @@
-import 'package:get_it/get_it.dart';
 import 'package:test/test.dart';
+import 'package:zuraffa/zuraffa.dart' show ZfaContext;
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 void main() {
-  group('registerPurchaseDependencies', () {
-    test(
-      'registers the store it is handed and the port speaks to it',
-      () async {
-        final getIt = GetIt.asNewInstance();
-        final store = RecordingStoreApi(
-          catalog: const [
-            StoreProduct(
-              id: 'pro.monthly',
-              title: 'Pro monthly',
-              description: 'monthly plan',
-              priceMicros: 4990000,
-              currency: 'USD',
-            ),
-          ],
-        );
-
-        registerPurchaseDependencies(getIt, store: store);
-
-        expect(getIt.isRegistered<StoreApi>(), isTrue);
-        expect(identical(getIt<StoreApi>(), store), isTrue);
-        expect(getIt<PurchasePort>(), isA<StoreApiPurchasePort>());
-        final products = await getIt<PurchasePort>().products(const [
-          'pro.monthly',
-        ]);
-        expect(products.single.id, 'pro.monthly');
-      },
-    );
-
-    test('keeps the store that was registered first', () {
-      final getIt = GetIt.asNewInstance();
-      final first = RecordingStoreApi();
-      final second = RecordingStoreApi();
-
-      registerPurchaseDependencies(getIt, store: first);
-      registerPurchaseDependencies(getIt, store: second);
-
-      expect(
-        identical(getIt<StoreApi>(), first),
-        isTrue,
-        reason: 'a second registration does not replace the first store',
+  group('PurchaseModule', () {
+    test('exposes the family over the store it is handed', () async {
+      final store = RecordingStoreApi(
+        catalog: const [
+          StoreProduct(
+            id: 'pro.monthly',
+            title: 'Pro monthly',
+            description: 'monthly plan',
+            priceMicros: 4990000,
+            currency: 'USD',
+          ),
+        ],
       );
+
+      final module = PurchaseModule(store: store);
+
+      expect(module.port, isA<StoreApiPurchasePort>());
+      expect(module.service, isA<PurchaseService>());
+      expect(module.subscriptionStore, isA<PurchaseStoreAdapter>());
+      final products = await module.port.products(const ['pro.monthly']);
+      expect(products.single.id, 'pro.monthly');
     });
 
-    test('registers no store when none is handed in', () async {
-      final getIt = GetIt.asNewInstance();
-
-      registerPurchaseDependencies(getIt);
-
-      expect(getIt.isRegistered<StoreApi>(), isFalse);
-      await expectLater(
-        getIt<PurchasePort>().products(const ['pro.monthly']),
-        throwsA(isA<PurchaseNotWired>()),
-        reason: 'an unwired port fails loudly instead of hanging',
-      );
-    });
-
-    test('a port resolved before the adapter registers speaks to the store '
-        'registered later', () async {
-      final getIt = GetIt.asNewInstance();
-
-      registerPurchaseDependencies(getIt);
-      // The port is resolved before any adapter registered — the app
-      // holds on to it.
-      final port = getIt<PurchasePort>();
-      expect(port, isA<StoreApiPurchasePort>());
-
-      getIt.registerSingleton<StoreApi>(
-        RecordingStoreApi(
+    test('the v8 store adapter speaks the subscription contract', () async {
+      final module = PurchaseModule(
+        store: RecordingStoreApi(
           catalog: const [
             StoreProduct(
               id: 'pro.monthly',
@@ -84,37 +41,39 @@ void main() {
         ),
       );
 
-      final products = await port.products(const ['pro.monthly']);
-      expect(
-        products.single.id,
+      final result = await module.subscriptionStore.fetchProducts(const [
         'pro.monthly',
-        reason:
-            'an early resolution must not pin the app to an unwired port for '
-            'the lifetime of the process',
-      );
+      ], ZfaContext.root());
+
+      expect(result.isOk, isTrue);
+      expect(result.valueOrNull!.single.id, 'pro.monthly');
     });
 
-    test('the unwired port fails with the typed failure', () async {
-      final getIt = GetIt.asNewInstance();
-      registerPurchaseDependencies(getIt);
+    test('no store is a typed failure, not a hang', () async {
+      final module = PurchaseModule();
 
       await expectLater(
-        getIt<PurchasePort>().products(const ['pro.monthly']),
+        module.port.products(const ['pro.monthly']),
         throwsA(isA<PurchaseNotWired>()),
+        reason: 'an unwired port fails loudly instead of hanging',
       );
     });
 
     test('an injected port wins over the store', () {
-      final getIt = GetIt.asNewInstance();
       final port = StoreApiPurchasePort(store: RecordingStoreApi());
 
-      registerPurchaseDependencies(
-        getIt,
-        store: RecordingStoreApi(),
-        port: port,
-      );
+      final module = PurchaseModule(store: RecordingStoreApi(), port: port);
 
-      expect(identical(getIt<PurchasePort>(), port), isTrue);
+      expect(identical(module.port, port), isTrue);
+    });
+
+    test('the module starts and stops idempotently', () async {
+      final module = PurchaseModule(store: RecordingStoreApi());
+
+      final started = await module.start(ZfaContext.root());
+      expect(started.isOk, isTrue);
+      await module.stop();
+      await module.stop();
     });
   });
 

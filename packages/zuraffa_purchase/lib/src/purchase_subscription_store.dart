@@ -7,8 +7,12 @@ import 'purchase_port.dart';
 import 'purchase_status.dart';
 import 'port_code_vocabulary.dart';
 
-/// The subscription store adapter: a [SubscriptionStorePort] over the
-/// purchase port.
+/// The legacy (v7) subscription store mapping over the purchase port.
+///
+/// Retained as the migration record: its behavior is what the v8 contract
+/// in [PurchaseStoreAdapter] replaces. It speaks the old raw-value API (no
+/// [ZfaContext], exceptions instead of [Result]), so it no longer implements
+/// the v8 `SubscriptionStorePort`.
 ///
 /// This is the piece that lets `zuraffa_subscriptions` use a real store
 /// without knowing anything about StoreKit or Play Billing:
@@ -22,7 +26,7 @@ import 'port_code_vocabulary.dart';
 /// It maps the purchase domain onto the subscription domain: products become
 /// subscription products, and outcomes become store purchases with the expiry
 /// derived from the billing period of the product.
-class PurchaseSubscriptionStore implements SubscriptionStorePort {
+class PurchaseSubscriptionStore {
   /// The purchase port the store transactions come from.
   final PurchasePort port;
 
@@ -51,12 +55,11 @@ class PurchaseSubscriptionStore implements SubscriptionStorePort {
     this.now,
   });
 
-  @override
   Future<List<Product>> fetchProducts(List<String> productIds) async {
     final products = await _translate(() => port.products(productIds));
     return [
       for (final product in products)
-        Product(
+        Product.fromTrusted(
           id: product.id,
           storeId: product.id,
           title: product.title,
@@ -68,7 +71,6 @@ class PurchaseSubscriptionStore implements SubscriptionStorePort {
     ];
   }
 
-  @override
   Future<StorePurchase> purchase(PurchaseRequest request) async {
     final outcome = await _translate(
       () => port.purchase(
@@ -82,13 +84,11 @@ class PurchaseSubscriptionStore implements SubscriptionStorePort {
     return _map(outcome);
   }
 
-  @override
   Future<List<StorePurchase>> restore() async {
     final outcomes = await _translate(port.restore);
     return [for (final outcome in outcomes) _map(outcome)];
   }
 
-  @override
   Future<void> finishPurchase(String transactionId) =>
       _translate(() => port.finish(transactionId));
 

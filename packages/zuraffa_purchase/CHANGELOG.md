@@ -1,3 +1,23 @@
+## 8.0.0-dev.1
+
+The Zuraffa v8 migration (arrrrny/zuraffa_purchase#11).
+
+- Migrated to the v8 kernel (`zuraffa`/`zuraffa_core` 8,
+  `zuraffa_subscriptions` 8): `PurchaseModule extends ZfaModule` replaces the
+  GetIt composition root.
+- Added `PurchaseStoreAdapter`, the v8 `SubscriptionStorePort`: trailing
+  `ZfaContext` and typed `Result<T, AppFailure>` answers, with purchase
+  failures restated in the kernel vocabulary.
+- Added the normalized `EntitlementDocument` with typed `EntitlementPatch`es
+  and per-leaf change tracking, the `ZfaStore`-backed
+  `EntitlementProjection`, and the restart-safe
+  `PurchaseJournal`/`PurchaseLedger` that never applies a transaction twice.
+- Added the deterministic `MockPurchaseStore` (pending, success, restore,
+  cancellation, expiration, failure) and receipt-free UI/telemetry
+  projections (`UiScreenDocument`, `TelemetryEvent`).
+- Added legacy purchase-result migration fixtures onto the public v8
+  contracts.
+
 ## 7.6.1 - 2026-11-20
 
 - Fleet alignment to 7.6.1 and pub.dev 160/160 pana compliance.

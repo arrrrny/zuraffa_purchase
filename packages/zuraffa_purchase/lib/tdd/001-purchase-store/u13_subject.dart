@@ -2,24 +2,11 @@
 // + issue #1259 contract derivation).
 //
 // behavior_id: U13
-// source_criterion: FR-013, CompositionRoot.registerPurchaseDependencies
-// description: The composition root `registerPurchaseDependencies` MUST register the
+// source_criterion: FR-013, CompositionRoot.purchaseModule
+// description: The composition root `purchaseModule` MUST expose the family's
 //
-// CONTRACT-DERIVED SUBJECT (issue #1259): the signature below is
-// derived from the spec's declared Layer Contract:
-//
-//     registerPurchaseDependencies(GetIt) -> void
-//
-// The declared request and result types are preserved above. A
-// declared type whose entity does not exist yet renders as `Object?`
-// so the stub compiles cleanly (FR-011) — the degradation is
-// unconditional ONLY for entities that do not exist on disk; replace
-// it with the declared type once the entity lands. This is a MINIMAL
-// COMPILABLE STUB: it does NOT satisfy the behavior — the paired test
-// fails on first execution (honest red). Replace this stub body with
-// the real implementation of the declared contract to make the test
-// pass.
-// Declared parameters: getit: GetIt (non-existent entity types render as Object? until implemented)
+// v8 MIGRATION (issue #11): the composition root is the `PurchaseModule`
+// (`ZfaModule`), not a GetIt service locator.
 //
 // The subject name is derived from the behavior id and is deliberately
 // snake_cased — the generator KNOWS the name it emits, so the lint its
@@ -28,13 +15,8 @@
 // ignore_for_file: non_constant_identifier_names
 library;
 
-// IMPLEMENTED (spec 001-purchase-store): the subject drives the real
-// implementation over the scriptable RecordingStoreApi and returns the
-// observable outcome the paired test asserts.
-
-import 'package:zuraffa/zuraffa.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
-/// Subject for behavior U13 — the composition root registers the family.
-void subject_u13(GetIt getIt, {PurchasePort? port}) =>
-    registerPurchaseDependencies(getIt, port: port);
+/// Subject for behavior U13 — the composition root exposes the family.
+PurchaseModule subject_u13({PurchasePort? port, StoreApi? store}) =>
+    PurchaseModule(port: port, store: store);

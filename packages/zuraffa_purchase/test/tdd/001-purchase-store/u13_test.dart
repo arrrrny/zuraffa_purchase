@@ -14,47 +14,35 @@
 library;
 
 import 'package:test/test.dart';
-import 'package:zuraffa/zuraffa.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_purchase/tdd/001-purchase-store/u13_subject.dart'
     as subject;
 
 void main() {
   group('U13 (FR-013, CompositionRoot.registerPurchaseDependencies)', () {
-    test(
-      'U13 — The composition root `registerPurchaseDependencies` MUST register the',
-      () async {
-        final getIt = GetIt.asNewInstance();
-        subject.subject_u13(getIt);
-        expect(getIt.isRegistered<PurchasePort>(), isTrue);
-        expect(getIt.isRegistered<PurchaseService>(), isTrue);
-        expect(getIt.isRegistered<PurchaseSubscriptionStore>(), isTrue);
-        expect(
-          identical(getIt<PurchasePort>(), getIt<PurchasePort>()),
-          isTrue,
-          reason: 'the port is a lazy singleton',
-        );
-        expect(
-          identical(getIt<PurchaseService>(), getIt<PurchaseService>()),
-          isTrue,
-        );
-        expect(
-          identical(
-            getIt<PurchaseSubscriptionStore>(),
-            getIt<PurchaseSubscriptionStore>(),
-          ),
-          isTrue,
-        );
+    test('U13 — The composition root `registerPurchaseDependencies` MUST register the', () async {
+      final module = subject.subject_u13();
+      expect(module.id, 'zuraffa_purchase');
+      expect(module.service, isA<PurchaseService>());
+      expect(module.subscriptionStore, isA<PurchaseStoreAdapter>());
+      expect(
+        identical(module.service, module.service),
+        isTrue,
+        reason: 'the service is a stable singleton on the module',
+      );
+      expect(
+        identical(module.subscriptionStore, module.subscriptionStore),
+        isTrue,
+        reason: 'the v8 store adapter is stable',
+      );
 
-        final injected = GetIt.asNewInstance();
-        final port = StoreApiPurchasePort(store: RecordingStoreApi());
-        subject.subject_u13(injected, port: port);
-        expect(
-          identical(injected<PurchasePort>(), port),
-          isTrue,
-          reason: 'an injected port is honored',
-        );
-      },
-    );
+      final port = StoreApiPurchasePort(store: RecordingStoreApi());
+      final injected = subject.subject_u13(port: port);
+      expect(
+        identical(injected.port, port),
+        isTrue,
+        reason: 'an injected port is honored',
+      );
+    });
   });
 }

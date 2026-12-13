@@ -1,3 +1,9 @@
+## 8.0.0-dev.1
+
+- Zuraffa v8 migration (arrrrny/zuraffa_purchase#11): the shared store core
+  builds against the v8 purchase contract and is composed into the family's
+  `PurchaseModule` by each platform adapter.
+
 ## 7.6.1 - 2026-11-20
 
 - Fleet alignment to 7.6.1 and pub.dev 160/160 pana compliance.

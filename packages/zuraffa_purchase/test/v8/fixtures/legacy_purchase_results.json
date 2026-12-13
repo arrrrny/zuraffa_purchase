@@ -1,0 +1,44 @@
+[
+  {
+    "status": "purchased",
+    "product_id": "pro.monthly",
+    "transaction_id": "legacy-tx-1",
+    "purchased_at": 1700000000000,
+    "expires_at": 1702678400000,
+    "pending_finish": true,
+    "receipt": "legacy-receipt-abc"
+  },
+  {
+    "status": "restored",
+    "product_id": "pro.yearly",
+    "transaction_id": "legacy-tx-2",
+    "purchased_at": 1690000000000,
+    "expires_at": 1721536000000,
+    "pending_finish": false,
+    "receipt": "legacy-receipt-def"
+  },
+  {
+    "status": "pending",
+    "product_id": "pro.monthly",
+    "transaction_id": "legacy-tx-3",
+    "purchased_at": 1680000000000,
+    "pending_finish": false,
+    "receipt": "legacy-receipt-ghi"
+  },
+  {
+    "status": "cancelled",
+    "product_id": "pro.monthly",
+    "transaction_id": "legacy-tx-4",
+    "purchased_at": 1670000000000,
+    "pending_finish": false,
+    "receipt": "legacy-receipt-jkl"
+  },
+  {
+    "status": "failed",
+    "product_id": "pro.monthly",
+    "transaction_id": "legacy-tx-5",
+    "purchased_at": 1660000000000,
+    "pending_finish": false,
+    "receipt": "legacy-receipt-mno"
+  }
+]
