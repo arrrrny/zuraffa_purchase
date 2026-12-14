@@ -6,7 +6,7 @@ import 'purchase_port.dart';
 /// The app-facing purchase service: a thin facade over the [PurchasePort].
 ///
 /// ```dart
-/// final service = PurchaseService(port: getIt<PurchasePort>());
+/// final service = PurchaseService(port: module.port);
 /// final products = await service.products(['pro.monthly']);
 /// final outcome = await service.purchase(
 ///   PurchaseIntent(productId: 'pro.monthly', appAccountId: userId),
