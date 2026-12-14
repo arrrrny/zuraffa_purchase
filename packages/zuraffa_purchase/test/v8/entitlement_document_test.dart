@@ -146,4 +146,94 @@ void main() {
       );
     });
   });
+  test('a leaf describes itself', () {
+    expect(
+      const EntitlementLeaf('pro.monthly', EntitlementField.state).toString(),
+      'EntitlementLeaf(pro.monthly.state)',
+    );
+  });
+
+  group('EntitlementDocument identity helpers', () {
+    test('an entry copies one field and keeps the rest', () {
+      const entry = EntitlementEntry.fromTrusted(
+        productId: 'pro.monthly',
+        state: EntitlementState.active,
+        grantedAt: 1000,
+        expiresAt: 2000,
+      );
+      final copy = entry.copyWith(expiresAt: 3000);
+
+      expect(copy.expiresAt, 3000);
+      expect(copy.state, entry.state);
+      expect(copy.grantedAt, entry.grantedAt);
+    });
+
+    test('entries hash and describe themselves', () {
+      const entry = EntitlementEntry.fromTrusted(
+        productId: 'pro.monthly',
+        state: EntitlementState.active,
+        grantedAt: 1000,
+        expiresAt: 2000,
+      );
+      const same = EntitlementEntry.fromTrusted(
+        productId: 'pro.monthly',
+        state: EntitlementState.active,
+        grantedAt: 1000,
+        expiresAt: 2000,
+      );
+
+      // The one hash invariant Dart guarantees: equal values hash equally.
+      expect(same, entry);
+      expect(same.hashCode, entry.hashCode);
+      expect(
+        entry.toString(),
+        'EntitlementEntry(productId: pro.monthly, '
+        'state: EntitlementState.active, grantedAt: 1000, expiresAt: 2000)',
+      );
+    });
+
+    test('a document looks up entries and describes itself', () {
+      final document = emptyEntitlementDocument(
+        'user-1',
+      ).apply(const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1));
+
+      expect(document.entryFor('pro.monthly')!.productId, 'pro.monthly');
+      expect(document.entryFor('pro.yearly'), isNull);
+      expect(document.toString(), contains('pro.monthly'));
+    });
+
+    test('a re-grant with a new expiry changes only expiresAt', () {
+      final granted = emptyEntitlementDocument('user-1').apply(
+        const GrantEntitlement(
+          productId: 'pro.monthly',
+          grantedAt: 1000,
+          expiresAt: 2000,
+        ),
+      );
+      final regranted = granted.apply(
+        const GrantEntitlement(
+          productId: 'pro.monthly',
+          grantedAt: 1000,
+          expiresAt: 3000,
+        ),
+      );
+
+      expect(regranted.changedLeavesFrom(granted), {
+        const EntitlementLeaf('pro.monthly', EntitlementField.expiresAt),
+      });
+    });
+
+    test('a re-grant with a new timestamp changes only grantedAt', () {
+      final granted = emptyEntitlementDocument('user-1').apply(
+        const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1000),
+      );
+      final regranted = granted.apply(
+        const GrantEntitlement(productId: 'pro.monthly', grantedAt: 2000),
+      );
+
+      expect(regranted.changedLeavesFrom(granted), {
+        const EntitlementLeaf('pro.monthly', EntitlementField.grantedAt),
+      });
+    });
+  });
 }

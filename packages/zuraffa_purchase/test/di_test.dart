@@ -1,6 +1,10 @@
 import 'package:test/test.dart';
 import 'package:zuraffa/zuraffa.dart' show ZfaContext;
+import 'package:zuraffa_core/zuraffa_core.dart'
+    show CancellationToken, CancelledFailure, ZfaBootstrapBuilder;
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
+    show PurchaseRequest;
 
 void main() {
   group('PurchaseModule', () {
@@ -74,6 +78,78 @@ void main() {
       expect(started.isOk, isTrue);
       await module.stop();
       await module.stop();
+    });
+  });
+
+  test('names itself and the module it depends on', () {
+    final module = PurchaseModule(store: RecordingStoreApi());
+
+    expect(module.id, 'zuraffa_purchase');
+    expect(module.dependsOn, {'zuraffa_subscriptions'});
+  });
+
+  test('registers its failure classifier', () {
+    final module = PurchaseModule(store: RecordingStoreApi());
+    final builder = ZfaBootstrapBuilder();
+
+    module.configure(builder);
+    final classifier = builder.failureClassifiers.single;
+
+    expect(
+      classifier(PurchaseException.cancelled(), StackTrace.empty),
+      isA<CancelledFailure>(),
+    );
+    expect(classifier(StateError('other'), StackTrace.empty), isNull);
+  });
+
+  test('an aborted context fails the start', () async {
+    final module = PurchaseModule(store: RecordingStoreApi());
+    final cancellation = CancellationToken()..cancel();
+
+    final started = await module.start(
+      ZfaContext.root(cancellation: cancellation),
+    );
+
+    expect(started.isErr, isTrue);
+  });
+
+  test('the subscription adapter falls back to one monthly cycle', () async {
+    final module = PurchaseModule(
+      port: ScriptedPurchasePort(
+        outcome: const PurchaseOutcome(
+          transactionId: 'tx-1',
+          productId: 'pro.monthly',
+          status: PurchaseStatus.purchased,
+          purchasedAt: 1000,
+        ),
+      ),
+    );
+
+    final result = await module.subscriptionStore.purchase(
+      const PurchaseRequest(productId: 'pro.monthly'),
+      ZfaContext.root(),
+    );
+
+    expect(
+      result.valueOrNull!.expiresAt,
+      1000 + const Duration(days: 31).inMilliseconds,
+    );
+  });
+
+  group('UnwiredPurchasePort', () {
+    const port = UnwiredPurchasePort();
+
+    test('every call is the typed failure', () async {
+      await expectLater(
+        port.products(const ['pro.monthly']),
+        throwsA(isA<PurchaseNotWired>()),
+      );
+      await expectLater(
+        port.purchase(const PurchaseIntent(productId: 'pro.monthly')),
+        throwsA(isA<PurchaseNotWired>()),
+      );
+      await expectLater(port.restore(), throwsA(isA<PurchaseNotWired>()));
+      await expectLater(port.finish('tx-1'), throwsA(isA<PurchaseNotWired>()));
     });
   });
 

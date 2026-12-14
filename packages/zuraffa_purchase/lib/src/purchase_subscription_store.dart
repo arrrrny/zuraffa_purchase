@@ -1,5 +1,6 @@
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart';
 
+import 'billing_period_label.dart';
 import 'purchase_exception.dart';
 import 'purchase_intent.dart';
 import 'purchase_outcome.dart';
@@ -67,7 +68,7 @@ class PurchaseSubscriptionStore {
           description: product.description,
           priceMicros: product.priceMicros,
           currency: product.currency,
-          period: product.period ?? _label(_periodOf(product.id)),
+          period: product.period ?? billingPeriodLabel(_periodOf(product.id)),
         ),
     ];
   }
@@ -120,14 +121,6 @@ class PurchaseSubscriptionStore {
   /// The billing-cycle length of [productId].
   Duration _periodOf(String productId) =>
       billingPeriods[productId] ?? billingPeriod;
-
-  /// The ISO-8601 label of [period] — `P1M` for a month, `P1Y` for a year.
-  String _label(Duration period) {
-    final days = period.inDays;
-    if (days > 0 && days % 365 == 0) return 'P${days ~/ 365}Y';
-    if (days > 0 && days % 31 == 0) return 'P${days ~/ 31}M';
-    return 'P${days}D';
-  }
 
   StorePurchase _map(PurchaseOutcome outcome) {
     final pending = outcome.status == PurchaseStatus.pending;

@@ -174,4 +174,46 @@ void main() {
     addTearDown(second.close);
     addTearDown(third.close);
   });
+  test('a handle exposes its latest value', () async {
+    final projection = EntitlementProjection(
+      store: store,
+      initial: emptyEntitlementDocument('user-1'),
+    );
+    final handle = projection.watch(
+      const EntitlementLeaf('pro.monthly', EntitlementField.presence),
+    );
+
+    final events = <Object?>[];
+    final subscription = handle.changes.listen(events.add);
+    expect(handle.value, isFalse);
+    projection.apply(
+      const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1),
+    );
+    expect(handle.value, isTrue);
+
+    await handle.close();
+    await subscription.cancel();
+    expect(events, contains(true));
+  });
+
+  test('dispose releases every open subscription', () async {
+    final projection = EntitlementProjection(
+      store: store,
+      initial: emptyEntitlementDocument('user-1'),
+    );
+    final first = projection.watch(
+      const EntitlementLeaf('pro.monthly', EntitlementField.state),
+    );
+    final second = projection.watch(
+      const EntitlementLeaf('pro.yearly', EntitlementField.state),
+    );
+
+    final firstDone = first.changes.toList();
+    final secondDone = second.changes.toList();
+
+    await projection.dispose();
+
+    expect(await firstDone, [null]);
+    expect(await secondDone, [null]);
+  });
 }

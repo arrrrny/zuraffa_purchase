@@ -22,7 +22,7 @@ final class EntitlementLeafHandle {
   final EntitlementLeaf leaf;
 
   final StreamController<Object?> _controller = StreamController<Object?>();
-  final void Function(EntitlementLeafHandle handle) _onClose;
+  final Future<void> Function(EntitlementLeafHandle handle) _onClose;
 
   Object? _value;
   bool _closed = false;
@@ -45,8 +45,11 @@ final class EntitlementLeafHandle {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
-    _onClose(this);
-    await _controller.close();
+    try {
+      await _onClose(this);
+    } finally {
+      await _controller.close();
+    }
   }
 }
 
@@ -109,11 +112,10 @@ final class EntitlementProjection {
     return handle;
   }
 
-  void _release(EntitlementLeafHandle handle) {
+  Future<void> _release(EntitlementLeafHandle handle) async {
     final handles = _handles[handle.leaf];
     if (handles == null) return;
-    handles.remove(handle);
-    if (handles.isEmpty) _handles.remove(handle.leaf);
+    if ((handles..remove(handle)).isEmpty) _handles.remove(handle.leaf);
   }
 
   /// Releases every open leaf subscription.
