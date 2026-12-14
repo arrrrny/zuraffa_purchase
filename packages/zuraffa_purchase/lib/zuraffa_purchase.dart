@@ -32,6 +32,7 @@ export 'src/di.dart';
 export 'src/purchase_exception.dart';
 export 'src/purchase_intent.dart';
 export 'src/purchase_journal.dart';
+export 'src/purchase_journal_snapshot.dart';
 export 'src/purchase_outcome.dart';
 export 'src/purchase_port.dart';
 export 'src/purchase_service.dart';

@@ -1,5 +1,23 @@
-import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
-    show EntitlementState;
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart';
+
+part 'entitlement_document.zorphy.dart';
+
+@ZorphyValue()
+abstract class $EntitlementEntry {
+  String get productId;
+  EntitlementState get state;
+  int get grantedAt;
+  int? get expiresAt;
+}
+
+@ZorphyValue()
+abstract class $EntitlementDocument {
+  String get userId;
+  int get revision;
+  int get generatedAt;
+  Map<String, EntitlementEntry> get entries;
+}
 
 /// The field of an entitlement a UI leaf is subscribed to.
 ///
@@ -29,77 +47,6 @@ final class EntitlementLeaf {
 
   @override
   String toString() => 'EntitlementLeaf($productId.${field.name})';
-}
-
-/// One normalized entitlement: the domain facts of a product's entitlement.
-///
-/// It is deliberately receipt-free: the store's verification payload lives in
-/// the store transaction and never in the entitlement document, so nothing
-/// serialized from here can leak it.
-final class EntitlementEntry {
-  /// The store product this entitlement is for.
-  final String productId;
-
-  /// The entitlement state.
-  final EntitlementState state;
-
-  /// Epoch-ms grant time.
-  final int grantedAt;
-
-  /// Epoch-ms expiry, when the entitlement expires.
-  final int? expiresAt;
-
-  const EntitlementEntry({
-    required this.productId,
-    this.state = EntitlementState.active,
-    required this.grantedAt,
-    this.expiresAt,
-  });
-
-  /// A copy with the named fields replaced.
-  EntitlementEntry copyWith({
-    EntitlementState? state,
-    int? grantedAt,
-    int? expiresAt,
-  }) => EntitlementEntry(
-    productId: productId,
-    state: state ?? this.state,
-    grantedAt: grantedAt ?? this.grantedAt,
-    expiresAt: expiresAt ?? this.expiresAt,
-  );
-
-  /// The normalized wire form.
-  Map<String, Object?> toWire() => {
-    'productId': productId,
-    'state': state.name,
-    'grantedAt': grantedAt,
-    'expiresAt': expiresAt,
-  };
-
-  /// Reads the normalized wire form.
-  factory EntitlementEntry.fromWire(Map<String, Object?> wire) =>
-      EntitlementEntry(
-        productId: wire['productId']! as String,
-        state: EntitlementState.values.byName(wire['state']! as String),
-        grantedAt: wire['grantedAt']! as int,
-        expiresAt: wire['expiresAt'] as int?,
-      );
-
-  @override
-  bool operator ==(Object other) =>
-      other is EntitlementEntry &&
-      other.productId == productId &&
-      other.state == state &&
-      other.grantedAt == grantedAt &&
-      other.expiresAt == expiresAt;
-
-  @override
-  int get hashCode => Object.hash(productId, state, grantedAt, expiresAt);
-
-  @override
-  String toString() =>
-      'EntitlementEntry($productId, ${state.name}, grantedAt: $grantedAt, '
-      'expiresAt: $expiresAt)';
 }
 
 /// A typed change to an [EntitlementDocument].
@@ -147,42 +94,25 @@ final class RestoreEntitlements extends EntitlementPatch {
   const RestoreEntitlements(this.entries);
 }
 
-/// The normalized, serializable entitlement document.
+/// An empty document for [userId].
 ///
-/// It is the one shape the entitlement state crosses every boundary in: the
-/// projection renders it, the journal persists it, and the UI / telemetry
-/// projections derive display-safe views from it. It carries no receipt, no
-/// transaction secret and no store payload.
-final class EntitlementDocument {
-  /// The account the entitlements belong to.
-  final String userId;
+/// A top-level function rather than a constructor: the document's members are
+/// generated from its archetype, and a static factory cannot be added to a
+/// generated class from outside it.
+EntitlementDocument emptyEntitlementDocument(String userId, {int now = 0}) =>
+    EntitlementDocument.fromTrusted(
+      userId: userId,
+      revision: 0,
+      generatedAt: now,
+      entries: const {},
+    );
 
-  /// Monotonic revision, bumped once per applied patch that changed
-  /// something.
-  final int revision;
-
-  /// Epoch-ms of the last change.
-  final int generatedAt;
-
-  /// The entitlements by product id.
-  final Map<String, EntitlementEntry> entries;
-
-  const EntitlementDocument.fromTrusted({
-    required this.userId,
-    required this.revision,
-    required this.generatedAt,
-    required this.entries,
-  });
-
-  /// An empty document for [userId].
-  factory EntitlementDocument.empty(String userId, {int now = 0}) =>
-      EntitlementDocument.fromTrusted(
-        userId: userId,
-        revision: 0,
-        generatedAt: now,
-        entries: const {},
-      );
-
+/// The behavior of an entitlement document: patching, leaf reads and the
+/// change set a projection subscribes to.
+///
+/// The wire codec and `copyWith` are generated (see the archetype part); this
+/// extension carries only what an archetype cannot express.
+extension EntitlementDocumentDomain on EntitlementDocument {
   /// The entitlement of [productId], or null when the user holds none.
   EntitlementEntry? entryFor(String productId) => entries[productId];
 
@@ -220,7 +150,7 @@ final class EntitlementDocument {
     switch (patch) {
       case GrantEntitlement():
         put(
-          EntitlementEntry(
+          EntitlementEntry.fromTrusted(
             productId: patch.productId,
             state: patch.state,
             grantedAt: patch.grantedAt,
@@ -248,7 +178,11 @@ final class EntitlementDocument {
       userId: userId,
       revision: revision + 1,
       generatedAt: now ?? generatedAt,
-      entries: Map<String, EntitlementEntry>.unmodifiable(next),
+      // Canonical product order is established here, by apply(): equality
+      // ignores entry order, so two equal documents are byte-identical on
+      // the wire only when both went through apply(). A document built by
+      // fromWire or copyWith(entries: ...) keeps the caller's order.
+      entries: _canonicalEntries(next),
     );
   }
 
@@ -280,60 +214,11 @@ final class EntitlementDocument {
     }
     return changed;
   }
-
-  /// The normalized wire form: entries are sorted, so two equal documents
-  /// serialize to the same bytes.
-  Map<String, Object?> toWire() => {
-    'userId': userId,
-    'revision': revision,
-    'generatedAt': generatedAt,
-    'entries': {
-      for (final productId in entries.keys.toList()..sort())
-        productId: entries[productId]!.toWire(),
-    },
-  };
-
-  /// Reads the normalized wire form.
-  factory EntitlementDocument.fromWire(Map<String, Object?> wire) {
-    final rawEntries = (wire['entries']! as Map).cast<String, Object?>();
-    return EntitlementDocument.fromTrusted(
-      userId: wire['userId']! as String,
-      revision: wire['revision']! as int,
-      generatedAt: wire['generatedAt']! as int,
-      entries: Map<String, EntitlementEntry>.unmodifiable({
-        for (final entry in rawEntries.entries)
-          entry.key: EntitlementEntry.fromWire(
-            (entry.value! as Map).cast<String, Object?>(),
-          ),
-      }),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is EntitlementDocument &&
-      other.userId == userId &&
-      other.revision == revision &&
-      other.generatedAt == generatedAt &&
-      _mapEquals(other.entries, entries);
-
-  @override
-  int get hashCode =>
-      Object.hash(userId, revision, generatedAt, entries.length);
-
-  @override
-  String toString() =>
-      'EntitlementDocument($userId, revision: $revision, '
-      'entries: ${entries.keys.toList()})';
 }
 
-bool _mapEquals(
-  Map<String, EntitlementEntry> a,
-  Map<String, EntitlementEntry> b,
-) {
-  if (a.length != b.length) return false;
-  for (final entry in a.entries) {
-    if (b[entry.key] != entry.value) return false;
-  }
-  return true;
-}
+Map<String, EntitlementEntry> _canonicalEntries(
+  Map<String, EntitlementEntry> byProduct,
+) => {
+  for (final productId in byProduct.keys.toList()..sort())
+    productId: byProduct[productId]!,
+};
