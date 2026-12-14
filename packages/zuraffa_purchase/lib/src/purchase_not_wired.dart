@@ -8,6 +8,6 @@ class PurchaseNotWired implements Exception {
 
   @override
   String toString() =>
-      'PurchaseNotWired: no store was registered — call the platform '
-      "adapter's register*PurchaseDependencies before using the port.";
+      'PurchaseNotWired: no store was registered — compose a PurchaseModule '
+      'with a store before using the port.';
 }

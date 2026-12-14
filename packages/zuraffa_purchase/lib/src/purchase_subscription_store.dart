@@ -18,9 +18,8 @@ import 'port_code_vocabulary.dart';
 /// without knowing anything about StoreKit or Play Billing:
 ///
 /// ```dart
-/// final subs = SubscriptionService(
-///   store: PurchaseSubscriptionStore(port: getIt<PurchasePort>()),
-/// );
+/// final module = PurchaseModule(store: store);
+/// final legacy = PurchaseSubscriptionStore(port: module.port);
 /// ```
 ///
 /// It maps the purchase domain onto the subscription domain: products become

@@ -12,15 +12,17 @@ Part of the [zuraffa_purchase](https://github.com/arrrrny/zuraffa_purchase) fede
 
 Most apps never import this package directly — they import the adapter for
 their platform (`zuraffa_purchase_macos`, `zuraffa_purchase_ios`,
-`zuraffa_purchase_android`) and let it register the store.
+`zuraffa_purchase_android`) and let it compose the store into the family's
+`PurchaseModule`.
 
 Reach for it directly when you drive the store yourself:
 
 ```dart
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:zuraffa_purchase_platform/zuraffa_purchase_platform.dart';
 
 final store = InAppPurchaseStoreApi(
-  client: InAppPurchaseStoreClient(),
+  client: InAppPurchaseStoreClient(purchases: InAppPurchase.instance),
   purchaseTimeout: const Duration(minutes: 2),
   restoreQuietPeriod: const Duration(seconds: 2),
 );
