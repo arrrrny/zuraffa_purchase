@@ -154,11 +154,11 @@ void main() {
   });
 
   group('PurchaseNotWired', () {
-    test('names the registration call that fixes it', () {
+    test('points at PurchaseModule', () {
       expect(
         const PurchaseNotWired().toString(),
-        'PurchaseNotWired: no store was registered — call the platform '
-        "adapter's register*PurchaseDependencies before using the port.",
+        'PurchaseNotWired: no store was registered — compose a PurchaseModule '
+        'with a store before using the port.',
       );
     });
   });

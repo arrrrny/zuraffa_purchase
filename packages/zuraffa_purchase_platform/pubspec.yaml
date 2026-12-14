@@ -24,7 +24,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  lints: ^4.0.0
+  lints: ^6.1.0
   # The plugin's platform interface - the seam the store plugin itself is
   # driven through, and the only way to fake it in a test.
   in_app_purchase_platform_interface: ^1.4.1

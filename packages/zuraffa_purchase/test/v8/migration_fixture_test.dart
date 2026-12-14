@@ -11,7 +11,9 @@ void main() {
 
   test('the fixtures cover every legacy status', () {
     expect(
-      fixtures.map((raw) => LegacyPurchaseResult.fromJson(raw).status).toSet(),
+      fixtures
+          .map((raw) => LegacyPurchaseResult.fromWire(raw).getOrThrow().status)
+          .toSet(),
       {'purchased', 'restored', 'pending', 'cancelled', 'failed'},
     );
   });
@@ -19,7 +21,7 @@ void main() {
   test('every legacy fixture maps onto the public v8 contract', () {
     expect(fixtures, isNotEmpty);
     for (final raw in fixtures) {
-      final legacy = LegacyPurchaseResult.fromJson(raw);
+      final legacy = LegacyPurchaseResult.fromWire(raw).getOrThrow();
       final outcome = legacy.toPurchaseOutcome();
 
       expect(outcome.productId, raw['product_id']);
@@ -27,7 +29,7 @@ void main() {
       expect(outcome.purchasedAt, raw['purchased_at']);
       expect(outcome.receipt, raw['receipt']);
 
-      final document = EntitlementDocument.empty(
+      final document = emptyEntitlementDocument(
         'user-1',
         now: outcome.purchasedAt,
       ).apply(legacy.toEntitlementPatch());
@@ -58,12 +60,12 @@ void main() {
   });
 
   test('a legacy result with no receipt still maps', () {
-    final legacy = LegacyPurchaseResult.fromJson({
+    final legacy = LegacyPurchaseResult.fromWire({
       'status': 'pending',
       'product_id': 'pro.monthly',
       'transaction_id': 'tx-2',
       'purchased_at': 10,
-    });
+    }).getOrThrow();
 
     expect(legacy.toPurchaseOutcome().status, PurchaseStatus.pending);
     expect(legacy.toPurchaseOutcome().receipt, isNull);

@@ -9,15 +9,16 @@ Part of the [zuraffa_purchase](https://github.com/arrrrny/zuraffa_purchase) fede
 ## Use
 
 ```dart
-import 'package:zuraffa_purchase_android/zuraffa_purchase_android.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:zuraffa_purchase_android/zuraffa_purchase_android.dart';
 
-registerAndroidPurchaseDependencies(getIt); // the StoreApi on the locator
-registerPurchaseDependencies(getIt); // the port, the service, the store
+final PurchaseModule module = createAndroidPurchaseModule();
+final service = module.service;
 ```
 
-Afterwards the app resolves `PurchaseService` and `PurchaseSubscriptionStore`
-from the locator like any other Zuraffa service. Native failures are
+Afterwards the app reads `PurchaseService` as `module.service` and the v8
+subscription-store adapter as `module.subscriptionStore`
+(`PurchaseStoreAdapter`) like any other Zuraffa service. Native failures are
 classified into a typed taxonomy (`AndroidPurchaseException`) with a
 `recoverable` flag.
 

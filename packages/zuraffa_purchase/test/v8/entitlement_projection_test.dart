@@ -15,7 +15,7 @@ void main() {
   test('a patch drives only the subscribed leaves', () async {
     final projection = EntitlementProjection(
       store: store,
-      initial: EntitlementDocument.empty('user-1'),
+      initial: emptyEntitlementDocument('user-1'),
     );
     final monthly = projection.watch(
       const EntitlementLeaf('pro.monthly', EntitlementField.state),
@@ -49,7 +49,7 @@ void main() {
   test('the patch is written through the ZfaStore backend', () {
     final projection = EntitlementProjection(
       store: store,
-      initial: EntitlementDocument.empty('user-1'),
+      initial: emptyEntitlementDocument('user-1'),
     );
     final before = store.revision;
 
@@ -71,7 +71,7 @@ void main() {
   test('an identical patch emits nothing', () async {
     final projection = EntitlementProjection(
       store: store,
-      initial: EntitlementDocument.empty('user-1'),
+      initial: emptyEntitlementDocument('user-1'),
     );
     const grant = GrantEntitlement(productId: 'pro.monthly', grantedAt: 1);
     projection.apply(grant);
@@ -93,7 +93,7 @@ void main() {
   test('a handle replays the current value on listen', () async {
     final projection = EntitlementProjection(
       store: store,
-      initial: EntitlementDocument.empty(
+      initial: emptyEntitlementDocument(
         'user-1',
       ).apply(const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1)),
     );
@@ -108,7 +108,7 @@ void main() {
   test('a change applied before listen is replayed exactly once', () async {
     final projection = EntitlementProjection(
       store: store,
-      initial: EntitlementDocument.empty('user-1'),
+      initial: emptyEntitlementDocument('user-1'),
     );
     final handle = projection.watch(
       const EntitlementLeaf('pro.monthly', EntitlementField.expiresAt),
@@ -132,7 +132,7 @@ void main() {
   test('two watchers of one leaf each get a live subscription', () async {
     final projection = EntitlementProjection(
       store: store,
-      initial: EntitlementDocument.empty('user-1'),
+      initial: emptyEntitlementDocument('user-1'),
     );
     const leaf = EntitlementLeaf('pro.monthly', EntitlementField.expiresAt);
     final first = projection.watch(leaf);

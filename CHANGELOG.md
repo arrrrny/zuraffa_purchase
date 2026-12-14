@@ -8,6 +8,18 @@ locator, and models entitlement state as normalized documents with
 journal. Hardware and pub.dev publishing remain on the post-merge release
 train.
 
+### Breaking changes
+
+- Removed the GetIt registration functions `registerPurchaseDependencies`,
+  `registerAndroidPurchaseDependencies`, `registerIosPurchaseDependencies`
+  and `registerMacosPurchaseDependencies`. Compose a `PurchaseModule`
+  instead (`createAndroidPurchaseModule()`, `createIosPurchaseModule()` or
+  `createMacosPurchaseModule()` for a platform store).
+- The SDK floor moved from `^3.11.0` to `^3.13.0`.
+- `PurchaseSubscriptionStore` no longer implements `SubscriptionStorePort`;
+  `PurchaseStoreAdapter` (exposed as `PurchaseModule.subscriptionStore`) is
+  the v8 contract.
+
 ## 7.6.1 - 2026-11-20
 
 7.6.1: pub.dev score improvements across the fleet — added a pana-recognized example/README.md to 12 packages (zuraffa_observability, session, storage, graphql, minio, tui, ffi, vendure, flutter, inappwebview, ocr, purchase); cleared all analyzer infos in zuraffa and zuraffa_flutter (deprecated flutter/material.dart -> material_ui, withOpacity -> withValues) for 50/50 static analysis.

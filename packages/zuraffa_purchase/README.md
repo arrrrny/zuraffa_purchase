@@ -9,30 +9,35 @@ Part of the [zuraffa_purchase](https://github.com/arrrrny/zuraffa_purchase) fede
 
 ## Use
 
-Register the adapter of the running platform first — it puts the store on the
-locator — then wire the purchase family over it:
+Compose the purchase family into a module over a store, then read the
+app-facing service off it:
 
 ```dart
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
-import 'package:zuraffa_purchase_macos/zuraffa_purchase_macos.dart';
 
-registerMacosPurchaseDependencies(getIt); // zuraffa_purchase_{macos,ios,android}
-registerPurchaseDependencies(getIt);
+Future<void> main() async {
+  final module = PurchaseModule(store: RecordingStoreApi());
+  final service = module.service;
 
-final service = getIt<PurchaseService>();
-
-final products = await service.products(['pro.monthly']);
-final outcome = await service.purchase(
-  const PurchaseIntent(productId: 'pro.monthly'),
-);
-if (outcome.pendingFinish) {
-  await service.finish(outcome.transactionId);
+  final products = await service.products(['pro.monthly']);
+  if (products.isEmpty) return;
+  final outcome = await service.purchase(
+    PurchaseIntent(productId: products.first.id),
+  );
+  if (outcome.pendingFinish) {
+    await service.finish(outcome.transactionId);
+  }
 }
 ```
 
-Without a registered store every call surfaces the typed `PurchaseNotWired`
-failure — a mis-registered adapter shows up at the first purchase, never as a
-silent no-op.
+`RecordingStoreApi` is the scriptable store double described below. On a
+device, the platform adapter builds the same module over the real store:
+`createMacosPurchaseModule()`, `createIosPurchaseModule()` or
+`createAndroidPurchaseModule()`.
+
+Without a store composed into the module every call surfaces the typed
+`PurchaseNotWired` failure — a missing or mismatched store shows up at the
+first purchase, never as a silent no-op.
 
 Failures are typed: `PurchaseException` carries a stable machine `code`
 (`cancelled`, `product_unavailable`, `store_unavailable`, `store_error`,
@@ -48,8 +53,10 @@ without a device and without a platform adapter. Every call is recorded and
 the outcome is scripted by the caller.
 
 ```dart
-final store = RecordingStoreApi(
-  catalog: [
+import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+
+RecordingStoreApi scriptedStore() => RecordingStoreApi(
+  catalog: const [
     StoreProduct(
       id: 'pro.monthly',
       title: 'Pro monthly',
@@ -72,15 +79,23 @@ through `dispose()` — the hook on the `StoreApi` contract.
 
 ### Handing the store to `zuraffa_subscriptions`
 
-`PurchaseSubscriptionStore` implements the `SubscriptionStorePort` of
+`PurchaseStoreAdapter` implements the `SubscriptionStorePort` of
 [`zuraffa_subscriptions`](https://pub.dev/packages/zuraffa_subscriptions), so
 an app derives entitlements from real store transactions without writing its
-own adapter:
+own adapter. The module exposes it as `subscriptionStore`:
 
 ```dart
-final store = getIt<PurchaseSubscriptionStore>();
-final service = SubscriptionService(store: store);
+import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart';
+
+SubscriptionsModule wireSubscriptions() {
+  final purchase = PurchaseModule(store: RecordingStoreApi());
+  return SubscriptionsModule(store: purchase.subscriptionStore);
+}
 ```
+
+The v7 `PurchaseSubscriptionStore` is kept only as the migration record; it
+no longer implements `SubscriptionStorePort`.
 
 ## Develop
 

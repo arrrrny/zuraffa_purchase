@@ -10,17 +10,16 @@
 ///   implement, and the [StoreApiPurchasePort] that maps the store's dialect
 ///   onto the domain.
 ///
-/// On top of that, [PurchaseSubscriptionStore] adapts the purchase port to
+/// On top of that, [PurchaseStoreAdapter] adapts the purchase port to
 /// `zuraffa_subscriptions`' `SubscriptionStorePort`, so a consuming app can
-/// hand a real store straight to `SubscriptionService`:
+/// hand a real store straight to `SubscriptionsModule`:
 ///
 /// ```dart
-/// registerMacosPurchaseDependencies(getIt);
-/// registerPurchaseDependencies(getIt);
+/// import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+/// import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart';
 ///
-/// final subs = SubscriptionService(
-///   store: getIt<PurchaseSubscriptionStore>(),
-/// );
+/// final purchase = PurchaseModule(store: RecordingStoreApi());
+/// final subs = SubscriptionsModule(store: purchase.subscriptionStore);
 /// ```
 library;
 
@@ -33,6 +32,7 @@ export 'src/di.dart';
 export 'src/purchase_exception.dart';
 export 'src/purchase_intent.dart';
 export 'src/purchase_journal.dart';
+export 'src/purchase_journal_snapshot.dart';
 export 'src/purchase_outcome.dart';
 export 'src/purchase_port.dart';
 export 'src/purchase_service.dart';
