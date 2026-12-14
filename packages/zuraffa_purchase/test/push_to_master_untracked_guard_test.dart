@@ -27,6 +27,11 @@ void main() {
 
       repo = Directory('${workspace.path}/repo')..createSync();
       _git(repo, ['init', '-q', '-b', 'master', '.']);
+      // The script commits and tags in this repo. A CI runner has no global
+      // git identity, and the child below inherits only HOME from it, so pin
+      // the identity here instead of depending on the operator's config.
+      _git(repo, ['config', 'user.name', 'zuraffa purchase tests']);
+      _git(repo, ['config', 'user.email', 'tests@zuraffa.invalid']);
       File('${repo.path}/README.md').writeAsStringSync('# repo\n');
       File('${repo.path}/.gitignore').writeAsStringSync('.dart_tool/\n');
       _git(repo, ['add', '-A']);
