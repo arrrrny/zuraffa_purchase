@@ -177,7 +177,7 @@ void main() {
   test('a handle exposes its latest value', () async {
     final projection = EntitlementProjection(
       store: store,
-      initial: EntitlementDocument.empty('user-1'),
+      initial: emptyEntitlementDocument('user-1'),
     );
     final handle = projection.watch(
       const EntitlementLeaf('pro.monthly', EntitlementField.presence),
@@ -199,7 +199,7 @@ void main() {
   test('dispose releases every open subscription', () async {
     final projection = EntitlementProjection(
       store: store,
-      initial: EntitlementDocument.empty('user-1'),
+      initial: emptyEntitlementDocument('user-1'),
     );
     final first = projection.watch(
       const EntitlementLeaf('pro.monthly', EntitlementField.state),

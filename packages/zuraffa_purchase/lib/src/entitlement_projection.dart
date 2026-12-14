@@ -45,8 +45,11 @@ final class EntitlementLeafHandle {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
-    await _onClose(this);
-    await _controller.close();
+    try {
+      await _onClose(this);
+    } finally {
+      await _controller.close();
+    }
   }
 }
 

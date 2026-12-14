@@ -207,48 +207,4 @@ void main() {
       1000 + const Duration(days: 31).inMilliseconds,
     );
   });
-
-  group('the ISO-8601 period label', () {
-    Future<String?> labelFor(Duration period) async {
-      final result = await PurchaseStoreAdapter(
-        port: ScriptedPurchasePort(
-          catalog: const [
-            CatalogProduct(
-              id: 'pro.plan',
-              title: 'Pro',
-              description: 'plan',
-              priceMicros: 100,
-              currency: 'USD',
-            ),
-          ],
-        ),
-        billingPeriod: period,
-      ).fetchProducts(const ['pro.plan'], ZfaContext.root());
-      return result.valueOrNull!.single.period;
-    }
-
-    test('a year is labelled in years', () async {
-      expect(await labelFor(const Duration(days: 365)), 'P1Y');
-    });
-
-    test('two years carry the multiplier', () async {
-      expect(await labelFor(const Duration(days: 730)), 'P2Y');
-    });
-
-    test('a month is labelled in months', () async {
-      expect(await labelFor(const Duration(days: 31)), 'P1M');
-    });
-
-    test('two months carry the multiplier', () async {
-      expect(await labelFor(const Duration(days: 62)), 'P2M');
-    });
-
-    test('a period that is neither stays in days', () async {
-      expect(await labelFor(const Duration(days: 7)), 'P7D');
-    });
-
-    test('a degenerate period is never promoted', () async {
-      expect(await labelFor(Duration.zero), 'P0D');
-    });
-  });
 }

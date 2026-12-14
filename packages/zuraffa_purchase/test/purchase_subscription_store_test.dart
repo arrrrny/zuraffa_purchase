@@ -15,7 +15,9 @@ void main() {
     test('the port declares no code beyond the ones its factories produce', () {
       expect(_portVocabularyFromSource(), _portVocabularyFromFactories());
     });
+  });
 
+  group('PurchaseSubscriptionStore purchase mapping', () {
     test('the default billing period is one monthly cycle', () async {
       final store = PurchaseSubscriptionStore(
         port: ScriptedPurchasePort(

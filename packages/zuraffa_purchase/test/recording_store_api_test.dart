@@ -184,13 +184,20 @@ void main() {
       expect(seen.single.single, transaction);
     });
 
-    test('close and dispose end the transaction stream', () async {
+    test('dispose ends the transaction stream', () async {
       final store = RecordingStoreApi();
       final done = expectLater(store.transactions, emitsDone);
 
       await store.dispose();
       await done;
+    });
+
+    test('close ends the transaction stream', () async {
+      final store = RecordingStoreApi();
+      final done = expectLater(store.transactions, emitsDone);
+
       await store.close();
+      await done;
     });
   });
 }
