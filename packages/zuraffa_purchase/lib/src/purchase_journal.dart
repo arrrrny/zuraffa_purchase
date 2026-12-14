@@ -56,7 +56,24 @@ final class FilePurchaseJournalStorage implements PurchaseJournalStorage {
     if (!await file.exists()) return null;
     final raw = await file.readAsString();
     if (raw.trim().isEmpty) return null;
-    final decoded = jsonDecode(raw);
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException catch (error) {
+      // A truncated or hand-edited file is the same contract violation as a
+      // wrong shape: report it through the boundary instead of leaking the
+      // raw decoder exception past the documented BoundaryErr.
+      return BoundaryErr<PurchaseJournalSnapshot>(
+        targetType: 'PurchaseJournalSnapshot',
+        violations: [
+          FieldViolation(
+            path: '',
+            expected: 'valid JSON',
+            actual: error.message,
+          ),
+        ],
+      );
+    }
     if (decoded is! Map<String, Object?>) {
       return BoundaryErr<PurchaseJournalSnapshot>(
         targetType: 'PurchaseJournalSnapshot',

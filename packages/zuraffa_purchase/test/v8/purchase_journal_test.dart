@@ -123,6 +123,19 @@ void main() {
       reason: 'a corrupt journal must never silently restart empty',
     );
 
+    await File(path).writeAsString('{"transactionIds": [');
+    final notJson = await storage.read();
+    expect(notJson, isA<BoundaryErr<PurchaseJournalSnapshot>>());
+    expect(
+      (notJson! as BoundaryErr<PurchaseJournalSnapshot>)
+          .violations
+          .single
+          .expected,
+      'valid JSON',
+      reason:
+          'malformed JSON is a boundary violation, not a raw FormatException',
+    );
+
     await File(path).writeAsString('[1, 2, 3]');
     final notAnObject = await storage.read();
     expect(notAnObject, isA<BoundaryErr<PurchaseJournalSnapshot>>());

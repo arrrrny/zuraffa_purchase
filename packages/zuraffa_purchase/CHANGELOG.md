@@ -14,9 +14,26 @@ The Zuraffa v8 migration (arrrrny/zuraffa_purchase#11).
   `PurchaseJournal`/`PurchaseLedger` that never applies a transaction twice.
 - Added the deterministic `MockPurchaseStore` (pending, success, restore,
   cancellation, expiration, failure) and receipt-free UI/telemetry
-  projections (`UiScreenDocument`, `TelemetryEvent`).
+  projections (`PurchaseUiScreenDocument`, `PurchaseTelemetryEvent`).
 - Added legacy purchase-result migration fixtures onto the public v8
   contracts.
+
+### Breaking changes
+
+- `EntitlementDocument.empty` is now the top-level
+  `emptyEntitlementDocument()` (a static factory cannot be added to a
+  generated archetype class).
+- The projection types are `Purchase`-prefixed to stop shadowing `zuraffa_ui`:
+  `UiScreenDocument` → `PurchaseUiScreenDocument`, `TelemetryEvent` →
+  `PurchaseTelemetryEvent`, `UiEntitlementLeaf` → `PurchaseUiEntitlementLeaf`.
+- Archetypes are constructible only through `fromTrusted` / `fromWire`; their
+  public constructors are gone.
+- `PurchaseJournalStorage.read` returns
+  `Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?>` and `write` takes a
+  `PurchaseJournalSnapshot` instead of raw JSON.
+- `LegacyPurchaseResult.fromJson` is now `fromWire`.
+- `LegacyPurchaseResult.pendingFinish` is `bool?` (an unknown pending state is
+  no longer coerced to `false` at the boundary).
 
 ## 7.6.1 - 2026-11-20
 

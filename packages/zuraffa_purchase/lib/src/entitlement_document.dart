@@ -178,8 +178,10 @@ extension EntitlementDocumentDomain on EntitlementDocument {
       userId: userId,
       revision: revision + 1,
       generatedAt: now ?? generatedAt,
-      // Canonical product order keeps two equal documents byte-identical on
-      // the wire, which the generated map codec preserves.
+      // Canonical product order is established here, by apply(): equality
+      // ignores entry order, so two equal documents are byte-identical on
+      // the wire only when both went through apply(). A document built by
+      // fromWire or copyWith(entries: ...) keeps the caller's order.
       entries: _canonicalEntries(next),
     );
   }

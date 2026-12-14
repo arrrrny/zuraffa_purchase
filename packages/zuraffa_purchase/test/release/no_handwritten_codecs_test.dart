@@ -57,8 +57,16 @@ List<String> forbiddenCodecDeclarations(String source) {
 /// Whether the codec [match] in [source] is a declaration rather than a call.
 bool _isDeclaration(String source, RegExpMatch match) {
   final lineStart = source.lastIndexOf('\n', match.start) + 1;
-  final before = source.substring(lineStart, match.start).trimRight();
-  if (before.isEmpty) return true;
+  var before = source.substring(lineStart, match.start).trimRight();
+  if (before.isEmpty) {
+    // The codec starts the line: the previous non-empty line decides. A
+    // `return` (or `=`, `(`, …) on its own line makes `toWire();` a call,
+    // not a declaration.
+    final head = source.substring(0, lineStart).trimRight();
+    if (head.isEmpty) return true;
+    before = head.substring(head.lastIndexOf('\n') + 1).trim();
+    if (before.isEmpty) return true;
+  }
   if (before.endsWith('.') ||
       before.endsWith('=') ||
       before.endsWith('(') ||
@@ -79,8 +87,9 @@ String _stripComments(String source) {
   var index = 0;
   var inLine = false;
   var inBlock = false;
-  var inString = false;
+  // The closing delimiter of the string being read: `'`, `"`, `'''` or `"""`.
   String? quote;
+  var raw = false;
   while (index < source.length) {
     final char = source[index];
     final next = index + 1 < source.length ? source[index + 1] : '';
@@ -102,14 +111,20 @@ String _stripComments(String source) {
       index++;
       continue;
     }
-    if (inString) {
-      buffer.write(char);
-      if (char == r'\') {
+    if (quote != null) {
+      if (!raw && char == r'\') {
+        buffer.write(char);
         if (next.isNotEmpty) buffer.write(next);
         index += 2;
         continue;
       }
-      if (char == quote) inString = false;
+      if (source.startsWith(quote, index)) {
+        buffer.write(quote);
+        index += quote.length;
+        quote = null;
+        continue;
+      }
+      buffer.write(char);
       index++;
       continue;
     }
@@ -123,11 +138,23 @@ String _stripComments(String source) {
       index += 2;
       continue;
     }
-    if (char == "'" || char == '"') {
-      inString = true;
-      quote = char;
-      buffer.write(char);
-      index++;
+    final previous = index > 0 ? source[index - 1] : '';
+    final rawPrefix =
+        char == 'r' &&
+        !RegExp(r'[\w$]').hasMatch(previous) &&
+        (next == "'" || next == '"');
+    final quoteAt = rawPrefix ? index + 1 : index;
+    final delimiter = quoteAt < source.length ? source[quoteAt] : '';
+    if (delimiter == "'" || delimiter == '"') {
+      final triple = source.startsWith(
+        '$delimiter$delimiter$delimiter',
+        quoteAt,
+      );
+      quote = triple ? '$delimiter$delimiter$delimiter' : delimiter;
+      raw = rawPrefix;
+      if (rawPrefix) buffer.write('r');
+      buffer.write(quote);
+      index = quoteAt + quote.length;
       continue;
     }
     buffer.write(char);
@@ -140,6 +167,66 @@ bool _isGenerated(String path) =>
     path.endsWith('.zorphy.dart') ||
     path.endsWith('.g.dart') ||
     path.endsWith('.freezed.dart');
+
+/// The projection types whose generated `toWire()` carries no sensitive-field
+/// guard: outside their defining file only `toSafeWire()` may reach the wire.
+const guardedProjectionTypes = <String>{
+  'PurchaseTelemetryEvent',
+  'PurchaseUiScreenDocument',
+};
+
+/// The unguarded `toWire()` calls on a guarded projection type in [source],
+/// one readable entry per call.
+///
+/// The receiver is resolved by a small declaration scan: a variable or
+/// parameter typed as a guarded projection, one assigned from its
+/// constructor/factory, or one derived from it through `copyWith`. A wire call
+/// chained straight off the type name is flagged too. The scan errs strict: a
+/// false positive is a test to rename, a false negative is the guard the
+/// review asked for silently missing.
+List<String> unguardedProjectionWireCalls(String source) {
+  final stripped = _stripComments(source);
+  final type = guardedProjectionTypes.join('|');
+  final receivers = <String>{};
+  for (final match in RegExp(
+    '\\b(?:$type)\\b\\s*(?:<[^>]*>)?\\s+([A-Za-z_\$][\\w\$]*)',
+  ).allMatches(stripped)) {
+    receivers.add(match.group(1)!);
+  }
+  for (final match in RegExp(
+    '\\b([A-Za-z_\$][\\w\$]*)\\s*=\\s*(?:$type)\\s*\\.',
+  ).allMatches(stripped)) {
+    receivers.add(match.group(1)!);
+  }
+  var changed = true;
+  while (changed) {
+    changed = false;
+    for (final match in RegExp(
+      '\\b([A-Za-z_\$][\\w\$]*)\\s*=\\s*([A-Za-z_\$][\\w\$]*)\\s*\\.copyWith\\(',
+    ).allMatches(stripped)) {
+      if (receivers.contains(match.group(2)) &&
+          receivers.add(match.group(1)!)) {
+        changed = true;
+      }
+    }
+  }
+  final found = <String>[];
+  for (final match in RegExp(
+    '([A-Za-z_\$][\\w\$]*)\\s*\\.toWire\\s*\\(',
+  ).allMatches(stripped)) {
+    if (!receivers.contains(match.group(1))) continue;
+    found.add(_lineEntry(stripped, match.start, match.group(0)!));
+  }
+  for (final match in RegExp(
+    '(?:$type)\\b[^;\\n]*\\.toWire\\s*\\(',
+  ).allMatches(stripped)) {
+    found.add(_lineEntry(stripped, match.start, match.group(0)!));
+  }
+  return found;
+}
+
+String _lineEntry(String source, int offset, String text) =>
+    'line ${'\n'.allMatches(source.substring(0, offset)).length + 1}: $text';
 
 void main() {
   group('lib/src carries no hand-written wire codec', () {
@@ -202,6 +289,80 @@ final decoded = jsonDecode(raw);
 Map<String, Object?> toSafeWire() {
   assertNoSensitiveFields(attributes);
   return toWire();
+}
+''');
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
+    test('passes a codec that starts the line after an expression prefix', () {
+      final found = forbiddenCodecDeclarations('''
+Map<String, Object?> wire() {
+  return
+      toWire();
+}
+''');
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
+    test('lexes triple-quoted strings instead of toggling on each quote', () {
+      final found = forbiddenCodecDeclarations("""
+final sql = '''
+-- it's a comment
+''';
+Map<String, Object?> toWire() => {};
+""");
+      expect(found, hasLength(1), reason: found.join('\n'));
+    });
+  });
+
+  group('the projection types expose only the guarded wire path', () {
+    test('no unguarded toWire() outside purchase_telemetry.dart', () {
+      final root = Directory('lib/src');
+      expect(root.existsSync(), isTrue, reason: 'run from the package root');
+
+      final offenders = <String>[];
+      for (final entity in root.listSync(recursive: true)) {
+        if (entity is! File || !entity.path.endsWith('.dart')) continue;
+        if (_isGenerated(entity.path)) continue;
+        if (entity.path == 'lib/src/purchase_telemetry.dart') continue;
+        for (final call in unguardedProjectionWireCalls(
+          entity.readAsStringSync(),
+        )) {
+          offenders.add('${entity.path} $call');
+        }
+      }
+
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'the projection wire skips assertNoSensitiveFields: call '
+            'toSafeWire() instead of toWire()',
+      );
+    });
+
+    test('flags a projection that keeps calling toWire()', () {
+      final found = unguardedProjectionWireCalls('''
+final event = PurchaseTelemetryEvent.fromTrusted(
+  name: 'purchase.entitlement.changed',
+  attributes: {},
+);
+final wire = event.toWire();
+void send(PurchaseUiScreenDocument document) {
+  final ui = document.copyWith(screenId: 'other');
+  final map = ui.toWire();
+}
+''');
+      expect(found, hasLength(2), reason: found.join('\n'));
+    });
+
+    test('passes the guarded wrappers and unguarded types', () {
+      final found = unguardedProjectionWireCalls('''
+final safe = event.toSafeWire();
+final snapshotWire = snapshot.toWire();
+Map<String, Object?> toSafeWire() {
+  final wire = toWire();
+  return wire;
 }
 ''');
       expect(found, isEmpty, reason: found.join('\n'));
