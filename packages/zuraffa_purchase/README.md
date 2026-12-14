@@ -9,8 +9,8 @@ Part of the [zuraffa_purchase](https://github.com/arrrrny/zuraffa_purchase) fede
 
 ## Use
 
-Compose the purchase family into a module over the store of the running
-platform, then read the app-facing service off it:
+Compose the purchase family into a module over a store, then read the
+app-facing service off it:
 
 ```dart
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
@@ -35,9 +35,9 @@ device, the platform adapter builds the same module over the real store:
 `createMacosPurchaseModule()`, `createIosPurchaseModule()` or
 `createAndroidPurchaseModule()`.
 
-Without a registered store every call surfaces the typed `PurchaseNotWired`
-failure — a mis-registered adapter shows up at the first purchase, never as a
-silent no-op.
+Without a store composed into the module every call surfaces the typed
+`PurchaseNotWired` failure — a missing or mismatched store shows up at the
+first purchase, never as a silent no-op.
 
 Failures are typed: `PurchaseException` carries a stable machine `code`
 (`cancelled`, `product_unavailable`, `store_unavailable`, `store_error`,

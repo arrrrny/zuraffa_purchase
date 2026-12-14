@@ -14,10 +14,12 @@ import 'port_code_vocabulary.dart';
 /// [ZfaContext], exceptions instead of [Result]), so it no longer implements
 /// the v8 `SubscriptionStorePort`.
 ///
-/// This is the piece that lets `zuraffa_subscriptions` use a real store
-/// without knowing anything about StoreKit or Play Billing:
+/// The legacy path for consumers still on the v7 port: it maps the purchase
+/// domain onto the subscription domain without knowing anything about
+/// StoreKit or Play Billing.
 ///
 /// ```dart
+/// // Legacy (v7) path only:
 /// final module = PurchaseModule(store: store);
 /// final legacy = PurchaseSubscriptionStore(port: module.port);
 /// ```

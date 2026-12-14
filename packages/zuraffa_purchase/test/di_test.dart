@@ -78,7 +78,7 @@ void main() {
   });
 
   group('PurchaseNotWired', () {
-    test('names the registration call that fixes it', () {
+    test('points at PurchaseModule', () {
       expect(
         const PurchaseNotWired().toString(),
         'PurchaseNotWired: no store was registered — compose a PurchaseModule '
