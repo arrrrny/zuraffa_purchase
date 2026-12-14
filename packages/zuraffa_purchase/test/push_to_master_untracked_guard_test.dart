@@ -100,9 +100,8 @@ void main() {
     test('leaves an ignored directory alone', () {
       // The recovery commit gitignored .pub-cache/; an ignored directory can
       // never be committed, so the guard must not refuse it.
-      File(
-        '${repo.path}/.gitignore',
-      ).writeAsStringSync('.dart_tool/\n.pub-cache/\n');
+      File('${repo.path}/.gitignore')
+          .writeAsStringSync('.dart_tool/\n.pub-cache/\n');
       _git(repo, ['commit', '-q', '-am', 'ignore the private pub cache']);
       _dirtyTrackedFile(repo);
       _untrackedFile(repo, '.pub-cache/hosted/pub.dev/x-1.0.0/pubspec.yaml');
@@ -118,9 +117,8 @@ void main() {
       // directory itself as untracked — the form gitignore.io emits for many
       // tools. `git add -A` stages nothing from it, so a publish must not be
       // blocked on it.
-      File(
-        '${repo.path}/.gitignore',
-      ).writeAsStringSync('.dart_tool/\n.pub-cache/*\n');
+      File('${repo.path}/.gitignore')
+          .writeAsStringSync('.dart_tool/\n.pub-cache/*\n');
       _git(repo, ['commit', '-q', '-am', 'ignore the private pub cache']);
       _dirtyTrackedFile(repo);
       _untrackedFile(repo, '.pub-cache/hosted/pub.dev/x-1.0.0/pubspec.yaml');
@@ -172,20 +170,23 @@ void main() {
       _expectAbsentFromMaster(repo, 'scratch');
     });
 
-    test('reports a commitless publish branch, not the untracked directory', () {
-      // Nothing to merge is the real problem; pointing the operator at
-      // .gitignore would send them to fix the wrong thing.
-      _git(repo, ['checkout', '-q', '-b', 'publish-0.0.0', 'master']);
-      _git(repo, ['branch', '-q', '-D', 'publish-1.2.3']);
-      _dirtyTrackedFile(repo);
-      _untrackedFile(repo, 'scratch/keep.txt');
+    test(
+      'reports a commitless publish branch, not the untracked directory',
+      () {
+        // Nothing to merge is the real problem; pointing the operator at
+        // .gitignore would send them to fix the wrong thing.
+        _git(repo, ['checkout', '-q', '-b', 'publish-0.0.0', 'master']);
+        _git(repo, ['branch', '-q', '-D', 'publish-1.2.3']);
+        _dirtyTrackedFile(repo);
+        _untrackedFile(repo, 'scratch/keep.txt');
 
-      final result = _runPushToMaster(repo);
+        final result = _runPushToMaster(repo);
 
-      expect(result.exitCode, isNot(0));
-      expect(result.stdout, contains('no commits beyond master'));
-      expect(result.stdout, isNot(contains('Untracked directories')));
-    });
+        expect(result.exitCode, isNot(0));
+        expect(result.stdout, contains('no commits beyond master'));
+        expect(result.stdout, isNot(contains('Untracked directories')));
+      },
+    );
 
     test('still auto-commits untracked files', () {
       _dirtyTrackedFile(repo);

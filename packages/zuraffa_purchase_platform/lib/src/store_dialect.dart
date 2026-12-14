@@ -24,12 +24,11 @@ typedef StorePeriodResolver = String? Function(ProductDetails details);
 /// [oldPurchase] is the purchase being replaced — the plugin's own details
 /// for the transaction named by the request — and null when the request
 /// replaces nothing.
-typedef StorePurchaseParamBuilder =
-    PurchaseParam Function({
-      required StorePurchaseRequest request,
-      required ProductDetails product,
-      required PurchaseDetails? oldPurchase,
-    });
+typedef StorePurchaseParamBuilder = PurchaseParam Function({
+  required StorePurchaseRequest request,
+  required ProductDetails product,
+  required PurchaseDetails? oldPurchase,
+});
 
 /// Maps a native store error onto the domain's typed failure.
 ///

@@ -531,9 +531,11 @@ void main() {
         platform.catalog['pro.monthly'] = _product('pro.monthly');
         final client = InAppPurchaseStoreClient(
           purchases: purchases,
-          purchaseParamBuilder:
-              ({required request, required product, required oldPurchase}) =>
-                  PurchaseParam(productDetails: product),
+          purchaseParamBuilder: ({
+            required request,
+            required product,
+            required oldPurchase,
+          }) => PurchaseParam(productDetails: product),
         );
 
         await expectLater(

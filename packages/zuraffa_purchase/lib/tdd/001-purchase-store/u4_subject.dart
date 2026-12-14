@@ -44,9 +44,8 @@ subject_u4() async {
   );
   PurchaseException? failure;
   try {
-    await PurchaseService(
-      port: StoreApiPurchasePort(store: cancelled),
-    ).purchase(const PurchaseIntent(productId: 'pro.monthly'));
+    await PurchaseService(port: StoreApiPurchasePort(store: cancelled))
+        .purchase(const PurchaseIntent(productId: 'pro.monthly'));
   } on PurchaseException catch (error) {
     failure = error;
   }

@@ -23,6 +23,6 @@ import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart' as subs;
 import 'package:zuraffa_purchase/zuraffa_purchase.dart' as api;
 
 /// The declared contract, wired to the real implementation.
-Object? purchase(dynamic request) => api.PurchaseSubscriptionStore(
-  port: api.ScriptedPurchasePort(),
-).purchase(request as subs.PurchaseRequest);
+Object? purchase(dynamic request) =>
+    api.PurchaseSubscriptionStore(port: api.ScriptedPurchasePort())
+        .purchase(request as subs.PurchaseRequest);
