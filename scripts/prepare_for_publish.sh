@@ -22,8 +22,11 @@ if [ -z "$VERSION" ]; then
     [ -z "$VERSION" ] && { echo -e "${RED}Usage: $0 <version> [-f]${NC}"; exit 1; }
     echo -e "${GREEN}Detected version from zuraffa_purchase: $VERSION${NC}"
 fi
-if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo -e "${RED}Version must be semver (X.Y.Z)${NC}"; exit 1
+# Full semver: core X.Y.Z plus optional -prerelease / +build suffixes. The
+# family ships dev releases (8.0.0-dev.1), so a core-only guard would block
+# the normal release line.
+if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+    echo -e "${RED}Version must be semver (X.Y.Z[-prerelease][+build])${NC}"; exit 1
 fi
 BRANCH="publish-$VERSION"
 
