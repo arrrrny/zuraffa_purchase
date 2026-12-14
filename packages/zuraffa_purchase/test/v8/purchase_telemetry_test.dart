@@ -111,7 +111,7 @@ void main() {
       ],
     );
 
-    final wire = screen.toWire();
+    final wire = screen.toSafeWire();
     expect(wire['screenId'], 'purchase.checkout');
     expect((wire['leaves']! as List).single, {
       'productId': 'pro.monthly',
