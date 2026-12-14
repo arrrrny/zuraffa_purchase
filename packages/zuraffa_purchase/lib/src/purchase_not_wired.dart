@@ -1,4 +1,4 @@
-/// The typed failure raised while no platform adapter is registered.
+/// The typed failure raised while no store is wired into the module.
 ///
 /// It lives in its own library so the port can raise it without importing
 /// the composition root — the composition root re-exports it, so the public
@@ -8,6 +8,8 @@ class PurchaseNotWired implements Exception {
 
   @override
   String toString() =>
-      'PurchaseNotWired: no store was registered — call the platform '
-      "adapter's register*PurchaseDependencies before using the port.";
+      'PurchaseNotWired: no store was wired — build the module with a '
+      'platform adapter (createAndroidPurchaseModule, '
+      'createIosPurchaseModule, createMacosPurchaseModule) or hand a store '
+      'to PurchaseModule before using the port.';
 }

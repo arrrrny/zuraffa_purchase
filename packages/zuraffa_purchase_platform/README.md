@@ -12,7 +12,8 @@ Part of the [zuraffa_purchase](https://github.com/arrrrny/zuraffa_purchase) fede
 
 Most apps never import this package directly — they import the adapter for
 their platform (`zuraffa_purchase_macos`, `zuraffa_purchase_ios`,
-`zuraffa_purchase_android`) and let it register the store.
+`zuraffa_purchase_android`) and let it compose the store into the purchase
+module.
 
 Reach for it directly when you drive the store yourself:
 

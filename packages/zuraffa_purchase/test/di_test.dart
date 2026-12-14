@@ -78,11 +78,13 @@ void main() {
   });
 
   group('PurchaseNotWired', () {
-    test('names the registration call that fixes it', () {
+    test('names the composition call that fixes it', () {
       expect(
         const PurchaseNotWired().toString(),
-        'PurchaseNotWired: no store was registered — call the platform '
-        "adapter's register*PurchaseDependencies before using the port.",
+        'PurchaseNotWired: no store was wired — build the module with a '
+        'platform adapter (createAndroidPurchaseModule, '
+        'createIosPurchaseModule, createMacosPurchaseModule) or hand a store '
+        'to PurchaseModule before using the port.',
       );
     });
   });

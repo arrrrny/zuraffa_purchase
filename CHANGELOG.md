@@ -8,6 +8,32 @@ locator, and models entitlement state as normalized documents with
 journal. Hardware and pub.dev publishing remain on the post-merge release
 train.
 
+### Breaking changes
+
+- The GetIt registration functions are removed: `registerPurchaseDependencies`,
+  `registerAndroidPurchaseDependencies`, `registerIosPurchaseDependencies`
+  and `registerMacosPurchaseDependencies`. Each adapter now exposes
+  `createAndroidPurchaseModule`, `createIosPurchaseModule` or
+  `createMacosPurchaseModule`, which compose the platform store into a
+  `PurchaseModule`; `service`, `port` and `subscriptionStore` are read off
+  the module.
+- `PurchaseSubscriptionStore` no longer implements `zuraffa_subscriptions`'
+  `SubscriptionStorePort` and is kept only as the v7 migration record. The
+  v8 contract is `PurchaseStoreAdapter`.
+- The SDK floor rises from `^3.11.0` to `^3.13.0` in all five packages.
+
+### Added
+
+- `PurchaseModule`, the family's `ZfaModule` composition root.
+- `EntitlementDocument` with typed `EntitlementPatch`es, the
+  `ZfaStore`-backed `EntitlementProjection`, and `PurchaseJournal` /
+  `PurchaseLedger` for restart-safe, duplicate-free transaction recording.
+- `PurchaseStoreAdapter`, the v8 `SubscriptionStorePort` over the purchase
+  port.
+- `MockPurchaseStore`, the deterministic store double, and the receipt-free
+  `UiEntitlementLeaf`, `UiScreenDocument` and `TelemetryEvent` projections.
+- `LegacyPurchaseResult` and its migration fixtures.
+
 ## 7.6.1 - 2026-11-20
 
 7.6.1: pub.dev score improvements across the fleet — added a pana-recognized example/README.md to 12 packages (zuraffa_observability, session, storage, graphql, minio, tui, ffi, vendure, flutter, inappwebview, ocr, purchase); cleared all analyzer infos in zuraffa and zuraffa_flutter (deprecated flutter/material.dart -> material_ui, withOpacity -> withValues) for 50/50 static analysis.

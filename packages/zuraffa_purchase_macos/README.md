@@ -8,18 +8,26 @@ Part of the [zuraffa_purchase](https://github.com/arrrrny/zuraffa_purchase) fede
 
 ## Use
 
-```dart
-import 'package:zuraffa_purchase_macos/zuraffa_purchase_macos.dart';
-import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+Compose the macOS store into the purchase family's module — one call, no
+service locator:
 
-registerMacosPurchaseDependencies(getIt); // the StoreApi on the locator
-registerPurchaseDependencies(getIt); // the port, the service, the store
+```dart
+import 'package:zuraffa_core/zuraffa_core.dart' show ZfaContext;
+import 'package:zuraffa_purchase_macos/zuraffa_purchase_macos.dart';
+
+final purchase = createMacosPurchaseModule();
+
+// The app's bootstrap drives the module's start and stop. Driven by hand:
+await purchase.start(ZfaContext.root());
 ```
 
-Afterwards the app resolves `PurchaseService` and `PurchaseSubscriptionStore`
-from the locator like any other Zuraffa service. Native failures are
-classified into a typed taxonomy (`MacosPurchaseException`) with a
-`recoverable` flag.
+Afterwards the app reads `purchase.service` (the app-facing purchase
+facade) and `purchase.subscriptionStore` (what `zuraffa_subscriptions`
+consumes) off the module. The adapter accepts a `store:` of the app's own
+and tunes the platform store through `purchaseTimeout`,
+`restoreQuietPeriod`, `restoreTimeout` and `restoreAccountId`. Native
+failures are classified into a typed taxonomy (`MacosPurchaseException`) with
+a `recoverable` flag.
 
 The adapter pins `in_app_purchase_storekit: ^0.4.15` — past 0.4.13, so the
 app's macOS build carries none of the StoreKit 1 deprecation warnings

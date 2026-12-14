@@ -10,16 +10,16 @@
 ///   implement, and the [StoreApiPurchasePort] that maps the store's dialect
 ///   onto the domain.
 ///
-/// On top of that, [PurchaseSubscriptionStore] adapts the purchase port to
+/// The composition root is [PurchaseModule], the v8 unit the host builds with
+/// a platform store and reads `service`, `port` and `subscriptionStore` from.
+/// On top of that, [PurchaseStoreAdapter] adapts the purchase port to
 /// `zuraffa_subscriptions`' `SubscriptionStorePort`, so a consuming app can
-/// hand a real store straight to `SubscriptionService`:
+/// hand a real store straight to its subscriptions module:
 ///
 /// ```dart
-/// registerMacosPurchaseDependencies(getIt);
-/// registerPurchaseDependencies(getIt);
-///
-/// final subs = SubscriptionService(
-///   store: getIt<PurchaseSubscriptionStore>(),
+/// final purchase = createMacosPurchaseModule();
+/// final subs = SubscriptionsModule(
+///   store: purchase.subscriptionStore,
 /// );
 /// ```
 library;
