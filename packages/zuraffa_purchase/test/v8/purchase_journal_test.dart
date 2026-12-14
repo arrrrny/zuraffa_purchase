@@ -172,13 +172,10 @@ void main() {
     await File(path).writeAsString('[1, 2, 3]');
     final notAnObject = await storage.read();
     expect(notAnObject, isA<BoundaryErr<PurchaseJournalSnapshot>>());
-    expect(
-      (notAnObject! as BoundaryErr<PurchaseJournalSnapshot>)
-          .violations
-          .single
-          .expected,
-      'object',
-    );
+    final notAnObjectError =
+        notAnObject! as BoundaryErr<PurchaseJournalSnapshot>;
+    expect(notAnObjectError.violations.single.actual, 'List<dynamic>');
+    expect(notAnObjectError.violations.single.expected, 'object');
   });
 }
 

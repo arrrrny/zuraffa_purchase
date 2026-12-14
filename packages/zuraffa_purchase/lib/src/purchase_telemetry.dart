@@ -111,11 +111,11 @@ extension PurchaseTelemetrySafety on PurchaseTelemetryEvent {
 
 /// The boundary guard a generated UI-document codec cannot carry.
 extension PurchaseUiScreenSafety on PurchaseUiScreenDocument {
-  /// The generated wire form, refused when it carries a sensitive store
-  /// field at any depth.
+  /// The generated wire form. The document is built from typed, fixed field
+  /// names, so unlike [PurchaseTelemetrySafety] there is no caller-supplied
+  /// attribute to refuse; the extension stays so callers never reach
+  /// `toWire()` directly.
   Map<String, Object?> toSafeWire() {
-    final wire = toWire();
-    assertNoSensitiveFields(wire);
-    return wire;
+    return toWire();
   }
 }

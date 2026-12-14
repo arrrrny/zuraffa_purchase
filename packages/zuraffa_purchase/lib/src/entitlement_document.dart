@@ -43,7 +43,7 @@ final class EntitlementLeaf {
       other.field == field;
 
   @override
-  int get hashCode => Object.hash(productId, field);
+  int get hashCode => (productId, field).hashCode;
 
   @override
   String toString() => 'EntitlementLeaf($productId.${field.name})';

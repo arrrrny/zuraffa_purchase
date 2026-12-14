@@ -75,14 +75,11 @@ final class FilePurchaseJournalStorage implements PurchaseJournalStorage {
       );
     }
     if (decoded is! Map<String, Object?>) {
+      final actual = decoded.runtimeType.toString();
       return BoundaryErr<PurchaseJournalSnapshot>(
         targetType: 'PurchaseJournalSnapshot',
         violations: [
-          FieldViolation(
-            path: '',
-            expected: 'object',
-            actual: decoded.runtimeType.toString(),
-          ),
+          FieldViolation(path: '', expected: 'object', actual: actual),
         ],
       );
     }
