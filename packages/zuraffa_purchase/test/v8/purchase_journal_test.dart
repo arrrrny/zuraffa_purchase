@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart'
+    show BoundaryErr, BoundaryOk, ZorphyBoundaryResult;
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
@@ -95,24 +97,57 @@ void main() {
 
     final retried = await journal.record(purchase);
     expect(retried, isNotNull, reason: 'the retry is not a duplicate');
-    expect(storage.data!['transactionIds'], ['tx-1']);
+    expect(storage.data!.transactionIds, ['tx-1']);
     expect(journal.appliedTransactionIds, contains('tx-1'));
     expect(journal.document.entries.keys, ['pro.monthly']);
+  });
+  test('a corrupt journal is a boundary error, never a cast error', () async {
+    final dir = await Directory.systemTemp.createTemp('issue-23-journal-');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/journal.json';
+    final storage = FilePurchaseJournalStorage(path);
+
+    await File(path)
+        .writeAsString('{"transactionIds": "nope", "document": 42}');
+    final malformed = await storage.read();
+    expect(malformed, isA<BoundaryErr<PurchaseJournalSnapshot>>());
+    expect(
+      (malformed! as BoundaryErr<PurchaseJournalSnapshot>).violations.map(
+        (violation) => violation.path,
+      ),
+      containsAll(['/transactionIds', '/document']),
+    );
+    await expectLater(
+      PurchaseJournal.open(storage, userId: 'user-1'),
+      throwsStateError,
+      reason: 'a corrupt journal must never silently restart empty',
+    );
+
+    await File(path).writeAsString('[1, 2, 3]');
+    final notAnObject = await storage.read();
+    expect(notAnObject, isA<BoundaryErr<PurchaseJournalSnapshot>>());
+    expect(
+      (notAnObject! as BoundaryErr<PurchaseJournalSnapshot>)
+          .violations
+          .single
+          .expected,
+      'object',
+    );
   });
 }
 
 /// A storage whose first write fails, then succeeds.
 final class _FlakyJournalStorage implements PurchaseJournalStorage {
-  Map<String, Object?>? data;
+  PurchaseJournalSnapshot? data;
   int _writes = 0;
 
   @override
-  Future<Map<String, Object?>?> read() async =>
-      data == null ? null : Map<String, Object?>.of(data!);
+  Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> read() async =>
+      data == null ? null : BoundaryOk(data!);
 
   @override
-  Future<void> write(Map<String, Object?> data) async {
+  Future<void> write(PurchaseJournalSnapshot snapshot) async {
     if (++_writes == 1) throw const FileSystemException('disk full');
-    this.data = Map<String, Object?>.of(data);
+    data = snapshot;
   }
 }

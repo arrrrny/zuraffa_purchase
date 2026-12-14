@@ -1,32 +1,45 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:zorphy_annotation/zorphy_annotation.dart'
+    show
+        BoundaryErr,
+        BoundaryOk,
+        FieldViolation,
+        ZorphyBoundaryResult,
+        ZorphyWireMode;
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     show EntitlementState, PurchaseState, StorePurchase;
 
 import 'entitlement_document.dart';
 import 'entitlement_projection.dart';
+import 'purchase_journal_snapshot.dart';
 
 /// Where a [PurchaseJournal] keeps its state.
 abstract class PurchaseJournalStorage {
-  /// The persisted journal, or null when none exists yet.
-  Future<Map<String, Object?>?> read();
+  /// The persisted snapshot, or null when none exists yet.
+  ///
+  /// A corrupt payload is a [BoundaryErr], never a raw cast error: the
+  /// journal is the restart-safe record of applied transactions, so a read
+  /// that cannot be trusted must say so instead of silently starting empty
+  /// and re-granting an entitlement.
+  Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> read();
 
-  /// Persists the journal.
-  Future<void> write(Map<String, Object?> data);
+  /// Persists the snapshot.
+  Future<void> write(PurchaseJournalSnapshot snapshot);
 }
 
 /// A process-local journal store (tests, ephemeral sessions).
 final class InMemoryPurchaseJournalStorage implements PurchaseJournalStorage {
-  Map<String, Object?>? data;
+  PurchaseJournalSnapshot? data;
 
   @override
-  Future<Map<String, Object?>?> read() async =>
-      data == null ? null : Map<String, Object?>.of(data!);
+  Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> read() async =>
+      data == null ? null : BoundaryOk(data!);
 
   @override
-  Future<void> write(Map<String, Object?> data) async {
-    this.data = Map<String, Object?>.of(data);
+  Future<void> write(PurchaseJournalSnapshot snapshot) async {
+    data = snapshot;
   }
 }
 
@@ -38,22 +51,40 @@ final class FilePurchaseJournalStorage implements PurchaseJournalStorage {
   final String path;
 
   @override
-  Future<Map<String, Object?>?> read() async {
+  Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> read() async {
     final file = File(path);
     if (!await file.exists()) return null;
     final raw = await file.readAsString();
     if (raw.trim().isEmpty) return null;
-    return (jsonDecode(raw) as Map).cast<String, Object?>();
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, Object?>) {
+      return BoundaryErr<PurchaseJournalSnapshot>(
+        targetType: 'PurchaseJournalSnapshot',
+        violations: [
+          FieldViolation(
+            path: '',
+            expected: 'object',
+            actual: decoded.runtimeType.toString(),
+          ),
+        ],
+      );
+    }
+    // Strict: the journal is our own file, so an unknown key is contract
+    // drift the boundary must report rather than silently drop.
+    return PurchaseJournalSnapshot.fromWire(
+      decoded,
+      mode: ZorphyWireMode.strict,
+    );
   }
 
   @override
-  Future<void> write(Map<String, Object?> data) async {
+  Future<void> write(PurchaseJournalSnapshot snapshot) async {
     // Write beside the journal and rename over it: a crash or a full disk
     // mid-write then leaves the previous journal intact instead of a
     // truncated file the next open() cannot decode.
     final target = File(path);
     final tmp = File('$path.tmp');
-    await tmp.writeAsString(jsonEncode(data), flush: true);
+    await tmp.writeAsString(jsonEncode(snapshot.toWire()), flush: true);
     await tmp.rename(target.path);
   }
 }
@@ -81,25 +112,24 @@ final class PurchaseJournal {
     required String userId,
     int Function()? now,
   }) async {
-    final wire = await storage.read();
-    if (wire == null) {
+    final stored = await storage.read();
+    if (stored == null) {
       return PurchaseJournal._(
         storage: storage,
         userId: userId,
-        document: EntitlementDocument.empty(userId, now: now?.call() ?? 0),
+        document: emptyEntitlementDocument(userId, now: now?.call() ?? 0),
         transactionIds: <String>{},
         now: now,
       );
     }
+    // A corrupt journal throws here with the boundary's violations named:
+    // starting empty would re-grant an already-applied purchase.
+    final snapshot = stored.getOrThrow();
     return PurchaseJournal._(
       storage: storage,
       userId: userId,
-      document: EntitlementDocument.fromWire(
-        (wire['document']! as Map).cast<String, Object?>(),
-      ),
-      transactionIds: {
-        for (final id in wire['transactionIds']! as List) id as String,
-      },
+      document: snapshot.document,
+      transactionIds: snapshot.transactionIds.toSet(),
       now: now,
     );
   }
@@ -130,11 +160,13 @@ final class PurchaseJournal {
     // Commit the in-memory state only after the write lands: a failed write
     // must not consume the transaction id, or the retry is refused as a
     // duplicate and the purchase is lost for good.
-    await storage.write({
-      'userId': userId,
-      'transactionIds': ids.toList()..sort(),
-      'document': next.toWire(),
-    });
+    await storage.write(
+      PurchaseJournalSnapshot.fromTrusted(
+        userId: userId,
+        transactionIds: ids.toList()..sort(),
+        document: next,
+      ),
+    );
     _transactionIds.add(purchase.transactionId);
     _document = next;
     return next;
