@@ -21,27 +21,24 @@ import 'package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a1_subjec
 
 void main() {
   group('A1 (AC-1)', () {
-    test(
-      'A1 — the failure surfaces as a `SubscriptionException` in code `store_unavailable`.',
-      () async {
-        final result = (() {
-          try {
-            return subject.subject_a1();
-          } on UnimplementedError catch (error) {
-            return error;
-          }
-        })();
-        expect(result, isNot(isA<UnimplementedError>()));
-        final outcome = await (result as Future<Object?>);
-        expect(outcome, isA<subs.SubscriptionException>());
-        expect(
-          (outcome as subs.SubscriptionException).code,
-          'store_unavailable',
-          reason:
-              'a store that cannot be reached surfaces as the port\'s own '
-              'failure, in the port\'s own code',
-        );
-      },
-    );
+    test('A1 — the failure surfaces as a `SubscriptionException` in code `store_unavailable`.', () async {
+      final result = (() {
+        try {
+          return subject.subject_a1();
+        } on UnimplementedError catch (error) {
+          return error;
+        }
+      })();
+      expect(result, isNot(isA<UnimplementedError>()));
+      final outcome = await (result as Future<Object?>);
+      expect(outcome, isA<subs.SubscriptionException>());
+      expect(
+        (outcome as subs.SubscriptionException).code,
+        'store_unavailable',
+        reason:
+            'a store that cannot be reached surfaces as the port\'s own '
+            'failure, in the port\'s own code',
+      );
+    });
   });
 }

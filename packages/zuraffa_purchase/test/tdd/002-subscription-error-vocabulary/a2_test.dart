@@ -21,25 +21,22 @@ import 'package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a2_subjec
 
 void main() {
   group('A2 (AC-2)', () {
-    test(
-      'A2 — the failure surfaces as a `SubscriptionException` in code `cancelled`.',
-      () async {
-        final result = (() {
-          try {
-            return subject.subject_a2();
-          } on UnimplementedError catch (error) {
-            return error;
-          }
-        })();
-        expect(result, isNot(isA<UnimplementedError>()));
-        final outcome = await (result as Future<Object?>);
-        expect(outcome, isA<subs.SubscriptionException>());
-        expect(
-          (outcome as subs.SubscriptionException).code,
-          'cancelled',
-          reason: 'a cancelled purchase is a cancelled subscription failure',
-        );
-      },
-    );
+    test('A2 — the failure surfaces as a `SubscriptionException` in code `cancelled`.', () async {
+      final result = (() {
+        try {
+          return subject.subject_a2();
+        } on UnimplementedError catch (error) {
+          return error;
+        }
+      })();
+      expect(result, isNot(isA<UnimplementedError>()));
+      final outcome = await (result as Future<Object?>);
+      expect(outcome, isA<subs.SubscriptionException>());
+      expect(
+        (outcome as subs.SubscriptionException).code,
+        'cancelled',
+        reason: 'a cancelled purchase is a cancelled subscription failure',
+      );
+    });
   });
 }

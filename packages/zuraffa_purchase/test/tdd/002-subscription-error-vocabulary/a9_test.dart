@@ -21,25 +21,22 @@ import 'package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a9_subjec
 
 void main() {
   group('A9 (AC-9)', () {
-    test(
-      'A9 — the result carries code `store_unavailable` — an unknown failure is an unavailable store, never a success.',
-      () async {
-        final result = (() {
-          try {
-            return subject.subject_a9();
-          } on UnimplementedError catch (error) {
-            return error;
-          }
-        })();
-        expect(result, isNot(isA<UnimplementedError>()));
-        final outcome = await (result as Future<Object?>);
-        expect(outcome, isA<subs.SubscriptionException>());
-        expect(
-          (outcome as subs.SubscriptionException).code,
-          'store_unavailable',
-          reason: 'an unknown failure is an unavailable store, never a success',
-        );
-      },
-    );
+    test('A9 — the result carries code `store_unavailable` — an unknown failure is an unavailable store, never a success.', () async {
+      final result = (() {
+        try {
+          return subject.subject_a9();
+        } on UnimplementedError catch (error) {
+          return error;
+        }
+      })();
+      expect(result, isNot(isA<UnimplementedError>()));
+      final outcome = await (result as Future<Object?>);
+      expect(outcome, isA<subs.SubscriptionException>());
+      expect(
+        (outcome as subs.SubscriptionException).code,
+        'store_unavailable',
+        reason: 'an unknown failure is an unavailable store, never a success',
+      );
+    });
   });
 }

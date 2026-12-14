@@ -25,25 +25,22 @@ PurchaseSubscriptionStore _store({
 void main() {
   group('PurchaseSubscriptionStore derives the ISO-8601 period label', () {
     test('a year-long billing period is labelled P1Y, not P365D', () async {
-      final products = await _store(
-        billingPeriod: const Duration(days: 365),
-      ).fetchProducts(['pro.monthly']);
+      final products = await _store(billingPeriod: const Duration(days: 365))
+          .fetchProducts(['pro.monthly']);
 
       expect(products.single.period, 'P1Y');
     });
 
     test('the year label carries the multiplier — two years is P2Y', () async {
-      final products = await _store(
-        billingPeriod: const Duration(days: 730),
-      ).fetchProducts(['pro.monthly']);
+      final products = await _store(billingPeriod: const Duration(days: 730))
+          .fetchProducts(['pro.monthly']);
 
       expect(products.single.period, 'P2Y');
     });
 
     test('a month-long billing period is labelled P1M', () async {
-      final products = await _store(
-        billingPeriod: const Duration(days: 31),
-      ).fetchProducts(['pro.monthly']);
+      final products = await _store(billingPeriod: const Duration(days: 31))
+          .fetchProducts(['pro.monthly']);
 
       expect(products.single.period, 'P1M');
     });
@@ -51,26 +48,23 @@ void main() {
     test(
       'the month label carries the multiplier — two months is P2M',
       () async {
-        final products = await _store(
-          billingPeriod: const Duration(days: 62),
-        ).fetchProducts(['pro.monthly']);
+        final products = await _store(billingPeriod: const Duration(days: 62))
+            .fetchProducts(['pro.monthly']);
 
         expect(products.single.period, 'P2M');
       },
     );
 
     test('a period that is neither a month nor a year stays in days', () async {
-      final products = await _store(
-        billingPeriod: const Duration(days: 7),
-      ).fetchProducts(['pro.monthly']);
+      final products = await _store(billingPeriod: const Duration(days: 7))
+          .fetchProducts(['pro.monthly']);
 
       expect(products.single.period, 'P7D');
     });
 
     test('a degenerate period is never silently promoted to a month', () async {
-      final products = await _store(
-        billingPeriod: Duration.zero,
-      ).fetchProducts(['pro.monthly']);
+      final products = await _store(billingPeriod: Duration.zero)
+          .fetchProducts(['pro.monthly']);
 
       expect(products.single.period, 'P0D');
     });

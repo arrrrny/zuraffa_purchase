@@ -41,9 +41,9 @@ Set<String> _portVocabularyFromSource() {
     final source = entity.readAsStringSync();
     if (!source.contains('class SubscriptionException')) continue;
     codes.addAll(
-      RegExp(
-        r"SubscriptionException\(\s*'([^']*)'",
-      ).allMatches(source).map((match) => match.group(1)!),
+      RegExp(r"SubscriptionException\(\s*'([^']*)'")
+          .allMatches(source)
+          .map((match) => match.group(1)!),
     );
   }
   expect(
