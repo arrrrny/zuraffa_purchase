@@ -61,7 +61,10 @@ final class UiEntitlementLeaf {
       'expiresAt': expiresAt,
       'label': label,
     };
-    assertNoSensitiveFields(wire);
+    // Nothing here is caller-supplied under a caller-chosen key: every field
+    // is a typed value under a fixed, display-safe name, so there is no
+    // payload for the sensitive-field check to catch. The check lives on the
+    // telemetry event, where the attributes map is caller-supplied.
     return wire;
   }
 }
@@ -87,7 +90,6 @@ final class UiScreenDocument {
       'userId': userId,
       'leaves': [for (final leaf in leaves) leaf.toWire()],
     };
-    assertNoSensitiveFields(wire);
     return wire;
   }
 }

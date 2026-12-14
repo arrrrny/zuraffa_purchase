@@ -12,7 +12,10 @@ void main() {
 
       expect(transaction.status, StoreTransactionStatus.purchased);
       expect(transaction.purchasedAt, store.now);
-      expect(transaction.expiresAt, isNotNull);
+      expect(
+        transaction.expiresAt,
+        store.now + const Duration(days: 31).inMilliseconds,
+      );
       expect(transaction.needsFinish, isTrue);
     });
 
@@ -84,6 +87,44 @@ void main() {
 
       final restored = await store.restore();
       expect(restored.single.status, StoreTransactionStatus.restored);
+      expect(
+        restored.single.expiresAt,
+        store.now + const Duration(days: 31).inMilliseconds,
+      );
+    });
+
+    test(
+      'reports availability and offers only the requested catalog',
+      () async {
+        final store = MockPurchaseStore(available: false);
+
+        expect(store.now, 1700000000000);
+        expect(
+          MockPurchaseStore.defaultMockCatalog.single.priceMicros,
+          4990000,
+        );
+        expect(await store.isAvailable(), isFalse);
+        final products = await store.queryProducts({
+          MockPurchaseStore.monthlyProductId,
+          'unknown',
+        });
+        expect(products.single.id, MockPurchaseStore.monthlyProductId);
+      },
+    );
+
+    test('publishes transactions and acknowledges completions', () async {
+      final store = MockPurchaseStore();
+      final seen = <List<StoreTransaction>>[];
+      final subscription = store.transactions.listen(seen.add);
+
+      await buy(store);
+      await store.complete('mock-tx-0');
+      await Future<void>.delayed(Duration.zero);
+      await store.dispose();
+      await subscription.cancel();
+
+      expect(store.completed, ['mock-tx-0']);
+      expect(seen.single.single.transactionId, 'mock-tx-0');
     });
   });
 }

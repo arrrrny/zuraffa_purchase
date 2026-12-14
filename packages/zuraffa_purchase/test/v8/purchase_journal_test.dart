@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
-    show Entitlement, PurchaseState, StorePurchase;
+    show Entitlement, EntitlementState, PurchaseState, StorePurchase;
 
 void main() {
   const purchase = StorePurchase(
@@ -98,6 +98,39 @@ void main() {
     expect(storage.data!['transactionIds'], ['tx-1']);
     expect(journal.appliedTransactionIds, contains('tx-1'));
     expect(journal.document.entries.keys, ['pro.monthly']);
+  });
+  test('every store state maps onto an entitlement state', () async {
+    final journal = await PurchaseJournal.open(
+      InMemoryPurchaseJournalStorage(),
+      userId: 'user-1',
+    );
+
+    Future<EntitlementState?> record(PurchaseState state, String id) async =>
+        (await journal.record(
+          StorePurchase(
+            transactionId: id,
+            productId: 'pro.$id',
+            state: state,
+            purchasedAt: 1,
+          ),
+        ))?.entries['pro.$id']?.state;
+
+    expect(
+      await record(PurchaseState.expired, 'expired'),
+      EntitlementState.expired,
+    );
+    expect(
+      await record(PurchaseState.revoked, 'revoked'),
+      EntitlementState.revoked,
+    );
+    expect(
+      await record(PurchaseState.cancelled, 'cancelled'),
+      EntitlementState.pending,
+    );
+    expect(
+      await record(PurchaseState.failed, 'failed'),
+      EntitlementState.pending,
+    );
   });
 }
 

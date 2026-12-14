@@ -165,4 +165,32 @@ void main() {
       },
     );
   });
+  group('RecordingStoreApi stream lifecycle', () {
+    test('emits a transaction batch on demand', () async {
+      final store = RecordingStoreApi();
+      final seen = <List<StoreTransaction>>[];
+      final subscription = store.transactions.listen(seen.add);
+      const transaction = StoreTransaction(
+        transactionId: 'tx-1',
+        productId: 'pro.monthly',
+        status: StoreTransactionStatus.purchased,
+        purchasedAt: 0,
+      );
+
+      store.emit([transaction]);
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+
+      expect(seen.single.single, transaction);
+    });
+
+    test('close and dispose end the transaction stream', () async {
+      final store = RecordingStoreApi();
+      final done = expectLater(store.transactions, emitsDone);
+
+      await store.dispose();
+      await done;
+      await store.close();
+    });
+  });
 }

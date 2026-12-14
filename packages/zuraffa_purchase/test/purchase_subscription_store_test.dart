@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:zuraffa_purchase/src/port_code_vocabulary.dart';
+import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart';
 
 void main() {
@@ -14,6 +15,76 @@ void main() {
     test('the port declares no code beyond the ones its factories produce', () {
       expect(_portVocabularyFromSource(), _portVocabularyFromFactories());
     });
+
+    test('the default billing period is one monthly cycle', () async {
+      final store = PurchaseSubscriptionStore(
+        port: ScriptedPurchasePort(
+          outcome: const PurchaseOutcome(
+            transactionId: 'tx-1',
+            productId: 'pro.monthly',
+            status: PurchaseStatus.purchased,
+            purchasedAt: 1000,
+          ),
+        ),
+      );
+
+      final purchase = await store.purchase(
+        const PurchaseRequest(productId: 'pro.monthly'),
+      );
+
+      expect(
+        purchase.expiresAt,
+        1000 + const Duration(days: 31).inMilliseconds,
+      );
+    });
+
+    test('a pending purchase has no expiry', () async {
+      final store = PurchaseSubscriptionStore(
+        port: ScriptedPurchasePort(
+          outcome: const PurchaseOutcome(
+            transactionId: 'tx-p',
+            productId: 'pro.monthly',
+            status: PurchaseStatus.pending,
+            purchasedAt: 1000,
+          ),
+        ),
+      );
+
+      final purchase = await store.purchase(
+        const PurchaseRequest(productId: 'pro.monthly'),
+      );
+
+      expect(purchase.expiresAt, isNull);
+    });
+
+    test(
+      'terminal store states map onto the subscription vocabulary',
+      () async {
+        final port = ScriptedPurchasePort(
+          restored: const [
+            PurchaseOutcome(
+              transactionId: 'tx-c',
+              productId: 'pro.monthly',
+              status: PurchaseStatus.cancelled,
+              purchasedAt: 1,
+            ),
+            PurchaseOutcome(
+              transactionId: 'tx-f',
+              productId: 'pro.monthly',
+              status: PurchaseStatus.failed,
+              purchasedAt: 1,
+            ),
+          ],
+        );
+
+        final purchases = await PurchaseSubscriptionStore(port: port).restore();
+
+        expect(purchases.map((purchase) => purchase.state), [
+          PurchaseState.cancelled,
+          PurchaseState.failed,
+        ]);
+      },
+    );
   });
 }
 

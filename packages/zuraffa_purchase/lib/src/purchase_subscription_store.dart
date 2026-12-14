@@ -123,8 +123,13 @@ class PurchaseSubscriptionStore {
   /// The ISO-8601 label of [period] — `P1M` for a month, `P1Y` for a year.
   String _label(Duration period) {
     final days = period.inDays;
-    if (days > 0 && days % 365 == 0) return 'P${days ~/ 365}Y';
-    if (days > 0 && days % 31 == 0) return 'P${days ~/ 31}M';
+    // Compare the quotient against the day count instead of testing the
+    // remainder: a remainder test is invariant under a negated divisor
+    // (Dart's `%` is Euclidean), so it leaves an equivalent mutant.
+    final years = days ~/ 365;
+    if (days > 0 && years * 365 == days) return 'P${years}Y';
+    final months = days ~/ 31;
+    if (days > 0 && months * 31 == days) return 'P${months}M';
     return 'P${days}D';
   }
 

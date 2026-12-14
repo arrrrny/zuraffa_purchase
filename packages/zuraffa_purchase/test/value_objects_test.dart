@@ -163,6 +163,43 @@ void main() {
     });
   });
 
+  group('PurchaseException', () {
+    test('a timeout carries its code, detail and recoverability', () {
+      final error = PurchaseException.timeout('the sheet never closed');
+
+      expect(error.code, 'timeout');
+      expect(error.message, contains('the sheet never closed'));
+      expect(error.recoverable, isTrue);
+    });
+
+    test('an unknown plan change is named and recoverable', () {
+      final error = PurchaseException.planChangeUnknown('old transaction');
+
+      expect(error.code, 'plan_change_unknown');
+      expect(error.recoverable, isTrue);
+    });
+
+    test('describes itself with its code, recoverability and message', () {
+      expect(
+        PurchaseException.cancelled().toString(),
+        'PurchaseException(cancelled, recoverable: true): '
+        'The purchase was cancelled by the user.',
+      );
+    });
+  });
+
+  group('StoreApi', () {
+    test('the default dispose is a no-op', () async {
+      await const _MinimalStore().dispose();
+    });
+  });
+
+  group('PurchasePort', () {
+    test('a subclass can be constructed over the const super', () {
+      expect(const _MinimalPort(), isA<PurchasePort>());
+    });
+  });
+
   group('PurchaseOutcome', () {
     const outcome = PurchaseOutcome(
       transactionId: 'tx-1',
@@ -334,4 +371,58 @@ void main() {
       );
     });
   });
+}
+
+/// The smallest [StoreApi]: it inherits the default no-op [dispose].
+final class _MinimalStore extends StoreApi {
+  const _MinimalStore();
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<List<StoreProduct>> queryProducts(Set<String> productIds) async =>
+      const [];
+
+  @override
+  Future<StoreTransaction> purchase(StorePurchaseRequest request) async =>
+      StoreTransaction(
+        transactionId: 'tx-1',
+        productId: request.productId,
+        status: StoreTransactionStatus.purchased,
+        purchasedAt: 0,
+      );
+
+  @override
+  Future<List<StoreTransaction>> restore() async => const [];
+
+  @override
+  Future<void> complete(String transactionId) async {}
+
+  @override
+  Stream<List<StoreTransaction>> get transactions => const Stream.empty();
+}
+
+/// The smallest [PurchasePort], constructed through an explicit super call.
+final class _MinimalPort extends PurchasePort {
+  const _MinimalPort() : super();
+
+  @override
+  Future<List<CatalogProduct>> products(List<String> productIds) async =>
+      const [];
+
+  @override
+  Future<PurchaseOutcome> purchase(PurchaseIntent intent) async =>
+      const PurchaseOutcome(
+        transactionId: 'tx-1',
+        productId: 'pro.monthly',
+        status: PurchaseStatus.purchased,
+        purchasedAt: 0,
+      );
+
+  @override
+  Future<List<PurchaseOutcome>> restore() async => const [];
+
+  @override
+  Future<void> finish(String transactionId) async {}
 }

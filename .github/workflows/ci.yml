@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zuraffa-purchase:
+    name: zuraffa_purchase (format, analyze, test, coverage, mutation)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/zuraffa_purchase
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Resolve dependencies
+        run: dart pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+      - name: Test
+        run: dart test -j 2
+
+      - name: Coverage gate (100% of lib/src)
+        run: bash ../../scripts/check_coverage.sh --lcov coverage/lcov.info
+
+      - name: Mutation gate (every lib/src mutant killed)
+        run: bash ../../scripts/mutation_gate.sh
