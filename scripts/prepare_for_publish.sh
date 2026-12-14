@@ -22,8 +22,15 @@ if [ -z "$VERSION" ]; then
     [ -z "$VERSION" ] && { echo -e "${RED}Usage: $0 <version> [-f]${NC}"; exit 1; }
     echo -e "${GREEN}Detected version from zuraffa_purchase: $VERSION${NC}"
 fi
-if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo -e "${RED}Version must be semver (X.Y.Z)${NC}"; exit 1
+# Full semver: core X.Y.Z plus optional -prerelease / +build suffixes. The
+# family ships dev releases (8.0.0-dev.1), so a core-only guard would block
+# the normal release line. Numeric identifiers carry no leading zero and
+# dot-separated identifiers are non-empty, so a malformed version
+# (8.0.0-dev., 8.0.0-..1, 8.0.0-01) is rejected here instead of being
+# written into every pubspec and committed.
+SEMVER_RE='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+if ! [[ $VERSION =~ $SEMVER_RE ]]; then
+    echo -e "${RED}Version must be semver (X.Y.Z[-prerelease][+build])${NC}"; exit 1
 fi
 BRANCH="publish-$VERSION"
 
@@ -48,7 +55,9 @@ done
 # CHANGELOG so it stays the source of truth.
 # The entry body only: the matching heading is skipped so the prepended
 # dated heading below is the single heading each package changelog carries.
-ENTRY=$(awk -v v="$VERSION" 'BEGIN{p=0} /^## /{if (p) exit; if ($0 ~ "^## " v) {p=1; next}} p{print}' CHANGELOG.md 2>/dev/null || true)
+# The version is matched literally (never as a regex): a prefix match would
+# pair 8.0.0-dev.2 with a 8.0.0-dev.20 heading and 8.0.0 with 8.0.0-dev.1.
+ENTRY=$(awk -v v="$VERSION" 'BEGIN{p=0} /^## /{if (p) exit; rest=substr($0,4); if (rest==v || index(rest, v " ")==1) {p=1; next}} p{print}' CHANGELOG.md 2>/dev/null || true)
 if [ -z "$ENTRY" ]; then
     echo -e "${BLUE}No root CHANGELOG entry for $VERSION - generating from git history...${NC}"
     LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
@@ -71,7 +80,9 @@ fi
 RELEASE_DATE=$(date +%Y-%m-%d)
 for pkg in "zuraffa_purchase" "zuraffa_purchase_platform" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
     f="packages/$pkg/CHANGELOG.md"
-    grep -q "^## $VERSION" "$f" && continue
+    # Literal match with a heading boundary: `## 8.0.0` must not match
+    # `## 8.0.0-dev.1` (the version is not a regex here either).
+    if grep -qxF "## $VERSION" "$f" || grep -qF "## $VERSION " "$f"; then continue; fi
     printf '## %s - %s\n\n%s\n\n' "$VERSION" "$RELEASE_DATE" "$ENTRY" \
         | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 done
