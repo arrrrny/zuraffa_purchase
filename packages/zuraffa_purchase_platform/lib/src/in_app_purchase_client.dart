@@ -152,6 +152,11 @@ class InAppPurchaseStoreClient implements StoreClient {
     // A transaction the store does not know is a no-op — finishing is
     // idempotent.
     if (details == null) return;
+    // A transaction the store gave no id cannot be acknowledged: the plugin
+    // finishes it by parsing `purchaseID!`, which throws on a null id
+    // (in_app_purchase_storekit_platform.dart, #30). The transaction stays in
+    // the store's queue rather than crashing the finish.
+    if (details.purchaseID == null) return;
     // A pending transaction cannot be completed; the store rejects it.
     if (details.status == PurchaseStatus.pending) return;
     // A purchase the store no longer waits for has been acknowledged

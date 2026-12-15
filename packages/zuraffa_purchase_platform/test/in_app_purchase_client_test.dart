@@ -469,6 +469,21 @@ void main() {
       },
     );
 
+    test('completes nothing for a transaction the store gave no id', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      final subscription = client.transactionStream.listen((_) {});
+      addTearDown(subscription.cancel);
+
+      // A StoreKit transaction without a purchaseID: the client tracks it
+      // under a derived id, but the store has no id to acknowledge it by.
+      platform.emit([_purchase('pro.monthly', pendingCompletePurchase: true)]);
+      await Future<void>.delayed(Duration.zero);
+
+      await client.complete('pro.monthly@1700000000000');
+
+      expect(platform.completed, isEmpty);
+    });
+
     test(
       'hands the purchase being replaced to the plan-change builder',
       () async {
