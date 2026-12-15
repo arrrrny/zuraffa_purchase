@@ -494,6 +494,42 @@ void main() {
       expect(platform.completed.single.purchaseID, 'tx-replay');
     });
 
+    test('does not flag a transaction it already finished', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      final seen = <StoreTransaction>[];
+      final subscription = client.transactionStream.listen(
+        (batch) => seen.addAll(batch),
+      );
+      addTearDown(subscription.cancel);
+
+      // The store keeps the entitlement after the finish, so a later restore
+      // delivers the same transaction again as `restored`. It has already
+      // been acknowledged and must not be reported as waiting for another
+      // one.
+      platform.emit([
+        _purchase(
+          'pro.monthly',
+          purchaseID: 'tx-replay',
+          status: PurchaseStatus.restored,
+        ),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+      expect(seen.single.needsFinish, isTrue);
+
+      await client.complete('tx-replay');
+
+      platform.emit([
+        _purchase(
+          'pro.monthly',
+          purchaseID: 'tx-replay',
+          status: PurchaseStatus.restored,
+        ),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(seen.last.needsFinish, isFalse);
+    });
+
     test('never completes a purchase twice', () async {
       final client = InAppPurchaseStoreClient(purchases: purchases);
       final subscription = client.transactionStream.listen((_) {});

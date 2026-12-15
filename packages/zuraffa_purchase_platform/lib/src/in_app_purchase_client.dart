@@ -61,6 +61,14 @@ class InAppPurchaseStoreClient implements StoreClient {
   final Map<String, PurchaseDetails> _byTransactionId =
       <String, PurchaseDetails>{};
 
+  /// The transactions this client has already acknowledged.
+  ///
+  /// The store keeps the entitlement after a finish, so a later restore
+  /// delivers the same transaction again as `restored`. Remembering the
+  /// finished ids keeps it from being reported as waiting for a finish it
+  /// already got.
+  final Set<String> _finished = <String>{};
+
   /// The billing period of the products this client has seen, by product id.
   ///
   /// The store reports the period of a product with the product, not with
@@ -182,8 +190,10 @@ class InAppPurchaseStoreClient implements StoreClient {
     // documented no-op has to be decided here.
     if (!_needsFinish(details)) return;
     await purchases.completePurchase(details);
-    // The transaction is acknowledged — it is never finished twice, so it
-    // does not have to be kept.
+    // The transaction is acknowledged: a later restore of the entitlement
+    // must not report it as pending again.
+    _finished.add(transactionId);
+    // It is never finished twice, so it does not have to be kept.
     _byTransactionId.remove(transactionId);
   }
 
@@ -305,10 +315,16 @@ class InAppPurchaseStoreClient implements StoreClient {
   /// finish even though StoreKit still holds it unfinished
   /// (arrrrny/zuraffa_purchase#31). A restored entitlement has to be
   /// finished like a purchase, and finishing an already-finished transaction
-  /// is a no-op on the store.
-  bool _needsFinish(PurchaseDetails details) =>
-      details.pendingCompletePurchase ||
-      (details.status == PurchaseStatus.restored && details.purchaseID != null);
+  /// is a no-op on the store. The exception is a transaction this client
+  /// already acknowledged: the store keeps the entitlement, so its restore
+  /// re-delivers the same id and it must not be finished again.
+  bool _needsFinish(PurchaseDetails details) {
+    final transactionId = details.purchaseID ?? _derivedId(details);
+    if (_finished.contains(transactionId)) return false;
+    return details.pendingCompletePurchase ||
+        (details.status == PurchaseStatus.restored &&
+            details.purchaseID != null);
+  }
 
   /// Whether [details] can be acknowledged on this store.
   ///
