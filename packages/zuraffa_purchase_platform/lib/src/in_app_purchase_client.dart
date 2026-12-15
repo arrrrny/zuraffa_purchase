@@ -175,12 +175,6 @@ class InAppPurchaseStoreClient implements StoreClient {
     // already. The plugin throws when a purchase cannot be finished, so the
     // documented no-op has to be decided here.
     if (!details.pendingCompletePurchase) return;
-    // A transaction the store reported without a store id (it was registered
-    // under a derived id) cannot be acknowledged: the StoreKit plugin's
-    // completePurchase force-unwraps purchaseID and crashes on null
-    // (arrrrny/zuraffa_purchase#30). The store keeps replaying it, so the
-    // entitlement is not lost.
-    if (details.purchaseID == null) return;
     await purchases.completePurchase(details);
     // The transaction is acknowledged — it is never finished twice, so it
     // does not have to be kept.
