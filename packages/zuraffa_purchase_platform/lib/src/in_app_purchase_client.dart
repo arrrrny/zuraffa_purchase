@@ -44,6 +44,17 @@ class InAppPurchaseStoreClient implements StoreClient {
   /// Maps a native store error onto the domain's typed failure.
   final StoreErrorFactory? errorFactory;
 
+  /// Whether finishing a transaction needs the store's purchase id.
+  ///
+  /// The store-specific half of the finish decision, supplied by the
+  /// platform adapter like [periodResolver]. StoreKit 2 finishes a
+  /// transaction by parsing `purchaseID`, so a transaction the store
+  /// reported without one cannot be acknowledged there; Play Billing
+  /// acknowledges with the purchase token and StoreKit 1 finishes the
+  /// payment transaction, so a null id is no obstacle on those paths. The
+  /// default treats every transaction as finishable.
+  final bool Function(PurchaseDetails details)? requiresPurchaseId;
+
   /// The transactions this client has seen, by transaction id, so a
   /// transaction can be acknowledged later.
   final Map<String, PurchaseDetails> _byTransactionId =
@@ -71,6 +82,7 @@ class InAppPurchaseStoreClient implements StoreClient {
     this.periodResolver,
     this.purchaseParamBuilder,
     this.errorFactory,
+    this.requiresPurchaseId,
   }) : purchases = purchases ?? InAppPurchase.instance,
        now = now ?? _epochMillis;
 
@@ -152,11 +164,11 @@ class InAppPurchaseStoreClient implements StoreClient {
     // A transaction the store does not know is a no-op — finishing is
     // idempotent.
     if (details == null) return;
-    // A transaction the store gave no id cannot be acknowledged: the plugin
-    // finishes it by parsing `purchaseID!`, which throws on a null id
-    // (in_app_purchase_storekit_platform.dart, #30). The transaction stays in
-    // the store's queue rather than crashing the finish.
-    if (details.purchaseID == null) return;
+    // A transaction the store cannot acknowledge is not finished: StoreKit 2
+    // finishes by parsing `purchaseID!`, which throws on a null id
+    // (in_app_purchase_storekit_platform.dart, #30). Stores that acknowledge
+    // by other means say so through [requiresPurchaseId] and still finish.
+    if (!_finishable(details)) return;
     // A pending transaction cannot be completed; the store rejects it.
     if (details.status == PurchaseStatus.pending) return;
     // A purchase the store no longer waits for has been acknowledged
@@ -250,10 +262,19 @@ class InAppPurchaseStoreClient implements StoreClient {
       purchasedAt: purchasedAt,
       expiresAt: _expiresAt(details, purchasedAt),
       receipt: details.verificationData.serverVerificationData,
-      needsFinish: details.pendingCompletePurchase,
+      needsFinish: details.pendingCompletePurchase && _finishable(details),
       errorMessage: details.error?.message,
     );
   }
+
+  /// Whether [details] can be acknowledged on this store.
+  ///
+  /// A transaction with an id is always finishable; one without an id only
+  /// on a store whose adapter says it does not need it (see
+  /// [requiresPurchaseId]).
+  bool _finishable(PurchaseDetails details) =>
+      details.purchaseID != null ||
+      !(requiresPurchaseId?.call(details) ?? false);
 
   /// When the entitlement of a transaction runs out.
   ///

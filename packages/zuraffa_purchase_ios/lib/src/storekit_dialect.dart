@@ -46,3 +46,11 @@ PurchaseParam storekitPurchaseParam({
     applicationUserName: request.appAccountId,
   );
 }
+
+/// Whether finishing a transaction on StoreKit needs its purchase id.
+///
+/// StoreKit 2 finishes a transaction with `int.parse(purchaseID!)`, so a
+/// transaction the store reported without an id cannot be acknowledged
+/// there; StoreKit 1 finishes the payment transaction itself.
+bool storekitRequiresPurchaseId(PurchaseDetails details) =>
+    InAppPurchaseStoreKitPlatform.isStoreKit2Enabled;
