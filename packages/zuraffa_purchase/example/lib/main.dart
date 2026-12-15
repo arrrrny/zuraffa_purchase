@@ -75,13 +75,7 @@ class LogController extends ChangeNotifier {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-    File(
-      '${Directory.systemTemp.path}/dart-diagnostics.log',
-    ).writeAsStringSync('${DateTime.now()} dart-main\n', mode: FileMode.append);
-  } on FileSystemException {
-    // Diagnostics only.
-  }
+  diagnose('dart-main');
 
   const mode = String.fromEnvironment(
     'EXAMPLE_MODE',

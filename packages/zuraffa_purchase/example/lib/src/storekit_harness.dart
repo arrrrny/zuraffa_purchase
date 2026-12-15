@@ -52,8 +52,9 @@ class StoreKitTransaction {
 
 /// The native StoreKit test-session controls the verification relies on.
 ///
-/// The native half (ios/Runner/StoreKitHarness.swift and
-/// macos/Runner/StoreKitHarness.swift) wraps Apple's `SKTestSession`, which
+/// The native half (ios/Runner/AppDelegate.swift and
+/// macos/Runner/MainFlutterWindow.swift, owned by RunnerTests.swift)
+/// wraps Apple's `SKTestSession`, which
 /// turns the app's store into a local, account-free StoreKit sandbox:
 /// Ask to Buy makes a purchase pend, approving it completes the purchase,
 /// and the transaction list is the store's own ledger.

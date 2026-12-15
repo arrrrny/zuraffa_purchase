@@ -78,7 +78,7 @@ class Verification {
       if (!harness.available) {
         report.skip(
           'StoreKit test session',
-          'no StoreKit harness on this host (platform=${_platform()})',
+          'no StoreKit harness on this host (storekit=${_platform()})',
         );
       } else {
         await harness.clearTransactions();
@@ -115,7 +115,19 @@ class Verification {
   }
 
   /// The relaunch: the unfinished transaction from the first launch replays.
+  ///
+  /// The summary is recorded even when a step throws something the flow does
+  /// not model: the XCTest host stops on it instead of waiting out its
+  /// deadline.
   Future<void> runRelaunch() async {
+    try {
+      await _runRelaunch();
+    } finally {
+      _summary();
+    }
+  }
+
+  Future<void> _runRelaunch() async {
     final replayed = await _waitForReplay();
     var transactionId = replayed?.transactionId;
     final store = await harness.allTransactions();
@@ -165,7 +177,6 @@ class Verification {
                 '${replays.map((t) => '${t.productId}#${t.transactionId}').join(', ')}',
     );
     if (transactionId == null) {
-      _summary();
       return;
     }
 
@@ -196,7 +207,6 @@ class Verification {
     } on Object catch (error) {
       report.check('restore after finish is empty', false, '$error');
     }
-    _summary();
   }
 
   /// Ask to Buy: the purchase pends, then the approval turns it purchased.
@@ -232,6 +242,16 @@ class Verification {
     if (pending != null) {
       await harness.approve(pending.identifier);
       report.record('ask-to-buy approved', 'OK', '#${pending.identifier}');
+    } else {
+      // Nothing was deferred, so nothing will ever be approved: the purchase
+      // cannot settle and waiting out the timeout below only burns 3 minutes.
+      await harness.setAskToBuy(false);
+      report.check(
+        'pending -> purchased',
+        false,
+        'no pending transaction appeared, so there was nothing to approve',
+      );
+      return;
     }
 
     try {

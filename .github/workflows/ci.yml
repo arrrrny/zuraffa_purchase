@@ -41,3 +41,49 @@ jobs:
 
       - name: Mutation gate (every lib/src mutant killed)
         run: bash ../../scripts/mutation_gate.sh
+
+  zuraffa-purchase-platform:
+    name: zuraffa_purchase_platform (analyze, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/zuraffa_purchase_platform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        run: flutter test --concurrency=2
+
+  zuraffa-purchase-example:
+    name: zuraffa_purchase example (analyze, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/zuraffa_purchase/example
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        run: flutter test --concurrency=2
