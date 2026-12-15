@@ -199,13 +199,20 @@ class Verification {
 
     try {
       final restored = await flow.restore();
+      // The store keeps the entitlement after a finish, so a restore still
+      // lists it: what must be gone is the obligation to finish it again.
+      final stillPending = restored.where((o) => o.pendingFinish).length;
       report.check(
-        'restore after finish is empty',
-        restored.isEmpty,
-        'restore=${restored.length}',
+        'restore after finish is not pending again',
+        stillPending == 0,
+        'restore=${restored.length} pendingFinish=$stillPending',
       );
     } on Object catch (error) {
-      report.check('restore after finish is empty', false, '$error');
+      report.check(
+        'restore after finish is not pending again',
+        false,
+        '$error',
+      );
     }
   }
 
@@ -217,10 +224,7 @@ class Verification {
     final buy = flow.buy(finishWhenOwned: false);
     // Observe the settle without consuming the error the await below owns.
     unawaited(
-      buy.then<void>(
-        (_) => settled = true,
-        onError: (_) => settled = true,
-      ),
+      buy.then<void>((_) => settled = true, onError: (_) => settled = true),
     );
 
     final pending = await _waitForPending();
@@ -336,16 +340,28 @@ class Verification {
     }
   }
 
-  /// Leaves one purchased transaction unfinished for the relaunch to replay.
+  /// Leaves the transaction the relaunch phase replays.
+  ///
+  /// The earlier flows finished their transaction and the store keeps the
+  /// entitlement, so buying the same product again re-delivers the owned
+  /// transaction instead of creating a new unfinished one. A fresh process
+  /// reports that re-delivery as pending (the plugin cannot tell a restored
+  /// entitlement from an unfinished replay), which is what the relaunch
+  /// consumes: the seed asserts the store holds the transaction, and the
+  /// relaunch checks own the replay assertion.
   Future<void> _seedReplay() async {
     try {
       final seeded = await flow.buy(finishWhenOwned: false);
+      final listed = harness.available
+          ? (await harness.allTransactions())
+                .where((t) => t.productId == productId)
+                .length
+          : 0;
       report.check(
         'replay seed',
-        (seeded.status == PurchaseStatus.purchased ||
-                seeded.status == PurchaseStatus.restored) &&
-            seeded.pendingFinish,
-        'status=${seeded.status.name} tx=${seeded.transactionId} pendingFinish=${seeded.pendingFinish}',
+        seeded.transactionId.isNotEmpty && (!harness.available || listed > 0),
+        'status=${seeded.status.name} tx=${seeded.transactionId} '
+            'pendingFinish=${seeded.pendingFinish} store=$listed',
       );
       // ignore: avoid_print
       print(
