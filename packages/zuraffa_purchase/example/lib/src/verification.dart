@@ -1,0 +1,385 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+
+import 'purchase_flow.dart';
+import 'storekit_harness.dart';
+
+/// Collects the `CHECK` lines of one verification run.
+class VerificationReport {
+  VerificationReport({this.onLine});
+
+  /// Receives every line as it is recorded (the XCTest host's `record`).
+  final void Function(String line)? onLine;
+
+  final List<String> lines = <String>[];
+
+  int passed = 0;
+  int failed = 0;
+  int skipped = 0;
+
+  void record(String name, String verdict, [String detail = '']) {
+    final line = 'CHECK $name: $verdict${detail.isEmpty ? '' : ' - $detail'}';
+    lines.add(line);
+    onLine?.call(line);
+    // ignore: avoid_print
+    print(line);
+  }
+
+  void check(String name, bool ok, [String detail = '']) =>
+      record(name, ok ? 'PASS' : 'FAIL', detail);
+
+  void skip(String name, String why) {
+    skipped++;
+    record(name, 'SKIP', why);
+  }
+
+  String get summary =>
+      'VERIFY SUMMARY: $passed passed, $failed failed, $skipped skipped';
+}
+
+/// The StoreKit-backed verification of one platform's composition root.
+///
+/// It runs the acceptance set of arrrrny/zuraffa_purchase#25 against the real
+/// StoreKit test store of the simulator: launch, pending to purchased,
+/// restore, finish, cancelled, and the relaunch replay of an unfinished
+/// transaction. Every observation comes from the family's own
+/// `PurchaseOutcome` / `PurchaseException`, never from the harness.
+class Verification {
+  Verification({
+    required this.flow,
+    required this.harness,
+    required this.productId,
+    required this.replays,
+    void Function(String line)? onLine,
+  }) {
+    report = VerificationReport(onLine: onLine);
+  }
+
+  final PurchaseFlow flow;
+  final StoreKitHarness harness;
+  final String productId;
+
+  /// Every transaction the store's stream delivered since launch, captured
+  /// by a listener that was subscribed before the module was composed (the
+  /// real app's eager registration does the same).
+  final List<StoreTransaction> replays;
+
+  late final VerificationReport report;
+
+  /// The first launch: every flow except the relaunch replay.
+  ///
+  /// The summary is recorded even when a step throws something the flow
+  /// does not model: the XCTest host stops on it instead of waiting out its
+  /// deadline, and the report carries the error.
+  Future<void> runFirstLaunch() async {
+    try {
+      if (!harness.available) {
+        report.skip(
+          'StoreKit test session',
+          'no StoreKit harness on this host (platform=${_platform()})',
+        );
+      } else {
+        await harness.clearTransactions();
+      }
+
+      final List<CatalogProduct> products;
+      try {
+        products = await flow.loadProducts();
+      } on Object catch (error) {
+        report.check('catalog', false, '$error');
+        return;
+      }
+      report.check(
+        'catalog',
+        products.isNotEmpty,
+        'products=${products.length}',
+      );
+
+      if (harness.available) {
+        // Cancelled first, against a clean store: a purchase left unfinished
+        // by the Ask-to-Buy flow makes the store refuse the next one with
+        // `storekit_duplicate_product_object`.
+        await _cancelFlow();
+        await _askToBuyFlow();
+      } else {
+        report.skip('pending -> purchased', 'requires the StoreKit harness');
+        report.skip('cancelled', 'requires the StoreKit harness');
+      }
+
+      await _seedReplay();
+    } finally {
+      _summary();
+    }
+  }
+
+  /// The relaunch: the unfinished transaction from the first launch replays.
+  Future<void> runRelaunch() async {
+    final replayed = await _waitForReplay();
+    var transactionId = replayed?.transactionId;
+    final store = await harness.allTransactions();
+    report.record(
+      'relaunch store listing',
+      'INFO',
+      store.isEmpty
+          ? 'empty'
+          : store
+                .map((t) => '#${t.identifier} ${t.productId} ${t.state}')
+                .join(', '),
+    );
+
+    if (transactionId == null) {
+      // The startup replay can be delivered before the store's stream is
+      // listened to; a restore forces the store to replay it again.
+      try {
+        final restored = await flow.restore();
+        report.record(
+          'relaunch restore',
+          'INFO',
+          restored.isEmpty
+              ? 'empty'
+              : restored
+                    .map(
+                      (o) =>
+                          '${o.productId}:${o.status.name}'
+                          '#${o.transactionId} pendingFinish=${o.pendingFinish}',
+                    )
+                    .join(', '),
+        );
+        final unfinished = restored.where((o) => o.pendingFinish).toList();
+        if (unfinished.isNotEmpty) {
+          transactionId = unfinished.first.transactionId;
+        }
+      } on Object catch (error) {
+        report.check('relaunch restore', false, '$error');
+      }
+    }
+
+    report.check(
+      'relaunch replays unfinished transaction',
+      transactionId != null,
+      transactionId != null
+          ? 'tx=$transactionId'
+          : 'no replay and no unfinished transaction; events='
+                '${replays.map((t) => '${t.productId}#${t.transactionId}').join(', ')}',
+    );
+    if (transactionId == null) {
+      _summary();
+      return;
+    }
+
+    try {
+      await flow.service.finish(transactionId);
+      report.record('finish replayed', 'OK', transactionId);
+    } on Object catch (error) {
+      report.check('finish replayed', false, '$error');
+    }
+
+    final before = replays.length;
+    await Future<void>.delayed(const Duration(seconds: 5));
+    report.check(
+      'no replay after finish',
+      !replays
+          .skip(before)
+          .any((t) => t.productId == productId && t.needsFinish),
+      'events before=$before after=${replays.length}',
+    );
+
+    try {
+      final restored = await flow.restore();
+      report.check(
+        'restore after finish is empty',
+        restored.isEmpty,
+        'restore=${restored.length}',
+      );
+    } on Object catch (error) {
+      report.check('restore after finish is empty', false, '$error');
+    }
+    _summary();
+  }
+
+  /// Ask to Buy: the purchase pends, then the approval turns it purchased.
+  Future<void> _askToBuyFlow() async {
+    await harness.setAskToBuy(true);
+
+    var settled = false;
+    final buy = flow.buy(finishWhenOwned: false);
+    // Observe the settle without consuming the error the await below owns.
+    unawaited(
+      buy.then<void>(
+        (_) => settled = true,
+        onError: (_) => settled = true,
+      ),
+    );
+
+    final pending = await _waitForPending();
+    report.check(
+      'pending transaction at the store',
+      pending != null,
+      pending != null
+          ? 'tx=$pending state=${pending.state}'
+          : 'no pending transaction appeared; store=${await harness.allTransactions()}',
+    );
+
+    await Future<void>.delayed(const Duration(seconds: 2));
+    report.check(
+      'pending purchase does not settle',
+      !settled,
+      'purchase completed=$settled while Ask to Buy was waiting',
+    );
+
+    if (pending != null) {
+      await harness.approve(pending.identifier);
+      report.record('ask-to-buy approved', 'OK', '#${pending.identifier}');
+    }
+
+    try {
+      final outcome = await buy.timeout(const Duration(minutes: 3));
+      report.check(
+        'pending -> purchased',
+        outcome.status == PurchaseStatus.purchased ||
+            outcome.status == PurchaseStatus.restored,
+        'status=${outcome.status.name} tx=${outcome.transactionId}',
+      );
+      await flow.finish(outcome);
+      report.record('finish purchased', 'OK', outcome.transactionId);
+      final afterFinish = await flow.restore();
+      // The store may still list the transaction once it is finished; what
+      // must be gone is the obligation to finish it again.
+      final stillPending = afterFinish.where((o) => o.pendingFinish).length;
+      report.check(
+        'finished transaction is not replayed',
+        stillPending == 0,
+        'restore=${afterFinish.length} pendingFinish=$stillPending',
+      );
+    } on TimeoutException {
+      report.check(
+        'pending -> purchased',
+        false,
+        'the purchase did not settle after approval',
+      );
+    } on PurchaseException catch (error) {
+      report.check(
+        'pending -> purchased',
+        false,
+        'PurchaseException(${error.code}): ${error.message}',
+      );
+    } on Object catch (error, stack) {
+      diagnose('unexpected $error\n$stack');
+      report.check('pending -> purchased', false, 'unexpected: $error');
+    } finally {
+      await harness.setAskToBuy(false);
+    }
+  }
+
+  /// Cancelled: the store is told to fail the payment as the user would
+  /// dismiss the sheet, and the port's cancelled vocabulary is what the
+  /// app sees.
+  Future<void> _cancelFlow() async {
+    await harness.setFailTransactions(true, errorCode: 'paymentCancelled');
+    try {
+      final outcome = await flow
+          .buy(finishWhenOwned: false)
+          .timeout(const Duration(minutes: 1));
+      report.check(
+        'cancelled',
+        outcome.status == PurchaseStatus.cancelled,
+        'status=${outcome.status.name}',
+      );
+    } on TimeoutException {
+      report.check(
+        'cancelled',
+        false,
+        'the purchase neither cancelled nor failed within 1m',
+      );
+    } on PurchaseException catch (error) {
+      report.check(
+        'cancelled',
+        error.code == 'cancelled',
+        'PurchaseException(${error.code}): ${error.message}',
+      );
+    } on PlatformException catch (error, stack) {
+      // The StoreKit plugin leaks this instead of a typed cancellation
+      // (arrrrny/zuraffa_purchase#31); record it rather than hide it.
+      diagnose('unexpected $error\n$stack');
+      report.check(
+        'cancelled',
+        false,
+        'the store leaked PlatformException(${error.code}): ${error.message}',
+      );
+    } on Object catch (error, stack) {
+      diagnose('unexpected $error\n$stack');
+      report.check('cancelled', false, 'unexpected: $error');
+    } finally {
+      await harness.setFailTransactions(false);
+    }
+  }
+
+  /// Leaves one purchased transaction unfinished for the relaunch to replay.
+  Future<void> _seedReplay() async {
+    try {
+      final seeded = await flow.buy(finishWhenOwned: false);
+      report.check(
+        'replay seed',
+        (seeded.status == PurchaseStatus.purchased ||
+                seeded.status == PurchaseStatus.restored) &&
+            seeded.pendingFinish,
+        'status=${seeded.status.name} tx=${seeded.transactionId} pendingFinish=${seeded.pendingFinish}',
+      );
+      // ignore: avoid_print
+      print(
+        'REPLAY SEEDED tx=${seeded.transactionId} product=${seeded.productId}',
+      );
+    } on Object catch (error, stack) {
+      diagnose('unexpected $error\n$stack');
+      report.check('replay seed', false, '$error');
+    }
+  }
+
+  Future<StoreKitTransaction?> _waitForPending() async {
+    final deadline = DateTime.now().add(const Duration(seconds: 30));
+    while (DateTime.now().isBefore(deadline)) {
+      final transactions = await harness.allTransactions();
+      for (final transaction in transactions) {
+        if (transaction.productId == productId &&
+            (transaction.pendingAskToBuy ||
+                transaction.state == 'deferred' ||
+                transaction.state == 'purchasing')) {
+          return transaction;
+        }
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return null;
+  }
+
+  Future<StoreTransaction?> _waitForReplay() async {
+    final deadline = DateTime.now().add(const Duration(seconds: 15));
+    while (DateTime.now().isBefore(deadline)) {
+      for (final transaction in replays) {
+        if (transaction.productId == productId && transaction.needsFinish) {
+          return transaction;
+        }
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return null;
+  }
+
+  void _summary() {
+    report.passed = report.lines.where((l) => l.contains(': PASS')).length;
+    report.failed = report.lines.where((l) => l.contains(': FAIL')).length;
+    // ignore: avoid_print
+    print(report.summary);
+    // The XCTest host waits for this exact line to stop waiting, including
+    // when the run aborted early (a failed catalog must fail the test now,
+    // not after its deadline).
+    report.onLine?.call(report.summary);
+  }
+
+  String _platform() {
+    if (harness.available) return 'storekit';
+    return 'no-storekit';
+  }
+}

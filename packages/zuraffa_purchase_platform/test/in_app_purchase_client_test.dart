@@ -448,6 +448,31 @@ void main() {
     });
 
     test(
+      'completes nothing for a purchase the store reported without an id',
+      () async {
+        final client = InAppPurchaseStoreClient(purchases: purchases);
+        final subscription = client.transactionStream.listen((_) {});
+        addTearDown(subscription.cancel);
+
+        // The store can report a transaction with no purchaseID; it is
+        // tracked under a derived id. The StoreKit plugin force-unwraps
+        // purchaseID in completePurchase, so handing it over would crash.
+        platform.emit([
+          _purchase(
+            'pro.monthly',
+            purchaseID: null,
+            pendingCompletePurchase: true,
+          ),
+        ]);
+        await Future<void>.delayed(Duration.zero);
+
+        await client.complete('pro.monthly@1700000000000');
+
+        expect(platform.completed, isEmpty);
+      },
+    );
+
+    test(
       'completes nothing for a purchase the store no longer waits for',
       () async {
         final client = InAppPurchaseStoreClient(purchases: purchases);

@@ -1,0 +1,57 @@
+{
+  "identifier" : "42014B17-E6D0-499C-8925-DA9E2CCB18D6",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "A2BD90FE-867F-4F6B-B8E2-95F0C4E5D70D",
+      "localizations" : [
+
+      ],
+      "name" : "Zuraffa Purchase Example",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "0.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "F6D0E14A-BBEA-4EC3-A494-FA4C1D7B98F6",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Pro monthly subscription for the zuraffa_purchase example.",
+              "displayName" : "Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "dev.zuzu.purchase.example.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pro Monthly",
+          "subscriptionGroupID" : "A2BD90FE-867F-4F6B-B8E2-95F0C4E5D70D",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
