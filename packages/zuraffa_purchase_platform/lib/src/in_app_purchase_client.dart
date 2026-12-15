@@ -67,6 +67,10 @@ class InAppPurchaseStoreClient implements StoreClient {
   /// delivers the same transaction again as `restored`. Remembering the
   /// finished ids keeps it from being reported as waiting for a finish it
   /// already got.
+  ///
+  /// The memory is scoped to this client instance and is never persisted: a
+  /// relaunch must still replay a genuinely unfinished transaction, and a
+  /// durable set would suppress exactly that replay in the fresh process.
   final Set<String> _finished = <String>{};
 
   /// The billing period of the products this client has seen, by product id.
@@ -372,8 +376,18 @@ class InAppPurchaseStoreClient implements StoreClient {
 
   /// A stable id for a transaction the store reported without one — the
   /// product id and the purchase date, so the id is never blank.
-  String _derivedId(PurchaseDetails details) =>
+  ///
+  /// The store can report neither a purchase id nor a transaction date, and
+  /// the clock fallback would then mint a different id on every call: the
+  /// mapping and the finish decision would disagree, and [_finished] could
+  /// never match a re-delivery. The id is therefore computed once per
+  /// delivery and remembered for it.
+  String _derivedId(PurchaseDetails details) => _derivedIds[details] ??=
       '${details.productID}@${details.transactionDate ?? now()}';
+
+  /// The derived ids of transactions the store reported without one, by
+  /// delivery.
+  final Expando<String> _derivedIds = Expando<String>('derived transaction id');
 }
 
 int _epochMillis() => DateTime.now().millisecondsSinceEpoch;

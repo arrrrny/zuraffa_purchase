@@ -359,7 +359,7 @@ class Verification {
           : 0;
       report.check(
         'replay seed',
-        seeded.transactionId.isNotEmpty,
+        seeded.transactionId.isNotEmpty && (!harness.available || listed > 0),
         'status=${seeded.status.name} tx=${seeded.transactionId} '
             'pendingFinish=${seeded.pendingFinish} store=$listed',
       );

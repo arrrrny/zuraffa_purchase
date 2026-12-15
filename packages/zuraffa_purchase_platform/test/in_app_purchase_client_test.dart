@@ -343,6 +343,40 @@ void main() {
       },
     );
 
+    test('keeps the derived id stable for one delivery', () async {
+      var clock = 0;
+      final client = InAppPurchaseStoreClient(
+        purchases: purchases,
+        now: () => clock++,
+      );
+      final seen = <StoreTransaction>[];
+      final subscription = client.transactionStream.listen(
+        (batch) => seen.addAll(batch),
+      );
+      addTearDown(subscription.cancel);
+
+      // Neither a purchase id nor a transaction date: the fallback id embeds
+      // the clock, so the mapping and the finish decision must see the same
+      // id or the finished set can never match a re-delivery.
+      final details = _purchase(
+        'pro.monthly',
+        transactionDate: null,
+        pendingCompletePurchase: true,
+      );
+      platform.emit([details]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(seen.single.transactionId, 'pro.monthly@0');
+      await client.complete(seen.single.transactionId);
+      expect(platform.completed, hasLength(1));
+
+      platform.emit([details]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(seen.last.transactionId, 'pro.monthly@0');
+      expect(seen.last.needsFinish, isFalse);
+    });
+
     test('expiry of a yearly purchase is a year out', () async {
       platform.catalog['pro.yearly'] = _product('pro.yearly');
       final client = InAppPurchaseStoreClient(
