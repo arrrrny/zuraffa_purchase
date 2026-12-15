@@ -26,6 +26,7 @@ StoreApi createMacosPurchaseStore({
         periodResolver: storekitPeriod,
         purchaseParamBuilder: storekitPurchaseParam,
         errorFactory: MacosPurchaseException.fromError,
+        requiresPurchaseId: storekitRequiresPurchaseId,
       ),
   purchaseTimeout: purchaseTimeout,
   restoreQuietPeriod: restoreQuietPeriod,

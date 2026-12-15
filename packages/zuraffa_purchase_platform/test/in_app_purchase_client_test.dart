@@ -567,6 +567,51 @@ void main() {
       },
     );
 
+    test('completes nothing for a transaction the store gave no id', () async {
+      final client = InAppPurchaseStoreClient(
+        purchases: purchases,
+        // StoreKit 2 finishes a transaction by parsing its purchase id.
+        requiresPurchaseId: (_) => true,
+      );
+      final seen = <StoreTransaction>[];
+      final subscription = client.transactionStream.listen(seen.addAll);
+      addTearDown(subscription.cancel);
+
+      // A StoreKit transaction without a purchaseID: the client tracks it
+      // under a derived id, but the store has no id to acknowledge it by.
+      platform.emit([_purchase('pro.monthly', pendingCompletePurchase: true)]);
+      await Future<void>.delayed(Duration.zero);
+
+      // The caller is not asked to finish what cannot be acknowledged, and
+      // completing it by its mapped id is a no-op.
+      expect(seen.single.needsFinish, isFalse);
+      await client.complete(seen.single.transactionId);
+
+      expect(platform.completed, isEmpty);
+    });
+
+    test(
+      'finishes a transaction without an id when the store does not need one',
+      () async {
+        final client = InAppPurchaseStoreClient(purchases: purchases);
+        final seen = <StoreTransaction>[];
+        final subscription = client.transactionStream.listen(seen.addAll);
+        addTearDown(subscription.cancel);
+
+        platform.emit([
+          _purchase('pro.monthly', pendingCompletePurchase: true),
+        ]);
+        await Future<void>.delayed(Duration.zero);
+
+        // Play Billing acknowledges with the purchase token and StoreKit 1
+        // with the payment transaction, so the id is not needed there.
+        expect(seen.single.needsFinish, isTrue);
+        await client.complete(seen.single.transactionId);
+
+        expect(platform.completed, hasLength(1));
+      },
+    );
+
     test(
       'hands the purchase being replaced to the plan-change builder',
       () async {
