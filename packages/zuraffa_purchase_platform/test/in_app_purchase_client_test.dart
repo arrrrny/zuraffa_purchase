@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
@@ -28,6 +29,9 @@ class FakeInAppPurchasePlatform extends InAppPurchasePlatform {
 
   /// Whether the store accepts a purchase request.
   bool acceptPurchase = true;
+
+  /// The error the store throws from a purchase request, when set.
+  Object? purchaseError;
 
   /// The parameters the purchases were started with.
   final List<PurchaseParam> purchaseParams = <PurchaseParam>[];
@@ -68,6 +72,8 @@ class FakeInAppPurchasePlatform extends InAppPurchasePlatform {
   @override
   Future<bool> buyNonConsumable({required PurchaseParam purchaseParam}) async {
     purchaseParams.add(purchaseParam);
+    final error = purchaseError;
+    if (error != null) throw error;
     return acceptPurchase;
   }
 
@@ -198,6 +204,53 @@ void main() {
     test('reports a store that refused the purchase request', () async {
       platform.catalog['pro.monthly'] = _product('pro.monthly');
       platform.acceptPurchase = false;
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+
+      await expectLater(
+        client.startPurchase(
+          const StorePurchaseRequest(productId: 'pro.monthly'),
+        ),
+        throwsA(
+          isA<PurchaseException>().having(
+            (error) => error.code,
+            'code',
+            'store_error',
+          ),
+        ),
+      );
+    });
+
+    test('maps a purchase the store aborted as a cancellation', () async {
+      platform.catalog['pro.monthly'] = _product('pro.monthly');
+      // StoreKit 2 reports a purchase the user aborted as a platform error:
+      // the Swift error's description is the code and its type the message
+      // (arrrrny/zuraffa_purchase#31).
+      platform.purchaseError = PlatformException(
+        code: 'unknown',
+        message: 'StoreKitError',
+      );
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+
+      await expectLater(
+        client.startPurchase(
+          const StorePurchaseRequest(productId: 'pro.monthly'),
+        ),
+        throwsA(
+          isA<PurchaseException>().having(
+            (error) => error.code,
+            'code',
+            'cancelled',
+          ),
+        ),
+      );
+    });
+
+    test('maps any other platform error onto a store error', () async {
+      platform.catalog['pro.monthly'] = _product('pro.monthly');
+      platform.purchaseError = PlatformException(
+        code: 'storekit2_failed_to_fetch_product',
+        message: 'Storekit has failed to fetch this product.',
+      );
       final client = InAppPurchaseStoreClient(purchases: purchases);
 
       await expectLater(
@@ -394,6 +447,51 @@ void main() {
 
       expect(platform.completed, hasLength(1));
       expect(platform.completed.single.purchaseID, 'tx-1');
+    });
+
+    test('flags a replayed transaction as needing finish', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      final seen = <StoreTransaction>[];
+      final subscription = client.transactionStream.listen(
+        (batch) => seen.addAll(batch),
+      );
+      addTearDown(subscription.cancel);
+
+      // A transaction replayed after relaunch arrives as `restored`, and the
+      // StoreKit plugin reports `pendingCompletePurchase` only for a
+      // `purchased` status (arrrrny/zuraffa_purchase#31). The store still
+      // holds it unfinished, so it has to be flagged for acknowledgment.
+      platform.emit([
+        _purchase(
+          'pro.monthly',
+          purchaseID: 'tx-replay',
+          status: PurchaseStatus.restored,
+        ),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(seen.single.status, StoreTransactionStatus.restored);
+      expect(seen.single.needsFinish, isTrue);
+    });
+
+    test('completes a transaction the store replayed as restored', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      final subscription = client.transactionStream.listen((_) {});
+      addTearDown(subscription.cancel);
+
+      platform.emit([
+        _purchase(
+          'pro.monthly',
+          purchaseID: 'tx-replay',
+          status: PurchaseStatus.restored,
+        ),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      await client.complete('tx-replay');
+
+      expect(platform.completed, hasLength(1));
+      expect(platform.completed.single.purchaseID, 'tx-replay');
     });
 
     test('never completes a purchase twice', () async {

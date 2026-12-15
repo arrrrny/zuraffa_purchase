@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart'
     show
@@ -122,9 +123,14 @@ class InAppPurchaseStoreClient implements StoreClient {
     if (product == null) {
       throw PurchaseException.productUnavailable(request.productId);
     }
-    final accepted = await purchases.buyNonConsumable(
-      purchaseParam: _purchaseParam(request: request, product: product),
-    );
+    final bool accepted;
+    try {
+      accepted = await purchases.buyNonConsumable(
+        purchaseParam: _purchaseParam(request: request, product: product),
+      );
+    } on PlatformException catch (error) {
+      throw _platformError(error);
+    }
     if (!accepted) {
       throw PurchaseException.storeError(
         'the store refused the purchase request',
@@ -174,7 +180,7 @@ class InAppPurchaseStoreClient implements StoreClient {
     // A purchase the store no longer waits for has been acknowledged
     // already. The plugin throws when a purchase cannot be finished, so the
     // documented no-op has to be decided here.
-    if (!details.pendingCompletePurchase) return;
+    if (!_needsFinish(details)) return;
     await purchases.completePurchase(details);
     // The transaction is acknowledged — it is never finished twice, so it
     // does not have to be kept.
@@ -238,6 +244,30 @@ class InAppPurchaseStoreClient implements StoreClient {
     return PurchaseException.storeError('${error.message} (${error.code})');
   }
 
+  /// Maps a platform error the store plugin threw onto the domain's typed
+  /// failure.
+  ///
+  /// StoreKit 2 does not report a purchase the user aborted as a cancelled
+  /// transaction: the purchase call throws the Swift error, which the plugin
+  /// forwards as a [PlatformException] whose code is the error's description
+  /// and whose message is its type. The StoreKit test session's payment
+  /// cancellation surfaces as `unknown` / `StoreKitError` (measured on
+  /// macOS, arrrrny/zuraffa_purchase#31), so that pair is the domain's
+  /// `cancelled` code. Every other platform error is a store error: the port
+  /// never leaks the plugin's exception.
+  PurchaseException _platformError(PlatformException error) {
+    final code = error.code;
+    final message = error.message ?? '';
+    if (code == 'unknown' && message == 'StoreKitError') {
+      return PurchaseException(
+        'cancelled',
+        'The purchase was cancelled by the store: $message ($code)',
+        recoverable: true,
+      );
+    }
+    return PurchaseException.storeError('$message ($code)');
+  }
+
   /// The billing period of [details], remembered for the product.
   ///
   /// The product's own details are remembered beside it: they are what the
@@ -262,10 +292,23 @@ class InAppPurchaseStoreClient implements StoreClient {
       purchasedAt: purchasedAt,
       expiresAt: _expiresAt(details, purchasedAt),
       receipt: details.verificationData.serverVerificationData,
-      needsFinish: details.pendingCompletePurchase && _finishable(details),
+      needsFinish: _needsFinish(details) && _finishable(details),
       errorMessage: details.error?.message,
     );
   }
+
+  /// Whether the store still waits for [details] to be acknowledged.
+  ///
+  /// The plugin decides `pendingCompletePurchase` from the status alone, and
+  /// only a `purchased` transaction carries it. A transaction replayed after
+  /// a relaunch arrives as `restored`, so it is reported without a pending
+  /// finish even though StoreKit still holds it unfinished
+  /// (arrrrny/zuraffa_purchase#31). A restored entitlement has to be
+  /// finished like a purchase, and finishing an already-finished transaction
+  /// is a no-op on the store.
+  bool _needsFinish(PurchaseDetails details) =>
+      details.pendingCompletePurchase ||
+      (details.status == PurchaseStatus.restored && details.purchaseID != null);
 
   /// Whether [details] can be acknowledged on this store.
   ///
