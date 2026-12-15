@@ -1,0 +1,8 @@
+#include "../../Flutter/Flutter-Debug.xcconfig"
+#include "Warnings.xcconfig"
+
+// StoreKitTest.framework ships with the Xcode macOS platform, for the
+// example's SKTestSession harness (Debug only). The framework is
+// @rpath-based, so the rpath points back at the platform directory.
+FRAMEWORK_SEARCH_PATHS = $(inherited) "$(PLATFORM_DIR)/Developer/Library/Frameworks"
+OTHER_LDFLAGS = $(inherited) -weak_framework StoreKitTest -Wl,-rpath,$(PLATFORM_DIR)/Developer/Library/Frameworks

@@ -1,0 +1,8 @@
+#include "Generated.xcconfig"
+
+// StoreKitTest.framework ships with the Xcode iOS simulator SDK, for the
+// example's SKTestSession harness (Debug only). The SDK carries the module
+// and the link stub; inside the simulator the runtime root provides the
+// binary at /Developer/Library/Frameworks.
+FRAMEWORK_SEARCH_PATHS = $(inherited) "$(SDKROOT)/Developer/Library/Frameworks"
+OTHER_LDFLAGS = $(inherited) -weak_framework StoreKitTest
