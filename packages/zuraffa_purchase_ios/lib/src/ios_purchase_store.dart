@@ -26,6 +26,7 @@ StoreApi createIosPurchaseStore({
         periodResolver: storekitPeriod,
         purchaseParamBuilder: storekitPurchaseParam,
         errorFactory: IosPurchaseException.fromError,
+        requiresPurchaseId: storekitRequiresPurchaseId,
       ),
   purchaseTimeout: purchaseTimeout,
   restoreQuietPeriod: restoreQuietPeriod,
