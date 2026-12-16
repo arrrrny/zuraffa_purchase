@@ -1,4 +1,4 @@
-# zuraffa_purchase_platform
+# zuraffa_purchase_platform_interface
 
 The shared store core of the `zuraffa_purchase` family: the transport seam the
 store flow runs over, the `in_app_purchase`-backed client, the event queue that
@@ -19,7 +19,7 @@ Reach for it directly when you drive the store yourself:
 
 ```dart
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:zuraffa_purchase_platform/zuraffa_purchase_platform.dart';
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 final store = InAppPurchaseStoreApi(
   client: InAppPurchaseStoreClient(purchases: InAppPurchase.instance),

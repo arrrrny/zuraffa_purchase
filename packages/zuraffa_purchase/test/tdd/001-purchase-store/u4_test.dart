@@ -14,6 +14,7 @@
 library;
 
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_purchase/tdd/001-purchase-store/u4_subject.dart'
     as subject;
@@ -30,7 +31,7 @@ void main() {
           reason: 'a cancelled purchase is a typed failure',
         );
         expect(result.failure!.code, 'cancelled');
-        expect(result.failure!.recoverable, isTrue);
+        expect(result.failure, isA<CancelledFailure>());
         expect(
           result.outcome,
           isNotNull,

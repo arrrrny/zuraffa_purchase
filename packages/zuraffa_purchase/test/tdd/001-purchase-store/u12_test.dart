@@ -14,6 +14,7 @@
 library;
 
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/tdd/001-purchase-store/u12_subject.dart'
     as subject;
 
@@ -22,9 +23,9 @@ void main() {
     test(
       'U12 — Store failures MUST surface as the typed `PurchaseException`',
       () async {
-        final exceptions = await subject.subject_u12();
+        final failures = await subject.subject_u12();
         expect(
-          exceptions.map((error) => error.code).toList(),
+          failures.map((error) => error.code).toList(),
           containsAll(<String>[
             'cancelled',
             'product_unavailable',
@@ -33,23 +34,19 @@ void main() {
           ]),
         );
         expect(
-          exceptions
-              .firstWhere((error) => error.code == 'cancelled')
-              .recoverable,
-          isTrue,
+          failures.firstWhere((error) => error.code == 'cancelled'),
+          isA<CancelledFailure>(),
         );
         expect(
-          exceptions
-              .firstWhere((error) => error.code == 'product_unavailable')
-              .recoverable,
-          isFalse,
+          failures.firstWhere((error) => error.code == 'product_unavailable'),
+          isA<NotFoundFailure>(),
         );
         expect(
-          exceptions.firstWhere((error) => error.code == 'pending').recoverable,
-          isTrue,
+          failures.firstWhere((error) => error.code == 'pending'),
+          isA<UnexpectedFailure>(),
         );
         expect(
-          exceptions.where((error) => error.code == 'product_unavailable'),
+          failures.where((error) => error.code == 'product_unavailable'),
           hasLength(2),
           reason:
               'a raised failure grants nothing and is never reported as a '

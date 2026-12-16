@@ -30,13 +30,14 @@ library;
 // implementation over the scriptable RecordingStoreApi and returns the
 // observable outcome the paired test asserts.
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U6 — the store is asked to complete the transaction.
 Future<List<String>> subject_u6(String transactionId) async {
   final store = RecordingStoreApi();
   final service = PurchaseService(port: StoreApiPurchasePort(store: store));
-  await service.finish(transactionId);
-  await service.finish('tx-unknown');
+  await service.finish(transactionId, ZfaContext.root());
+  await service.finish('tx-unknown', ZfaContext.root());
   return store.completedTransactionIds;
 }

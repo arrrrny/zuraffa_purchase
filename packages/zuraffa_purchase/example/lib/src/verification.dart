@@ -181,7 +181,7 @@ class Verification {
     }
 
     try {
-      await flow.service.finish(transactionId);
+      await flow.finishTransaction(transactionId);
       report.record('finish replayed', 'OK', transactionId);
     } on Object catch (error) {
       report.check('finish replayed', false, '$error');

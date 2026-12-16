@@ -25,12 +25,12 @@ of the zuraffa-native package family (EPIC #214).
 | Package | Description |
 | --- | --- |
 | [`packages/zuraffa_purchase`](packages/zuraffa_purchase/) | App-facing package: `PurchasePort`, `PurchaseService`, `PurchaseSubscriptionStore`, typed failures + DI registration |
-| [`packages/zuraffa_purchase_platform`](packages/zuraffa_purchase_platform/) | The shared store core: the `StoreClient` transport seam, the `in_app_purchase` client, the event queue and the `StoreApi` flow |
+| [`packages/zuraffa_purchase_platform_interface`](packages/zuraffa_purchase_platform_interface/) | The shared store core: the `StoreClient` transport seam, the `in_app_purchase` client, the event queue and the `StoreApi` flow |
 | [`packages/zuraffa_purchase_macos`](packages/zuraffa_purchase_macos/) | macOS adapter (StoreKit, through `in_app_purchase_storekit`) |
 | [`packages/zuraffa_purchase_ios`](packages/zuraffa_purchase_ios/) | iOS adapter (StoreKit, through `in_app_purchase_storekit`) |
 | [`packages/zuraffa_purchase_android`](packages/zuraffa_purchase_android/) | Android adapter (Play Billing, through `in_app_purchase_android`) |
 
-The dependency graph is a DAG: `zuraffa_purchase` ← `zuraffa_purchase_platform`
+The dependency graph is a DAG: `zuraffa_purchase` ← `zuraffa_purchase_platform_interface`
 ← the three adapters. `zuraffa_purchase` also depends on
 `zuraffa_subscriptions` for the `SubscriptionStorePort` seam;
 `zuraffa_subscriptions` depends on no purchase package, so the graph stays

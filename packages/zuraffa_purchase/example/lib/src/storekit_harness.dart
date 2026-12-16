@@ -5,9 +5,8 @@ import 'package:flutter/services.dart';
 /// Appends one line to dart-diagnostics.log next to the native harness log.
 void diagnose(String line) {
   try {
-    File(
-      '${Directory.systemTemp.path}/dart-diagnostics.log',
-    ).writeAsStringSync('${DateTime.now()} $line\n', mode: FileMode.append);
+    File('${Directory.systemTemp.path}/dart-diagnostics.log')
+        .writeAsStringSync('${DateTime.now()} $line\n', mode: FileMode.append);
   } on FileSystemException {
     // Diagnostics only.
   }
@@ -63,8 +62,7 @@ class StoreKitTransaction {
 /// linked) every call is a no-op and [start] answers false, so the
 /// verification records the flow as unavailable instead of hanging.
 class StoreKitHarness {
-  static const String channelName =
-      'dev.zuzu.zuraffa_purchase_example/storekit';
+  static const String channelName = 'dev.zuzu.purchase_example/storekit';
   static const MethodChannel _channel = MethodChannel(channelName);
 
   bool _available = false;
@@ -124,10 +122,11 @@ class StoreKitHarness {
   Future<void> setInterruptedPurchases(bool enabled) =>
       _invoke('setInterruptedPurchases', {'enabled': enabled});
 
-  Future<void> setFailTransactions(bool enabled, {String? errorCode}) => _invoke(
-    'setFailTransactions',
-    {'enabled': enabled, 'errorCode': errorCode},
-  );
+  Future<void> setFailTransactions(bool enabled, {String? errorCode}) =>
+      _invoke('setFailTransactions', {
+        'enabled': enabled,
+        'errorCode': errorCode,
+      });
 
   Future<void> clearTransactions() => _invoke('clearTransactions', {});
 

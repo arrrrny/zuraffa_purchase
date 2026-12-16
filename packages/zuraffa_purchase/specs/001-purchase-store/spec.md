@@ -36,12 +36,12 @@ purchase port, so a consuming app wires the store once and hands it to
 | Package | Kind | Role |
 | --- | --- | --- |
 | `zuraffa_purchase` | pure Dart | App-facing domain: `CatalogProduct`, `PurchaseOutcome`, `PurchaseStatus`, `PurchaseIntent`, `PurchasePort`, `PurchaseException`, `PurchaseService`, the `StoreApi` seam, `StoreApiPurchasePort`, `PurchaseSubscriptionStore`, `RecordingStoreApi`, DI |
-| `zuraffa_purchase_platform` | Flutter | The store implementation: the `StoreClient` transport seam, the `in_app_purchase`-backed client, the `StoreEventQueue`, and the `StoreApi` flow (`InAppPurchaseStoreApi`) |
+| `zuraffa_purchase_platform_interface` | Flutter | The store implementation: the `StoreClient` transport seam, the `in_app_purchase`-backed client, the `StoreEventQueue`, and the `StoreApi` flow (`InAppPurchaseStoreApi`) |
 | `zuraffa_purchase_macos` | Flutter | StoreKit adapter over `in_app_purchase` / `in_app_purchase_storekit` |
 | `zuraffa_purchase_ios` | Flutter | StoreKit adapter over `in_app_purchase` / `in_app_purchase_storekit` |
 | `zuraffa_purchase_android` | Flutter | Play Billing adapter over `in_app_purchase` / `in_app_purchase_android` |
 
-The dependency graph is a DAG: `zuraffa_purchase` ← `zuraffa_purchase_platform` ←
+The dependency graph is a DAG: `zuraffa_purchase` ← `zuraffa_purchase_platform_interface` ←
 the three adapters. `zuraffa_purchase` additionally depends on
 `zuraffa_subscriptions` for the `SubscriptionStorePort` seam;
 `zuraffa_subscriptions` does NOT depend on any purchase package, so the graph
@@ -299,5 +299,5 @@ fake store and asserting the subscription-shaped results.
   package adapts; its shape is treated as fixed.
 - The TDD cycle for this feature runs in `packages/zuraffa_purchase` — the
   pure-Dart package the domain lives in. The store flow in
-  `zuraffa_purchase_platform` is Flutter-bound and is covered by the package's
+  `zuraffa_purchase_platform_interface` is Flutter-bound and is covered by the package's
   own `flutter test` suite.

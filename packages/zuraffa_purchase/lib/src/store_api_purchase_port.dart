@@ -1,5 +1,8 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
+
 import 'catalog_product.dart';
 import 'purchase_exception.dart';
+import 'purchase_failure_mapping.dart';
 import 'purchase_intent.dart';
 import 'purchase_not_wired.dart';
 import 'purchase_outcome.dart';
@@ -34,32 +37,21 @@ class StoreApiPurchasePort implements PurchasePort {
   StoreApi? get _store => store ?? storeResolver?.call();
 
   @override
-  Future<List<CatalogProduct>> products(List<String> productIds) async {
-    final api = _requireStore();
-    if (!await api.isAvailable()) {
-      throw PurchaseException.storeNotAvailable();
-    }
-    final products = await api.queryProducts(productIds.toSet());
-    return [
-      for (final product in products)
-        CatalogProduct(
-          id: product.id,
-          title: product.title,
-          description: product.description,
-          priceMicros: product.priceMicros,
-          currency: product.currency,
-          period: product.period,
-        ),
-    ];
-  }
+  Future<Result<List<CatalogProduct>, AppFailure>> products(
+    List<String> productIds,
+    ZfaContext context,
+  ) => _guard(context, () => _queryProducts(_requireStore(), productIds));
 
   @override
-  Future<PurchaseOutcome> purchase(PurchaseIntent intent) async {
+  Future<Result<PurchaseOutcome, AppFailure>> purchase(
+    PurchaseIntent intent,
+    ZfaContext context,
+  ) => _guard(context, () async {
     final api = _requireStore();
     // The catalog is queried once here: the store hands the product it
     // resolved to the purchase, so the purchase path does not query the
     // product a second time.
-    final catalog = await products([intent.productId]);
+    final catalog = await _queryProducts(api, [intent.productId]);
     if (catalog.isEmpty) {
       throw PurchaseException.productUnavailable(intent.productId);
     }
@@ -79,18 +71,73 @@ class StoreApiPurchasePort implements PurchasePort {
       );
     }
     return _map(transaction);
-  }
+  });
 
   @override
-  Future<List<PurchaseOutcome>> restore() async {
-    final api = _requireStore();
-    final transactions = await api.restore();
+  Future<Result<List<PurchaseOutcome>, AppFailure>> restore(
+    ZfaContext context,
+  ) => _guard(context, () async {
+    final transactions = await _requireStore().restore();
     return [for (final transaction in transactions) _map(transaction)];
-  }
+  });
 
   @override
-  Future<void> finish(String transactionId) =>
-      _requireStore().complete(transactionId);
+  Future<Result<void, AppFailure>> finish(
+    String transactionId,
+    ZfaContext context,
+  ) => _guard(context, () => _requireStore().complete(transactionId));
+
+  /// The catalog for [productIds], refusing an unavailable store.
+  Future<List<CatalogProduct>> _queryProducts(
+    StoreApi api,
+    List<String> productIds,
+  ) async {
+    if (!await api.isAvailable()) {
+      throw PurchaseException.storeNotAvailable();
+    }
+    final products = await api.queryProducts(productIds.toSet());
+    return [
+      for (final product in products)
+        CatalogProduct(
+          id: product.id,
+          title: product.title,
+          description: product.description,
+          priceMicros: product.priceMicros,
+          currency: product.currency,
+          period: product.period,
+        ),
+    ];
+  }
+
+  /// Runs [action] under the v8 boundary discipline: the context's abort wins,
+  /// a purchase-domain failure is restated as an [AppFailure], and anything
+  /// else is a typed unexpected failure rather than a raw escape.
+  Future<Result<T, AppFailure>> _guard<T>(
+    ZfaContext context,
+    Future<T> Function() action,
+  ) async {
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
+    try {
+      final value = await action();
+      final postflight = context.abortFailure;
+      if (postflight != null) return Err(postflight);
+      return Ok(value);
+    } on PurchaseException catch (error) {
+      return Err(purchaseFailureToAppFailure(error));
+    } on PurchaseNotWired catch (error) {
+      return Err(
+        AppFailure.unexpected(
+          message: error.toString(),
+          code: 'purchase_not_wired',
+        ),
+      );
+    } on AppFailure catch (failure) {
+      return Err(failure);
+    } on Object catch (error) {
+      return Err(AppFailure.unexpected(message: '$error'));
+    }
+  }
 
   /// The store this call runs against, or the typed failure.
   StoreApi _requireStore() {

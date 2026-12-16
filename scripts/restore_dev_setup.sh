@@ -11,7 +11,7 @@ set -e
 # instance) are preserved rather than replaced.
 
 GREEN='\033[0;32m'; NC='\033[0m'
-PACKAGES=("zuraffa_purchase" "zuraffa_purchase_platform" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos")
+PACKAGES=("zuraffa_purchase" "zuraffa_purchase_platform_interface" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos")
 FAMILY_ALT=$(printf '%s|' "${PACKAGES[@]}")
 FAMILY_ALT="${FAMILY_ALT%|}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." >/dev/null 2>&1; pwd -P)"

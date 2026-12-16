@@ -1,6 +1,6 @@
-import 'dart:async';
-
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+
+import 'dart:async';
 
 /// A store event, tagged with the sequence number it was received at.
 ///

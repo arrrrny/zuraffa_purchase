@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_purchase_macos/zuraffa_purchase_macos.dart';
-import 'package:zuraffa_purchase_platform/zuraffa_purchase_platform.dart';
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 class _FakeStoreClient implements StoreClient {
   final StreamController<List<StoreTransaction>> _controller =

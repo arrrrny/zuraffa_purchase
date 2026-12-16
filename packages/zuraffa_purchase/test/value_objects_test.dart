@@ -1,4 +1,5 @@
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 void main() {
@@ -408,21 +409,32 @@ final class _MinimalPort extends PurchasePort {
   const _MinimalPort() : super();
 
   @override
-  Future<List<CatalogProduct>> products(List<String> productIds) async =>
-      const [];
+  Future<Result<List<CatalogProduct>, AppFailure>> products(
+    List<String> productIds,
+    ZfaContext context,
+  ) async => const Ok([]);
 
   @override
-  Future<PurchaseOutcome> purchase(PurchaseIntent intent) async =>
-      const PurchaseOutcome(
-        transactionId: 'tx-1',
-        productId: 'pro.monthly',
-        status: PurchaseStatus.purchased,
-        purchasedAt: 0,
-      );
+  Future<Result<PurchaseOutcome, AppFailure>> purchase(
+    PurchaseIntent intent,
+    ZfaContext context,
+  ) async => const Ok(
+    PurchaseOutcome(
+      transactionId: 'tx-1',
+      productId: 'pro.monthly',
+      status: PurchaseStatus.purchased,
+      purchasedAt: 0,
+    ),
+  );
 
   @override
-  Future<List<PurchaseOutcome>> restore() async => const [];
+  Future<Result<List<PurchaseOutcome>, AppFailure>> restore(
+    ZfaContext context,
+  ) async => const Ok([]);
 
   @override
-  Future<void> finish(String transactionId) async {}
+  Future<Result<void, AppFailure>> finish(
+    String transactionId,
+    ZfaContext context,
+  ) async => const Ok(null);
 }

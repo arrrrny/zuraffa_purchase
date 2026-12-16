@@ -14,6 +14,7 @@
 library;
 
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/tdd/001-purchase-store/u2_subject.dart'
     as subject;
 
@@ -32,9 +33,10 @@ void main() {
         );
         expect(error!.code, 'store_unavailable');
         expect(
-          error.recoverable,
-          isFalse,
-          reason: 'a store that reports itself unavailable is not recoverable',
+          error,
+          isA<NetworkFailure>(),
+          reason:
+              'a store that reports itself unavailable is a network failure',
         );
       },
     );

@@ -20,6 +20,7 @@ library;
 // implementation over the scriptable RecordingStoreApi and returns the
 // observable outcome the paired test asserts.
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 StoreProduct _product(String id) => StoreProduct(
@@ -31,8 +32,7 @@ StoreProduct _product(String id) => StoreProduct(
 );
 
 /// Subject for behavior U4 — a cancelled purchase and a deferred purchase.
-Future<({PurchaseException? failure, PurchaseOutcome? outcome})>
-subject_u4() async {
+Future<({AppFailure? failure, PurchaseOutcome? outcome})> subject_u4() async {
   final cancelled = RecordingStoreApi(
     catalog: [_product('pro.monthly')],
     onPurchase: (request) async => StoreTransaction(
@@ -42,13 +42,10 @@ subject_u4() async {
       purchasedAt: 0,
     ),
   );
-  PurchaseException? failure;
-  try {
-    await PurchaseService(port: StoreApiPurchasePort(store: cancelled))
-        .purchase(const PurchaseIntent(productId: 'pro.monthly'));
-  } on PurchaseException catch (error) {
-    failure = error;
-  }
+  final cancelledResult = await PurchaseService(
+    port: StoreApiPurchasePort(store: cancelled),
+  ).purchase(const PurchaseIntent(productId: 'pro.monthly'), ZfaContext.root());
+  final failure = cancelledResult.errorOrNull;
 
   final deferred = RecordingStoreApi(
     catalog: [_product('pro.monthly')],
@@ -59,8 +56,12 @@ subject_u4() async {
       purchasedAt: 0,
     ),
   );
-  final outcome = await PurchaseService(
-    port: StoreApiPurchasePort(store: deferred),
-  ).purchase(const PurchaseIntent(productId: 'pro.monthly'));
+  final outcome =
+      (await PurchaseService(port: StoreApiPurchasePort(store: deferred))
+              .purchase(
+                const PurchaseIntent(productId: 'pro.monthly'),
+                ZfaContext.root(),
+              ))
+          .valueOrNull;
   return (failure: failure, outcome: outcome);
 }

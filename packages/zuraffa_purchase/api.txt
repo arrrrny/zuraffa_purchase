@@ -1,0 +1,22 @@
+# Public API surface of package:zuraffa_purchase. One export per line.
+src/catalog_product.dart
+src/di.dart
+src/entitlement_document.dart
+src/entitlement_projection.dart
+src/migration.dart
+src/mock_purchase_store.dart
+src/purchase_exception.dart
+src/purchase_intent.dart
+src/purchase_journal.dart
+src/purchase_journal_snapshot.dart
+src/purchase_outcome.dart
+src/purchase_port.dart
+src/purchase_service.dart
+src/purchase_status.dart
+src/purchase_store_adapter.dart
+src/purchase_subscription_store.dart
+src/purchase_telemetry.dart
+src/recording_store_api.dart
+src/scripted_purchase_port.dart
+src/store_api.dart
+src/store_api_purchase_port.dart

@@ -32,16 +32,13 @@ library;
 // implementation over the scriptable RecordingStoreApi and returns the
 // observable outcome the paired test asserts.
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U2 — the store reports itself unavailable.
-Future<PurchaseException?> subject_u2(List<String> productIds) async {
+Future<AppFailure?> subject_u2(List<String> productIds) async {
   final store = RecordingStoreApi(available: false);
   final service = PurchaseService(port: StoreApiPurchasePort(store: store));
-  try {
-    await service.products(productIds);
-  } on PurchaseException catch (error) {
-    return error;
-  }
-  return null;
+  final result = await service.products(productIds, ZfaContext.root());
+  return result.errorOrNull;
 }

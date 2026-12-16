@@ -20,7 +20,10 @@
 // zfa:tdd: contract:A9:hand — hand step completed before first red certification (issue #1411)
 library;
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart' as api;
+
+final ZfaContext _testContext = ZfaContext.root();
 
 /// The declared contract, wired to the real implementation.
 Object? products(List<String> arg0) => api.StoreApiPurchasePort(
@@ -35,4 +38,4 @@ Object? products(List<String> arg0) => api.StoreApiPurchasePort(
       ),
     ],
   ),
-).products(arg0);
+).products(arg0, _testContext);

@@ -1,4 +1,5 @@
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart' show ZfaContext;
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 void main() {
@@ -24,18 +25,12 @@ void main() {
       ),
     );
 
-    await expectLater(
-      port.purchase(const PurchaseIntent(productId: 'pro.monthly')),
-      throwsA(
-        isA<PurchaseException>()
-            .having((error) => error.code, 'code', 'store_error')
-            .having(
-              (error) => error.message,
-              'message',
-              contains('card declined'),
-            ),
-      ),
+    final result = await port.purchase(
+      const PurchaseIntent(productId: 'pro.monthly'),
+      ZfaContext.root(),
     );
+    expect(result.errorOrNull?.code, 'store_error');
+    expect(result.errorOrNull?.message, contains('card declined'));
   });
 
   test(
@@ -53,16 +48,11 @@ void main() {
         ),
       );
 
-      await expectLater(
-        port.purchase(const PurchaseIntent(productId: 'pro.monthly')),
-        throwsA(
-          isA<PurchaseException>().having(
-            (error) => error.message,
-            'message',
-            contains('the purchase failed'),
-          ),
-        ),
+      final result = await port.purchase(
+        const PurchaseIntent(productId: 'pro.monthly'),
+        ZfaContext.root(),
       );
+      expect(result.errorOrNull?.message, contains('the purchase failed'));
     },
   );
 }

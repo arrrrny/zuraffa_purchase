@@ -1,7 +1,6 @@
 import 'package:test/test.dart';
-import 'package:zuraffa/zuraffa.dart' show ZfaContext;
 import 'package:zuraffa_core/zuraffa_core.dart'
-    show CancellationToken, CancelledFailure, ZfaBootstrapBuilder;
+    show CancellationToken, CancelledFailure, ZfaBootstrapBuilder, ZfaContext;
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     show PurchaseRequest;
@@ -26,8 +25,10 @@ void main() {
       expect(module.port, isA<StoreApiPurchasePort>());
       expect(module.service, isA<PurchaseService>());
       expect(module.subscriptionStore, isA<PurchaseStoreAdapter>());
-      final products = await module.port.products(const ['pro.monthly']);
-      expect(products.single.id, 'pro.monthly');
+      final products = await module.port.products(const [
+        'pro.monthly',
+      ], ZfaContext.root());
+      expect(products.valueOrNull!.single.id, 'pro.monthly');
     });
 
     test('the v8 store adapter speaks the subscription contract', () async {
@@ -56,10 +57,13 @@ void main() {
     test('no store is a typed failure, not a hang', () async {
       final module = PurchaseModule();
 
-      await expectLater(
-        module.port.products(const ['pro.monthly']),
-        throwsA(isA<PurchaseNotWired>()),
-        reason: 'an unwired port fails loudly instead of hanging',
+      final result = await module.port.products(const [
+        'pro.monthly',
+      ], ZfaContext.root());
+      expect(
+        result.errorOrNull?.code,
+        'purchase_not_wired',
+        reason: 'an unwired port answers a typed failure instead of hanging',
       );
     });
 
@@ -69,6 +73,25 @@ void main() {
       final module = PurchaseModule(store: RecordingStoreApi(), port: port);
 
       expect(identical(module.port, port), isTrue);
+    });
+
+    test('stop disposes the store it owns', () async {
+      final store = _DisposableStore();
+      final module = PurchaseModule(store: store);
+
+      await module.stop();
+
+      expect(
+        store.disposed,
+        1,
+        reason: 'the store owns the event queue; stop must release it',
+      );
+      await module.stop();
+      expect(
+        store.disposed,
+        1,
+        reason: 'a second stop must not release the store again',
+      );
     });
 
     test('the module starts and stops idempotently', () async {
@@ -140,16 +163,18 @@ void main() {
     const port = UnwiredPurchasePort();
 
     test('every call is the typed failure', () async {
-      await expectLater(
-        port.products(const ['pro.monthly']),
-        throwsA(isA<PurchaseNotWired>()),
-      );
-      await expectLater(
-        port.purchase(const PurchaseIntent(productId: 'pro.monthly')),
-        throwsA(isA<PurchaseNotWired>()),
-      );
-      await expectLater(port.restore(), throwsA(isA<PurchaseNotWired>()));
-      await expectLater(port.finish('tx-1'), throwsA(isA<PurchaseNotWired>()));
+      final context = ZfaContext.root();
+      for (final result in [
+        await port.products(const ['pro.monthly'], context),
+        await port.purchase(
+          const PurchaseIntent(productId: 'pro.monthly'),
+          context,
+        ),
+        await port.restore(context),
+        await port.finish('tx-1', context),
+      ]) {
+        expect(result.errorOrNull?.code, 'purchase_not_wired');
+      }
     });
   });
 
@@ -162,4 +187,37 @@ void main() {
       );
     });
   });
+}
+
+/// A store that records its disposals.
+final class _DisposableStore extends StoreApi {
+  int disposed = 0;
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<List<StoreProduct>> queryProducts(Set<String> productIds) async =>
+      const [];
+
+  @override
+  Future<StoreTransaction> purchase(StorePurchaseRequest request) async =>
+      StoreTransaction(
+        transactionId: 'tx-1',
+        productId: request.productId,
+        status: StoreTransactionStatus.purchased,
+        purchasedAt: 0,
+      );
+
+  @override
+  Future<List<StoreTransaction>> restore() async => const [];
+
+  @override
+  Future<void> complete(String transactionId) async {}
+
+  @override
+  Stream<List<StoreTransaction>> get transactions => const Stream.empty();
+
+  @override
+  Future<void> dispose() async => disposed++;
 }

@@ -15,6 +15,7 @@
 library;
 
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 StoreProduct _product(String id) => StoreProduct(
@@ -33,7 +34,10 @@ Future<Object?> subject_u1(List<String> productIds) async {
   );
   final service = PurchaseService(port: StoreApiPurchasePort(store: store));
 
-  final products = await service.products(productIds);
+  final products = (await service.products(
+    productIds,
+    ZfaContext.root(),
+  )).getOrElse(() => throw StateError('the store answered a failure'));
 
   // The ids the store does not offer are absent; the offered ones travel
   // with their price and currency.
