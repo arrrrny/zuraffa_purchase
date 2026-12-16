@@ -1,7 +1,10 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart';
 
 import 'billing_period_label.dart';
+
 import 'purchase_exception.dart';
+
 import 'purchase_intent.dart';
 import 'purchase_outcome.dart';
 import 'purchase_port.dart';
@@ -58,7 +61,9 @@ class PurchaseSubscriptionStore {
   });
 
   Future<List<Product>> fetchProducts(List<String> productIds) async {
-    final products = await _translate(() => port.products(productIds));
+    final products = await _translate(
+      () => port.products(productIds, _context),
+    );
     return [
       for (final product in products)
         Product.fromTrusted(
@@ -81,18 +86,26 @@ class PurchaseSubscriptionStore {
           appAccountId: request.appAccountUserId,
           oldPurchaseId: request.oldPurchaseId,
         ),
+        _context,
       ),
     );
     return _map(outcome);
   }
 
   Future<List<StorePurchase>> restore() async {
-    final outcomes = await _translate(port.restore);
+    final outcomes = await _translate(() => port.restore(_context));
     return [for (final outcome in outcomes) _map(outcome)];
   }
 
   Future<void> finishPurchase(String transactionId) =>
-      _translate(() => port.finish(transactionId));
+      _translate(() => port.finish(transactionId, _context));
+
+  /// The context the legacy path mints for itself.
+  ///
+  /// The v7 API has no ambient context to thread; the v8 port requires one,
+  /// so the legacy adapter runs its calls under a root context. A caller on
+  /// the v8 path uses [PurchaseStoreAdapter] and passes its own.
+  static final ZfaContext _context = ZfaContext.root();
 
   /// Runs [action] and restates a purchase-domain failure in the port's own
   /// vocabulary.
@@ -102,12 +115,17 @@ class PurchaseSubscriptionStore {
   /// so a consumer that catches the port's exception type catches the
   /// failure too. Any other error is a bug somewhere else and propagates
   /// unchanged.
-  Future<T> _translate<T>(Future<T> Function() action) async {
-    try {
-      return await action();
-    } on PurchaseException catch (error) {
-      throw SubscriptionException(_code(error.code), error.message);
-    }
+  Future<T> _translate<T>(
+    Future<Result<T, AppFailure>> Function() action,
+  ) async {
+    final result = await action();
+    return result.fold(
+      (value) => value,
+      (failure) => throw SubscriptionException(
+        _code(failure.code ?? 'store_unavailable'),
+        failure.message,
+      ),
+    );
   }
 
   /// The port's code for a purchase-domain [code].

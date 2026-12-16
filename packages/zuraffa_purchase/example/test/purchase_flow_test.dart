@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
-import 'package:zuraffa_purchase_example/src/purchase_flow.dart';
+import 'package:purchase_example/src/purchase_flow.dart';
 
 /// A port that answers with the outcome it was built for, so the flow's
 /// finish/pending decisions are asserted without a store.
@@ -11,17 +12,30 @@ class _OutcomePort implements PurchasePort {
   final List<String> finished = <String>[];
 
   @override
-  Future<List<CatalogProduct>> products(List<String> productIds) async =>
-      const [];
+  Future<Result<List<CatalogProduct>, AppFailure>> products(
+    List<String> productIds,
+    ZfaContext context,
+  ) async => const Ok([]);
 
   @override
-  Future<PurchaseOutcome> purchase(PurchaseIntent intent) async => outcome;
+  Future<Result<PurchaseOutcome, AppFailure>> purchase(
+    PurchaseIntent intent,
+    ZfaContext context,
+  ) async => Ok(outcome);
 
   @override
-  Future<List<PurchaseOutcome>> restore() async => [outcome];
+  Future<Result<List<PurchaseOutcome>, AppFailure>> restore(
+    ZfaContext context,
+  ) async => Ok([outcome]);
 
   @override
-  Future<void> finish(String transactionId) async => finished.add(transactionId);
+  Future<Result<void, AppFailure>> finish(
+    String transactionId,
+    ZfaContext context,
+  ) async {
+    finished.add(transactionId);
+    return const Ok(null);
+  }
 }
 
 PurchaseOutcome _outcome(PurchaseStatus status) => PurchaseOutcome(

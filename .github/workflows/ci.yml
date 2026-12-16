@@ -5,85 +5,118 @@ on:
     branches: [master]
   pull_request:
 
+# Least privilege: the workflow only reads the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The fleet's shared-host guard: never run an un-capped test fan.
+  TEST_CONCURRENCY: '2'
+
 jobs:
-  zuraffa-purchase:
-    name: zuraffa_purchase (format, analyze, test, coverage, mutation)
+  workspace:
+    name: workspace (format, analyze, tests)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: packages/zuraffa_purchase
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
-          sdk: stable
-
-      - name: Resolve dependencies
-        run: dart pub get
-
-      - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed lib test
-
+          channel: stable
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Format
+        run: dart format --set-exit-if-changed .
       - name: Analyze
         run: dart analyze --fatal-infos
+      # Each member runs from its own directory: the package's dart_test.yaml
+      # and its fixture paths are package-relative.
+      - name: Test zuraffa_purchase (pure Dart)
+        run: cd packages/zuraffa_purchase && dart test -j 2
+      - name: Test the platform packages and the example (Flutter)
+        run: |
+          for package in \
+            packages/zuraffa_purchase_platform_interface \
+            packages/zuraffa_purchase_android \
+            packages/zuraffa_purchase_ios \
+            packages/zuraffa_purchase_macos \
+            packages/zuraffa_purchase/example; do
+            echo "::group::$package"
+            (cd "$package" && flutter test --concurrency=2)
+            echo "::endgroup::"
+          done
 
-      # The coverage gate runs the suite itself (`zci coverage` collects the
-      # lcov this step hands the mutation gate), so a separate plain test run
-      # would execute the same suite twice. A red suite is no verdict there.
-      - name: Coverage gate (100% of lib/src)
-        run: bash ../../scripts/check_coverage.sh --lcov coverage/lcov.info
-
-      - name: Mutation gate (every lib/src mutant killed)
-        run: bash ../../scripts/mutation_gate.sh
-
-  zuraffa-purchase-platform:
-    name: zuraffa_purchase_platform (analyze, test)
+  gates:
+    name: zuraffa_purchase (coverage, mutation, api golden)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: packages/zuraffa_purchase_platform
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
-
-      - name: Resolve dependencies
+      - name: Resolve the workspace
         run: flutter pub get
+      - name: Coverage gate (zci coverage, 100% of lib/src)
+        working-directory: packages/zuraffa_purchase
+        run: dart run zuraffa_ci:zci coverage --min 100 --lcov coverage/lcov.info
+      - name: Mutation gate (zuraffa_mutation_gate, every mutant killed)
+        working-directory: packages/zuraffa_purchase
+        run: dart run zuraffa_mutation_gate:zmutation_gate --config mutation-test.xml
+      - name: API golden (api.txt)
+        run: dart run tool/api_summary.dart --check
 
-      - name: Analyze
-        run: flutter analyze --fatal-infos
-
-      - name: Test
-        run: flutter test --concurrency=2
-
-  zuraffa-purchase-example:
-    name: zuraffa_purchase example (analyze, test)
+  android:
+    name: zuraffa_purchase_android (test + native build)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Test
+        run: flutter test --concurrency=2 packages/zuraffa_purchase_android
+      - name: Native build (Android APK)
         working-directory: packages/zuraffa_purchase/example
-    steps:
-      - uses: actions/checkout@v4
+        run: flutter build apk --debug
 
-      - uses: subosito/flutter-action@v2
+  ios:
+    name: zuraffa_purchase_ios (test + native build)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
-
-      - name: Resolve dependencies
+      - name: Resolve the workspace
         run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze --fatal-infos
-
       - name: Test
-        run: flutter test --concurrency=2
+        run: flutter test --concurrency=2 packages/zuraffa_purchase_ios
+      - name: Native build (iOS, unsigned)
+        working-directory: packages/zuraffa_purchase/example
+        run: flutter build ios --debug --no-codesign
+
+  macos:
+    name: zuraffa_purchase_macos (test + native build)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Test
+        run: flutter test --concurrency=2 packages/zuraffa_purchase_macos
+      - name: Native build (macOS)
+        working-directory: packages/zuraffa_purchase/example
+        run: flutter build macos --debug

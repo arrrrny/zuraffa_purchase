@@ -2,7 +2,9 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart';
 
 import 'billing_period_label.dart';
+
 import 'purchase_exception.dart';
+
 import 'purchase_failure_mapping.dart';
 import 'purchase_intent.dart';
 import 'purchase_outcome.dart';
@@ -62,62 +64,67 @@ final class PurchaseStoreAdapter implements SubscriptionStorePort {
     List<String> productIds,
     ZfaContext context,
   ) => _guard(context, () async {
-    final products = await port.products(productIds);
-    return [
-      for (final product in products)
-        Product.fromTrusted(
-          id: product.id,
-          storeId: product.id,
-          title: product.title,
-          description: product.description,
-          priceMicros: product.priceMicros,
-          currency: product.currency,
-          period: product.period ?? billingPeriodLabel(_periodOf(product.id)),
-        ),
-    ];
+    final products = await port.products(productIds, context);
+    return products.map(
+      (products) => [
+        for (final product in products)
+          Product.fromTrusted(
+            id: product.id,
+            storeId: product.id,
+            title: product.title,
+            description: product.description,
+            priceMicros: product.priceMicros,
+            currency: product.currency,
+            period: product.period ?? billingPeriodLabel(_periodOf(product.id)),
+          ),
+      ],
+    );
   });
 
   @override
   Future<Result<StorePurchase, AppFailure>> purchase(
     PurchaseRequest request,
     ZfaContext context,
-  ) => _guard(
-    context,
-    () async => _map(
-      await port.purchase(
-        PurchaseIntent(
-          productId: request.productId,
-          appAccountId: request.appAccountUserId,
-          oldPurchaseId: request.oldPurchaseId,
-        ),
+  ) => _guard(context, () async {
+    final outcome = await port.purchase(
+      PurchaseIntent(
+        productId: request.productId,
+        appAccountId: request.appAccountUserId,
+        oldPurchaseId: request.oldPurchaseId,
       ),
-    ),
-  );
+      context,
+    );
+    return outcome.map(_map);
+  });
 
   @override
   Future<Result<List<StorePurchase>, AppFailure>> restore(ZfaContext context) =>
       _guard(context, () async {
-        final outcomes = await port.restore();
-        return [for (final outcome in outcomes) _map(outcome)];
+        final outcomes = await port.restore(context);
+        return outcomes.map(
+          (outcomes) => [for (final outcome in outcomes) _map(outcome)],
+        );
       });
 
   @override
   Future<Result<void, AppFailure>> finishPurchase(
     String transactionId,
     ZfaContext context,
-  ) => _guard(context, () => port.finish(transactionId));
+  ) => _guard(context, () => port.finish(transactionId, context));
 
   /// Runs [action] under the v8 boundary discipline: the context's abort wins,
   /// a purchase-domain failure is restated as an [AppFailure], and anything
   /// else is a typed unexpected failure rather than a raw escape.
   Future<Result<T, AppFailure>> _guard<T>(
     ZfaContext context,
-    Future<T> Function() action,
+    Future<Result<T, AppFailure>> Function() action,
   ) async {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
     try {
-      return Ok(await action());
+      final result = await action();
+      final postflight = context.abortFailure;
+      return postflight != null ? Err(postflight) : result;
     } on PurchaseException catch (error) {
       return Err(purchaseFailureToAppFailure(error));
     } on SubscriptionException catch (error) {

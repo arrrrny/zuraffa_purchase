@@ -41,11 +41,11 @@ echo -e "${GREEN}Created branch $BRANCH${NC}"
 # Bump every package version and align in-family constraints to ^VERSION.
 # -i.bak is the in-place form BSD and GNU sed both accept (bare -i '' is
 # macOS-only; GNU sed dies on it).
-for pkg in "zuraffa_purchase" "zuraffa_purchase_platform" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
+for pkg in "zuraffa_purchase" "zuraffa_purchase_platform_interface" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
     pubspec="packages/$pkg/pubspec.yaml"
     sed -i.bak -E "s/^version: .*/version: $VERSION/" "$pubspec" && rm -f "$pubspec.bak"
     sed -i.bak -E "/^( *zuraffa_purchase: \^)/s|.*|  zuraffa_purchase: ^$VERSION|" "$pubspec" && rm -f "$pubspec.bak"
-    sed -i.bak -E "/^( *zuraffa_purchase_platform: \^)/s|.*|  zuraffa_purchase_platform: ^$VERSION|" "$pubspec" && rm -f "$pubspec.bak"
+    sed -i.bak -E "/^( *zuraffa_purchase_platform_interface: \^)/s|.*|  zuraffa_purchase_platform_interface: ^$VERSION|" "$pubspec" && rm -f "$pubspec.bak"
     echo -e "${BLUE}$pkg -> $VERSION (in-family deps ^$VERSION)${NC}"
 done
 
@@ -78,7 +78,7 @@ fi
 
 # Propagate the entry into every package CHANGELOG as a dated entry.
 RELEASE_DATE=$(date +%Y-%m-%d)
-for pkg in "zuraffa_purchase" "zuraffa_purchase_platform" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
+for pkg in "zuraffa_purchase" "zuraffa_purchase_platform_interface" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
     f="packages/$pkg/CHANGELOG.md"
     # Literal match with a heading boundary: `## 8.0.0` must not match
     # `## 8.0.0-dev.1` (the version is not a regex here either).
@@ -89,7 +89,7 @@ done
 
 # Publication status summary (tolerates being offline).
 echo -e "${BLUE}=== Publication status on pub.dev ===${NC}"
-for pkg in "zuraffa_purchase" "zuraffa_purchase_platform" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
+for pkg in "zuraffa_purchase" "zuraffa_purchase_platform_interface" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
     if curl -s "https://pub.dev/api/packages/$pkg" | grep -q "\"$VERSION\""; then
         echo -e "  $pkg $VERSION: ${RED}already published${NC}"
     else
@@ -103,7 +103,7 @@ done
 # path dep OUTSIDE the overrides section would leak into the release.
 echo -e "${BLUE}=== Path-dependency check (overrides excluded) ===${NC}"
 PATH_PROBLEMS=0
-for pkg in "zuraffa_purchase" "zuraffa_purchase_platform" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
+for pkg in "zuraffa_purchase" "zuraffa_purchase_platform_interface" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos"; do
     HITS=$(awk '/^dependency_overrides:/{skip=1; next} /^[^[:space:]]/{skip=0} !skip && /path:/{print}' "packages/$pkg/pubspec.yaml")
     if [ -n "$HITS" ]; then
         echo -e "${RED}$pkg has path dependencies outside dependency_overrides:${NC}"

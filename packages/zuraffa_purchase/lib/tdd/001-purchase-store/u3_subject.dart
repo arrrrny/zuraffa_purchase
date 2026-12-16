@@ -20,6 +20,7 @@ library;
 // implementation over the scriptable RecordingStoreApi and returns the
 // observable outcome the paired test asserts.
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 StoreProduct _product(String id) => StoreProduct(
@@ -45,5 +46,8 @@ Future<PurchaseOutcome> subject_u3() async {
     ),
   );
   final service = PurchaseService(port: StoreApiPurchasePort(store: store));
-  return service.purchase(const PurchaseIntent(productId: 'pro.monthly'));
+  return (await service.purchase(
+    const PurchaseIntent(productId: 'pro.monthly'),
+    ZfaContext.root(),
+  )).getOrElse(() => throw StateError('the purchase failed'));
 }

@@ -129,9 +129,23 @@ Set<String> _portVocabularyFromSource() {
   return codes;
 }
 
+/// The resolved package config, found from the current directory up.
+///
+/// The repository is a Dart pub workspace: the config lives at the workspace
+/// root, not in the package directory the test runs from.
+File _packageConfigFile() {
+  var directory = Directory.current;
+  while (true) {
+    final candidate = File('${directory.path}/.dart_tool/package_config.json');
+    if (candidate.existsSync()) return candidate;
+    if (directory.parent.path == directory.path) return candidate;
+    directory = directory.parent;
+  }
+}
+
 /// The root directory of [packageName] as the resolved package config sees it.
 String _resolvedPackageRoot(String packageName) {
-  final configFile = File('.dart_tool/package_config.json');
+  final configFile = _packageConfigFile();
   expect(
     configFile.existsSync(),
     isTrue,

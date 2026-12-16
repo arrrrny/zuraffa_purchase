@@ -1,5 +1,3 @@
-import 'package:flutter/services.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart'
     show
         PurchaseException,
@@ -7,6 +5,8 @@ import 'package:zuraffa_purchase/zuraffa_purchase.dart'
         StorePurchaseRequest,
         StoreTransaction,
         StoreTransactionStatus;
+import 'package:flutter/services.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'store_client.dart';
 import 'store_dialect.dart';

@@ -1,0 +1,6 @@
+# Public API surface of package:zuraffa_purchase_macos. One export per line.
+src/macos_purchase_exception.dart
+src/macos_purchase_platform.dart
+src/macos_purchase_store.dart
+src/register.dart
+src/storekit_dialect.dart

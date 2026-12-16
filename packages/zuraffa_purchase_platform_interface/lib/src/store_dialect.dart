@@ -1,5 +1,5 @@
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 /// Reads the billing period of a product the store reported.
 ///

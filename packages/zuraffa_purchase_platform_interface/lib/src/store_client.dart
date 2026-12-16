@@ -1,6 +1,6 @@
-import 'dart:async';
-
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+
+import 'dart:async';
 
 /// The transport seam the store flow runs over.
 ///

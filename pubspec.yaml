@@ -1,0 +1,19 @@
+name: zuraffa_purchase_workspace
+description: >-
+  Federated Flutter plugin workspace for zuraffa_purchase: the app-facing
+  package, its platform interface, and the Android/iOS/macOS implementations.
+publish_to: none
+version: 8.0.0-dev.1
+environment:
+  sdk: ^3.13.0
+workspace:
+  - packages/zuraffa_purchase
+  - packages/zuraffa_purchase_platform_interface
+  - packages/zuraffa_purchase_android
+  - packages/zuraffa_purchase_ios
+  - packages/zuraffa_purchase_macos
+  - packages/zuraffa_purchase/example
+
+dev_dependencies:
+  zuraffa_ci: ^1.0.0
+  zuraffa_mutation_gate: ^0.11.1

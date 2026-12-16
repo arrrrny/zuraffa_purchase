@@ -1,4 +1,9 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
+
+import 'purchase_exception.dart';
+
 import 'catalog_product.dart';
+import 'purchase_failure_mapping.dart';
 import 'purchase_intent.dart';
 import 'purchase_outcome.dart';
 import 'purchase_port.dart';
@@ -72,30 +77,51 @@ class ScriptedPurchasePort implements PurchasePort {
   });
 
   @override
-  Future<List<CatalogProduct>> products(List<String> productIds) async =>
-      _answer([
-        for (final product in catalog)
-          if (productIds.contains(product.id)) product,
-      ]);
+  Future<Result<List<CatalogProduct>, AppFailure>> products(
+    List<String> productIds,
+    ZfaContext context,
+  ) async => _answer([
+    for (final product in catalog)
+      if (productIds.contains(product.id)) product,
+  ]);
 
   @override
-  Future<PurchaseOutcome> purchase(PurchaseIntent intent) async {
+  Future<Result<PurchaseOutcome, AppFailure>> purchase(
+    PurchaseIntent intent,
+    ZfaContext context,
+  ) async {
     purchaseIntents.add(intent);
     return _answer(outcome);
   }
 
   @override
-  Future<List<PurchaseOutcome>> restore() async => _answer(restored);
+  Future<Result<List<PurchaseOutcome>, AppFailure>> restore(
+    ZfaContext context,
+  ) async => _answer(restored);
 
   @override
-  Future<void> finish(String transactionId) async {
-    await _answer<void>(null);
-    finishedTransactionIds.add(transactionId);
+  Future<Result<void, AppFailure>> finish(
+    String transactionId,
+    ZfaContext context,
+  ) async {
+    final result = _answer<void>(null);
+    if (result.isOk) finishedTransactionIds.add(transactionId);
+    return result;
   }
 
-  Future<T> _answer<T>(T value) async {
+  Result<T, AppFailure> _answer<T>(T value) {
     final error = failure;
-    if (error != null) throw error;
-    return value;
+    if (error == null) return Ok(value);
+    switch (error) {
+      case final PurchaseException exception:
+        return Err(purchaseFailureToAppFailure(exception));
+      case final AppFailure failure:
+        return Err(failure);
+      default:
+        // The double's escape hatch: a scripted failure the domain does not
+        // own is raised as-is, so a boundary that promises to translate only
+        // PurchaseException can be proven to leave it untouched.
+        throw error;
+    }
   }
 }

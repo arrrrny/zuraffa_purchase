@@ -8,7 +8,7 @@
 - **Packages** (in publish order — the app package first; the platform core
   and the federated adapters declare their in-family dependencies hosted):
 1. `zuraffa_purchase`
-2. `zuraffa_purchase_platform`
+2. `zuraffa_purchase_platform_interface`
 3. `zuraffa_purchase_android`
 4. `zuraffa_purchase_ios`
 5. `zuraffa_purchase_macos`

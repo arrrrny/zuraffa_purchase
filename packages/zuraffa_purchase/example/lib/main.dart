@@ -53,11 +53,7 @@ class PlatformPurchase {
         'Android',
       );
     }
-    return PlatformPurchase._(
-      PurchaseModule(),
-      null,
-      Platform.operatingSystem,
-    );
+    return PlatformPurchase._(PurchaseModule(), null, Platform.operatingSystem);
   }
 }
 
@@ -77,10 +73,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   diagnose('dart-main');
 
-  const mode = String.fromEnvironment(
-    'EXAMPLE_MODE',
-    defaultValue: 'manual',
-  );
+  const mode = String.fromEnvironment('EXAMPLE_MODE', defaultValue: 'manual');
 
   final harness = StoreKitHarness();
   final storekitJson = await rootBundle.loadString('assets/Products.storekit');
@@ -89,8 +82,7 @@ Future<void> main() async {
     defaultValue: true,
   );
   debugPrint('EXAMPLE: starting StoreKit harness (enabled=$storekitEnabled)');
-  final storekitReady =
-      storekitEnabled && await harness.start(storekitJson);
+  final storekitReady = storekitEnabled && await harness.start(storekitJson);
   debugPrint('EXAMPLE: StoreKit harness ready=$storekitReady');
 
   debugPrint('EXAMPLE: composing ${Platform.operatingSystem} purchase module');
@@ -274,8 +266,10 @@ class PurchaseExamplePage extends StatelessWidget {
               builder: (context, _) => ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemCount: log.lines.length,
-                itemBuilder: (context, index) =>
-                    Text(log.lines[index], style: const TextStyle(fontSize: 12)),
+                itemBuilder: (context, index) => Text(
+                  log.lines[index],
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
             ),
           ),

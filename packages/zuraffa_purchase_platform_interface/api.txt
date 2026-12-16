@@ -1,0 +1,7 @@
+# Public API surface of package:zuraffa_purchase_platform_interface. One export per line.
+src/in_app_purchase_client.dart
+src/in_app_purchase_store_api.dart
+src/store_client.dart
+src/store_dialect.dart
+src/store_event_queue.dart
+src/zuraffa_purchase_platform.dart

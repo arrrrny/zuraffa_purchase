@@ -24,12 +24,12 @@
 library;
 
 export 'src/catalog_product.dart';
+export 'src/purchase_exception.dart';
 export 'src/entitlement_document.dart';
 export 'src/entitlement_projection.dart';
 export 'src/migration.dart';
 export 'src/mock_purchase_store.dart';
 export 'src/di.dart';
-export 'src/purchase_exception.dart';
 export 'src/purchase_intent.dart';
 export 'src/purchase_journal.dart';
 export 'src/purchase_journal_snapshot.dart';

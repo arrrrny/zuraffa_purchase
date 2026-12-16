@@ -29,28 +29,37 @@ library;
 // implementation over the scriptable RecordingStoreApi and returns the
 // observable outcome the paired test asserts.
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U12 — the typed failure taxonomy.
-Future<List<PurchaseException>> subject_u12() async {
-  final exceptions = <PurchaseException>[
-    PurchaseException.cancelled(),
-    PurchaseException.productUnavailable('ghost.product'),
-    PurchaseException.storeUnavailable('the purchase timed out'),
-    PurchaseException.storeNotAvailable(),
-    PurchaseException.pending(),
+Future<List<AppFailure>> subject_u12() async {
+  final failures = <AppFailure>[
+    AppFailure.cancelled(message: 'cancelled', code: 'cancelled'),
+    AppFailure.notFound(
+      message: 'product unavailable',
+      code: 'product_unavailable',
+    ),
+    AppFailure.network(
+      message: 'the store is unreachable',
+      code: 'store_unavailable',
+    ),
+    AppFailure.network(
+      message: 'the store is unavailable',
+      code: 'store_unavailable',
+    ),
+    AppFailure.unexpected(message: 'pending', code: 'pending'),
   ];
 
   final store = RecordingStoreApi();
-  PurchaseException? raised;
-  try {
-    await PurchaseService(port: StoreApiPurchasePort(store: store))
-        .purchase(const PurchaseIntent(productId: 'ghost.product'));
-  } on PurchaseException catch (error) {
-    raised = error;
-  }
+  final result = await PurchaseService(port: StoreApiPurchasePort(store: store))
+      .purchase(
+        const PurchaseIntent(productId: 'ghost.product'),
+        ZfaContext.root(),
+      );
+  final raised = result.errorOrNull;
   if (raised != null) {
-    exceptions.add(raised);
+    failures.add(raised);
   }
-  return exceptions;
+  return failures;
 }

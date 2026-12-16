@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_purchase_android/zuraffa_purchase_android.dart';
-import 'package:zuraffa_purchase_platform/zuraffa_purchase_platform.dart';
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     show PurchaseRequest, PurchaseState;
 

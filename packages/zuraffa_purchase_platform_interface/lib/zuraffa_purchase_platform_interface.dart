@@ -17,3 +17,4 @@ export 'src/in_app_purchase_store_api.dart';
 export 'src/store_client.dart';
 export 'src/store_dialect.dart';
 export 'src/store_event_queue.dart';
+export 'src/zuraffa_purchase_platform.dart';

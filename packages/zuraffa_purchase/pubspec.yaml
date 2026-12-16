@@ -10,7 +10,8 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  zuraffa: ^8.0.0-dev.36
+  flutter:
+    sdk: flutter
   zuraffa_core: ^8.0.0-dev.36
   # The archetype annotations behind the generated wire codecs
   # (entitlement document, telemetry projections, journal snapshot).
@@ -25,18 +26,25 @@ dependencies:
 dev_dependencies:
   lints: ^6.1.0
   test: ^1.25.0
-  # The locator the DI registration is written against.
-  get_it: ^9.3.0
   # The mutation audit the `zfa tdd verify` gate runs over the production
   # surface (scoped by mutation-test.xml).
   mutation_test: ^1.8.1
 
   build_runner: ^2.4.0
-  json_serializable: ^6.7.0
   # The Zorphy archetype generator: emits the `.zorphy.dart` parts the
   # `$`-prefixed specs declare.
   zorphy: ^3.9.1
   coverage: ^1.15.1
+flutter:
+  plugin:
+    platforms:
+      android:
+        default_package: zuraffa_purchase_android
+      ios:
+        default_package: zuraffa_purchase_ios
+      macos:
+        default_package: zuraffa_purchase_macos
+
 repository: https://github.com/arrrrny/zuraffa_purchase
 issue_tracker: https://github.com/arrrrny/zuraffa_purchase/issues
 
@@ -44,3 +52,5 @@ topics:
   - purchase
   - clean-architecture
   - zuraffa
+
+resolution: workspace

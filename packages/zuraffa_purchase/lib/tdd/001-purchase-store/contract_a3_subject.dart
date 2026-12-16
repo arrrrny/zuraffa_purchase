@@ -20,7 +20,10 @@
 // zfa:tdd: contract:A3:hand — hand step completed before first red certification (issue #1411)
 library;
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart' as api;
+
+final ZfaContext _testContext = ZfaContext.root();
 
 /// The declared contract, wired to the real implementation.
 Object? restore() => api.PurchaseService(
@@ -37,4 +40,4 @@ Object? restore() => api.PurchaseService(
       ],
     ),
   ),
-).restore();
+).restore(_testContext);

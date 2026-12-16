@@ -1,7 +1,10 @@
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 void main() {
+  final context = ZfaContext.root();
+
   group('ScriptedPurchasePort', () {
     test('offers the catalog, filtered by the requested ids', () async {
       final port = ScriptedPurchasePort(
@@ -23,7 +26,10 @@ void main() {
         ],
       );
 
-      final products = await port.products(['pro.monthly', 'ghost.product']);
+      final products = (await port.products([
+        'pro.monthly',
+        'ghost.product',
+      ], context)).valueOrNull!;
 
       expect(products.map((product) => product.id), ['pro.monthly']);
     });
@@ -38,9 +44,10 @@ void main() {
         ),
       );
 
-      final outcome = await port.purchase(
+      final outcome = (await port.purchase(
         const PurchaseIntent(productId: 'pro.monthly'),
-      );
+        context,
+      )).valueOrNull!;
 
       expect(outcome.transactionId, 'tx-1');
       expect(outcome.status, PurchaseStatus.purchased);
@@ -55,6 +62,7 @@ void main() {
           appAccountId: 'user-1',
           oldPurchaseId: 'tx-0',
         ),
+        context,
       );
 
       expect(port.purchaseIntents, hasLength(1));
@@ -68,9 +76,10 @@ void main() {
       () async {
         final port = ScriptedPurchasePort();
 
-        final outcome = await port.purchase(
+        final outcome = (await port.purchase(
           const PurchaseIntent(productId: 'pro.monthly'),
-        );
+          context,
+        )).valueOrNull!;
 
         expect(outcome.transactionId, 'tx-1');
         expect(outcome.productId, 'pro.monthly');
@@ -91,7 +100,7 @@ void main() {
         ],
       );
 
-      final purchases = await port.restore();
+      final purchases = (await port.restore(context)).valueOrNull!;
 
       expect(purchases.map((purchase) => purchase.transactionId), ['tx-1']);
     });
@@ -99,31 +108,26 @@ void main() {
     test('records the transaction ids it was asked to finish', () async {
       final port = ScriptedPurchasePort();
 
-      await port.finish('tx-1');
+      await port.finish('tx-1', context);
 
       expect(port.finishedTransactionIds, ['tx-1']);
     });
 
-    test('raises the scripted failure instead of answering', () async {
+    test('answers the scripted failure instead of a value', () async {
       final port = ScriptedPurchasePort(failure: PurchaseException.cancelled());
 
-      await expectLater(
-        port.products(const ['pro.monthly']),
-        throwsA(
-          isA<PurchaseException>().having(
-            (error) => error.code,
-            'code',
-            'cancelled',
-          ),
+      for (final result in [
+        await port.products(const ['pro.monthly'], context),
+        await port.purchase(
+          const PurchaseIntent(productId: 'pro.monthly'),
+          context,
         ),
-      );
-      await expectLater(
-        port.purchase(const PurchaseIntent(productId: 'pro.monthly')),
-        throwsA(isA<PurchaseException>()),
-      );
-      await expectLater(port.restore(), throwsA(isA<PurchaseException>()));
-      await expectLater(port.finish('tx-1'), throwsA(isA<PurchaseException>()));
-      // A finish that raised did not finish anything.
+        await port.restore(context),
+        await port.finish('tx-1', context),
+      ]) {
+        expect(result.errorOrNull?.code, 'cancelled');
+      }
+      // A finish that failed did not finish anything.
       expect(port.finishedTransactionIds, isEmpty);
     });
   });

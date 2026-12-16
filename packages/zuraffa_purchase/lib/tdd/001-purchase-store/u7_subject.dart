@@ -20,7 +20,10 @@ library;
 // implementation over the scriptable RecordingStoreApi and returns the
 // observable outcome the paired test asserts.
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+
+final ZfaContext _testContext = ZfaContext.root();
 
 /// Subject for behavior U7 — every store status is mapped onto its own
 /// `PurchaseStatus`.
@@ -59,5 +62,7 @@ Future<List<PurchaseOutcome>> subject_u7() async {
       ),
     ],
   );
-  return PurchaseService(port: StoreApiPurchasePort(store: store)).restore();
+  return (await PurchaseService(port: StoreApiPurchasePort(store: store))
+          .restore(_testContext))
+      .getOrElse(() => throw StateError('the restore failed'));
 }

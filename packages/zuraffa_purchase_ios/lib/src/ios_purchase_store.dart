@@ -1,5 +1,5 @@
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
-import 'package:zuraffa_purchase_platform/zuraffa_purchase_platform.dart';
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 import 'ios_purchase_exception.dart';
 import 'storekit_dialect.dart';

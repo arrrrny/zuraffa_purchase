@@ -9,7 +9,7 @@ set -e
 
 GREEN='\033[0;32m'; BLUE='\033[0;34m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 
-PACKAGES_IN_ORDER=("zuraffa_purchase" "zuraffa_purchase_platform" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos")
+PACKAGES_IN_ORDER=("zuraffa_purchase" "zuraffa_purchase_platform_interface" "zuraffa_purchase_android" "zuraffa_purchase_ios" "zuraffa_purchase_macos")
 FAMILY_PREFIX="zuraffa_purchase"
 ROOT_DIR="$(cd "$(dirname "$0")/.." >/dev/null 2>&1; pwd -P)"
 MAX_RETRIES=30

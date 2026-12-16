@@ -1,7 +1,10 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'catalog_product.dart';
+
 import 'purchase_exception.dart';
+import 'store_api.dart';
+
 import 'purchase_failure_mapping.dart';
 import 'purchase_intent.dart';
 import 'purchase_not_wired.dart';
@@ -9,7 +12,6 @@ import 'purchase_outcome.dart';
 import 'purchase_port.dart';
 import 'purchase_service.dart';
 import 'purchase_store_adapter.dart';
-import 'store_api.dart';
 import 'store_api_purchase_port.dart';
 
 export 'purchase_not_wired.dart';
@@ -22,20 +24,35 @@ export 'purchase_not_wired.dart';
 class UnwiredPurchasePort implements PurchasePort {
   const UnwiredPurchasePort();
 
-  Never _fail() => throw const PurchaseNotWired();
+  Result<T, AppFailure> _fail<T>() => Err(
+    AppFailure.unexpected(
+      message: const PurchaseNotWired().toString(),
+      code: 'purchase_not_wired',
+    ),
+  );
 
   @override
-  Future<List<CatalogProduct>> products(List<String> productIds) async =>
-      _fail();
+  Future<Result<List<CatalogProduct>, AppFailure>> products(
+    List<String> productIds,
+    ZfaContext context,
+  ) async => _fail();
 
   @override
-  Future<PurchaseOutcome> purchase(PurchaseIntent intent) async => _fail();
+  Future<Result<PurchaseOutcome, AppFailure>> purchase(
+    PurchaseIntent intent,
+    ZfaContext context,
+  ) async => _fail();
 
   @override
-  Future<List<PurchaseOutcome>> restore() async => _fail();
+  Future<Result<List<PurchaseOutcome>, AppFailure>> restore(
+    ZfaContext context,
+  ) async => _fail();
 
   @override
-  Future<void> finish(String transactionId) async => _fail();
+  Future<Result<void, AppFailure>> finish(
+    String transactionId,
+    ZfaContext context,
+  ) async => _fail();
 }
 
 /// The purchase composition unit (v8).
@@ -63,7 +80,11 @@ final class PurchaseModule extends ZfaModule {
     this._now,
     this.billingPeriod = const Duration(days: 31),
     this._billingPeriods = const {},
-  }) : port = port ?? StoreApiPurchasePort(store: store);
+  }) : _store = store,
+       port = port ?? StoreApiPurchasePort(store: store);
+
+  /// The platform store this module owns, when one was composed into it.
+  final StoreApi? _store;
 
   /// The port the app-facing services speak through.
   final PurchasePort port;
@@ -110,7 +131,10 @@ final class PurchaseModule extends ZfaModule {
 
   @override
   Future<void> stop() async {
-    // Idempotent: nothing is held beyond the immutable services, so a stop
-    // after a partial start is a no-op.
+    // The store owns the store's event queue (the subscription to the
+    // platform transaction stream). Disposing it here is what keeps a
+    // torn-down module from leaking that subscription; StoreApi.dispose is
+    // idempotent, so a stop after a partial start is safe.
+    await _store?.dispose();
   }
 }
