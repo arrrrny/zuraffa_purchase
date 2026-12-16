@@ -60,7 +60,7 @@ final class StoreKitHarness {
 
   func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
-      name: "dev.zuzu.zuraffa_purchase_example/storekit",
+      name: "dev.zuzu.purchase_example/storekit",
       binaryMessenger: messenger
     )
     self.channel = channel

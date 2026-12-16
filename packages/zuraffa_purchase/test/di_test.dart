@@ -87,7 +87,11 @@ void main() {
         reason: 'the store owns the event queue; stop must release it',
       );
       await module.stop();
-      expect(store.disposed, 2, reason: 'a second stop is a safe no-op call');
+      expect(
+        store.disposed,
+        1,
+        reason: 'a second stop must not release the store again',
+      );
     });
 
     test('the module starts and stops idempotently', () async {

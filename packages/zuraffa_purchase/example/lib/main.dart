@@ -16,7 +16,11 @@ import 'src/verification.dart';
 ///
 /// The module is built by the platform's own entrypoint
 /// (`createIosPurchaseModule()`, `createMacosPurchaseModule()`,
-/// `createAndroidPurchaseModule()`). The store it was built over is kept so
+/// `createAndroidPurchaseModule()`); the example composes those concrete
+/// factories instead of `zuraffaPurchasePlatformRegistry.port.createStore()`
+/// because it also keeps the store handle below. The registry binding itself
+/// is covered by `zuraffa_purchase_platform_interface`'s registry test. The
+/// store the module was built over is kept so
 /// the example can subscribe to its transaction stream before anything else
 /// runs — the real app registers the store eagerly for the same reason: a
 /// transaction replayed at launch is only delivered to a listener that was

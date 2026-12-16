@@ -129,12 +129,17 @@ final class PurchaseModule extends ZfaModule {
     return const Ok<void, AppFailure>(null);
   }
 
+  bool _stopped = false;
+
   @override
   Future<void> stop() async {
+    // ZfaModule.stop may be called twice and must release at most once, so
+    // the store is disposed on the first stop only.
+    if (_stopped) return;
+    _stopped = true;
     // The store owns the store's event queue (the subscription to the
     // platform transaction stream). Disposing it here is what keeps a
-    // torn-down module from leaking that subscription; StoreApi.dispose is
-    // idempotent, so a stop after a partial start is safe.
+    // torn-down module from leaking that subscription.
     await _store?.dispose();
   }
 }
