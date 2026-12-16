@@ -15,3 +15,4 @@ mutation-probe/
 
 # Dev-only family interlink (never committed to pubspecs, never published).
 pubspec_overrides.yaml
+.zread/
