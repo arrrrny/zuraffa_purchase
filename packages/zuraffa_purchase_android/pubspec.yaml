@@ -25,7 +25,7 @@ dev_dependencies:
     sdk: flutter
   lints: ^6.1.0
   # Test-only: the v8 port contract is asserted in the kernel vocabulary.
-  zuraffa_core: ^8.0.0-dev.36
+  zuraffa_core: ^8.0.0-dev.45
   zuraffa_subscriptions: ^8.0.0-dev.45
 
 flutter:
