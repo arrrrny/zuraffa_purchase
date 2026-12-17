@@ -3,7 +3,7 @@ name: zuraffa_purchase
 description: >-
   Purchase support for the Zuraffa ecosystem: a typed in-app purchase port behind a
   service, with the StoreKit / Play Billing adapters shipped as federated siblings.
-version: 8.0.0-dev.46
+version: 8.0.0-dev.45
 homepage: https://zuraffa.com
 
 environment:
@@ -22,7 +22,7 @@ dependencies:
   # a real store straight to `SubscriptionService`. The dependency is one-way -
   # `zuraffa_subscriptions` pulls in no purchase package, so the family stays
   # acyclic.
-  zuraffa_subscriptions: ^8.0.0-dev.46
+  zuraffa_subscriptions: ^8.0.0-dev.45
 
 dev_dependencies:
   lints: ^6.1.0
