@@ -13,8 +13,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_purchase: ^8.0.0-dev.47
-  zuraffa_purchase_platform_interface: ^8.0.0-dev.47
+  zuraffa_purchase: ^8.0.0-dev.51
+  zuraffa_purchase_platform_interface: ^8.0.0-dev.51
   # The store plugin this adapter speaks through.
   in_app_purchase: ^3.3.1
   # The native Play Billing implementation, bundled with the app.
@@ -25,8 +25,8 @@ dev_dependencies:
     sdk: flutter
   lints: ^6.1.0
   # Test-only: the v8 port contract is asserted in the kernel vocabulary.
-  zuraffa_core: ^8.0.0-dev.45
-  zuraffa_subscriptions: ^8.0.0-dev.47
+  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_subscriptions: ^8.0.0-dev.51
 
 flutter:
   plugin:
