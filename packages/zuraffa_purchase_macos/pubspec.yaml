@@ -3,7 +3,7 @@ name: zuraffa_purchase_macos
 description: >-
   macOS adapter for zuraffa_purchase - the StoreKit store behind a typed port, reached
   through package:in_app_purchase.
-version: 8.0.0-dev.49
+version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 
 environment:
