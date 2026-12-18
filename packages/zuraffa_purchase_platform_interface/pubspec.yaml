@@ -3,7 +3,7 @@ name: zuraffa_purchase_platform_interface
 description: >-
   Shared store core for the zuraffa_purchase platform adapters: the StoreApi contract,
   the in_app_purchase-backed implementation, and the shared purchase/restore flow.
-version: 8.0.0-dev.47
+version: 8.0.0-dev.49
 homepage: https://zuraffa.com
 
 environment:
