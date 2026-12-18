@@ -16,11 +16,11 @@ dependencies:
   # The family, as the monorepo develops against it: published packages.
   # A local checkout is swapped in with dependency_overrides while working on
   # the family itself (never committed).
-  zuraffa_core: ^8.0.0-dev.36
-  zuraffa_purchase: ^8.0.0-dev.47
-  zuraffa_purchase_ios: ^8.0.0-dev.47
-  zuraffa_purchase_macos: ^8.0.0-dev.47
-  zuraffa_purchase_android: ^8.0.0-dev.47
+  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_purchase: ^8.0.0-dev.51
+  zuraffa_purchase_ios: ^8.0.0-dev.51
+  zuraffa_purchase_macos: ^8.0.0-dev.51
+  zuraffa_purchase_android: ^8.0.0-dev.51
 
 dev_dependencies:
   flutter_test:
