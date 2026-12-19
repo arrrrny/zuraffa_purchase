@@ -24,7 +24,7 @@ void main() {
     test('A1 — the failure surfaces as a `SubscriptionException` in code `store_unavailable`.', () async {
       final result = (() {
         try {
-          return subject.subject_a1();
+          return subject.subjectA1();
         } on UnimplementedError catch (error) {
           return error;
         }

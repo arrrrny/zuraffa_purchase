@@ -21,11 +21,6 @@
 // pass.
 // Declared parameters: purchaserequest: PurchaseRequest (non-existent entity types render as Object? until implemented)
 //
-// The subject name is derived from the behavior id and is deliberately
-// snake_cased — the generator KNOWS the name it emits, so the lint its
-// shape provably trips is suppressed here rather than renaming the
-// contract surface (issue #1035).
-// ignore_for_file: non_constant_identifier_names
 library;
 
 // IMPLEMENTED (spec 002-subscription-error-vocabulary): the subject drives the
@@ -37,7 +32,7 @@ import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U5 — every known purchase-domain code keeps its code
 /// across the translation.
-Future<List<({String from, String to})>> subject_u5() async {
+Future<List<({String from, String to})>> subjectU5() async {
   const codes = [
     'cancelled',
     'product_unavailable',

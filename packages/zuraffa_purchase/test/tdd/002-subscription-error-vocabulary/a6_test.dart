@@ -23,7 +23,7 @@ void main() {
     test('A6 — the result carries code `product_unavailable`.', () async {
       final result = (() {
         try {
-          return subject.subject_a6();
+          return subject.subjectA6();
         } on UnimplementedError catch (error) {
           return error;
         }

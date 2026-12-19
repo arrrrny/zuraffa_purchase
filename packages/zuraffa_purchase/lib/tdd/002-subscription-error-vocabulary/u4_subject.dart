@@ -19,11 +19,6 @@
 // pass.
 // Declared parameters: text: String
 //
-// The subject name is derived from the behavior id and is deliberately
-// snake_cased — the generator KNOWS the name it emits, so the lint its
-// shape provably trips is suppressed here rather than renaming the
-// contract surface (issue #1035).
-// ignore_for_file: non_constant_identifier_names
 library;
 
 // IMPLEMENTED (spec 002-subscription-error-vocabulary): the subject drives the
@@ -34,7 +29,7 @@ import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U4 — a transaction that cannot be finished leaves the
 /// subscription store as a `SubscriptionException`.
-Future<Object?> subject_u4(String transactionId) async {
+Future<Object?> subjectU4(String transactionId) async {
   final store = PurchaseSubscriptionStore(
     port: ScriptedPurchasePort(
       failure: PurchaseException.storeUnavailable('the acknowledgement failed'),

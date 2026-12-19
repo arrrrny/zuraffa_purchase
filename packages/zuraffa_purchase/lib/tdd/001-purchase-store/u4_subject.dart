@@ -9,11 +9,6 @@
 // fail on first execution with an assertion-level failure (honest red).
 // Replace this stub body with real implementation to make the test pass.
 //
-// The subject name is derived from the behavior id (`subject_u1`) and is
-// deliberately snake_cased — the generator KNOWS the name it emits, so
-// the lint its shape provably trips is suppressed here rather than
-// renaming the contract surface (issue #1035).
-// ignore_for_file: non_constant_identifier_names
 library;
 
 // IMPLEMENTED (spec 001-purchase-store): the subject drives the real
@@ -32,7 +27,7 @@ StoreProduct _product(String id) => StoreProduct(
 );
 
 /// Subject for behavior U4 — a cancelled purchase and a deferred purchase.
-Future<({AppFailure? failure, PurchaseOutcome? outcome})> subject_u4() async {
+Future<({AppFailure? failure, PurchaseOutcome? outcome})> subjectU4() async {
   final cancelled = RecordingStoreApi(
     catalog: [_product('pro.monthly')],
     onPurchase: (request) async => StoreTransaction(

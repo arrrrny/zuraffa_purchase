@@ -24,7 +24,7 @@ void main() {
     test('A11 — that failure propagates unchanged.', () async {
       final result = (() {
         try {
-          return subject.subject_a11();
+          return subject.subjectA11();
         } on UnimplementedError catch (error) {
           return error;
         }

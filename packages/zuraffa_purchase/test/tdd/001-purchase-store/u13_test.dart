@@ -21,7 +21,7 @@ import 'package:zuraffa_purchase/tdd/001-purchase-store/u13_subject.dart'
 void main() {
   group('U13 (FR-013, CompositionRoot.registerPurchaseDependencies)', () {
     test('U13 — The composition root `registerPurchaseDependencies` MUST register the', () async {
-      final module = subject.subject_u13();
+      final module = subject.subjectU13();
       expect(module.id, 'zuraffa_purchase');
       expect(module.service, isA<PurchaseService>());
       expect(module.subscriptionStore, isA<PurchaseStoreAdapter>());
@@ -37,7 +37,7 @@ void main() {
       );
 
       final port = StoreApiPurchasePort(store: RecordingStoreApi());
-      final injected = subject.subject_u13(port: port);
+      final injected = subject.subjectU13(port: port);
       expect(
         identical(injected.port, port),
         isTrue,

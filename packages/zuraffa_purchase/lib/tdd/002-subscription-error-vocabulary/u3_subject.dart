@@ -20,11 +20,6 @@
 // the real implementation of the declared contract to make the test
 // pass.
 //
-// The subject name is derived from the behavior id and is deliberately
-// snake_cased — the generator KNOWS the name it emits, so the lint its
-// shape provably trips is suppressed here rather than renaming the
-// contract surface (issue #1035).
-// ignore_for_file: non_constant_identifier_names
 library;
 
 // IMPLEMENTED (spec 002-subscription-error-vocabulary): the subject drives the
@@ -35,7 +30,7 @@ import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U3 — a restore that fails leaves the subscription
 /// store as a `SubscriptionException`.
-Future<Object?> subject_u3() async {
+Future<Object?> subjectU3() async {
   final store = PurchaseSubscriptionStore(
     port: ScriptedPurchasePort(
       failure: PurchaseException.storeUnavailable(

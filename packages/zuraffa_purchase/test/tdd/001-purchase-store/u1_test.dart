@@ -23,7 +23,7 @@ void main() {
     test('U1 — `PurchaseService.products(List<String> productIds)` MUST return the', () async {
       final result = (() {
         try {
-          return subject.subject_u1(const [
+          return subject.subjectU1(const [
             'boost.one',
             'ghost.product',
             'pro.monthly',

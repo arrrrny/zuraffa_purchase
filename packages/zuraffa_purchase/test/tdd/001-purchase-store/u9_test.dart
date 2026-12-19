@@ -23,7 +23,7 @@ void main() {
     test(
       'U9 — `PurchaseSubscriptionStore.purchase(PurchaseRequest request)` MUST',
       () async {
-        final result = await subject.subject_u9();
+        final result = await subject.subjectU9();
         expect(result.purchased.state, subs.PurchaseState.purchased);
         expect(result.purchased.transactionId, 'tx-1');
         expect(result.purchased.productId, 'pro.monthly');

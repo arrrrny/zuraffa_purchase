@@ -19,11 +19,6 @@
 // pass.
 // Declared parameters: text: String
 //
-// The subject name is derived from the behavior id and is deliberately
-// snake_cased — the generator KNOWS the name it emits, so the lint its
-// shape provably trips is suppressed here rather than renaming the
-// contract surface (issue #1035).
-// ignore_for_file: non_constant_identifier_names
 library;
 
 // IMPLEMENTED (spec 001-purchase-store): the subject drives the real
@@ -34,7 +29,7 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U6 — the store is asked to complete the transaction.
-Future<List<String>> subject_u6(String transactionId) async {
+Future<List<String>> subjectU6(String transactionId) async {
   final store = RecordingStoreApi();
   final service = PurchaseService(port: StoreApiPurchasePort(store: store));
   await service.finish(transactionId, ZfaContext.root());

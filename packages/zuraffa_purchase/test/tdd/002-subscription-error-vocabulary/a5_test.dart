@@ -23,7 +23,7 @@ void main() {
     test('A5 — the result carries code `cancelled`.', () async {
       final result = (() {
         try {
-          return subject.subject_a5();
+          return subject.subjectA5();
         } on UnimplementedError catch (error) {
           return error;
         }

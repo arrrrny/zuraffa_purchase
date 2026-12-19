@@ -22,7 +22,7 @@ void main() {
     test(
       'U11 — `PurchaseSubscriptionStore.finishPurchase(String transactionId)`',
       () async {
-        final completed = await subject.subject_u11('tx-1');
+        final completed = await subject.subjectU11('tx-1');
         expect(
           completed,
           ['tx-1'],

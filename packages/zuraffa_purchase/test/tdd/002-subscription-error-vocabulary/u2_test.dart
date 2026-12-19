@@ -23,7 +23,7 @@ void main() {
     test(
       'U2 — `PurchaseSubscriptionStore.purchase(PurchaseRequest request)` MUST',
       () async {
-        final error = await subject.subject_u2(
+        final error = await subject.subjectU2(
           const subs.PurchaseRequest(productId: 'pro.monthly'),
         );
         expect(

@@ -23,7 +23,7 @@ void main() {
     test(
       'U4 — `PurchaseSubscriptionStore.finishPurchase(String transactionId)`',
       () async {
-        final error = await subject.subject_u4('tx-1');
+        final error = await subject.subjectU4('tx-1');
         expect(
           error,
           isA<SubscriptionException>(),
