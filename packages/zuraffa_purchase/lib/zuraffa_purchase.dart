@@ -42,5 +42,17 @@ export 'src/purchase_store_adapter.dart';
 export 'src/purchase_subscription_store.dart';
 export 'src/recording_store_api.dart';
 export 'src/scripted_purchase_port.dart';
-export 'src/store_api.dart';
 export 'src/store_api_purchase_port.dart';
+export 'src/in_app_purchase_client.dart';
+export 'src/in_app_purchase_store_api.dart';
+export 'src/store_dialect.dart';
+export 'src/store_event_queue.dart';
+
+export 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart'
+    show
+        StoreClient,
+        StoreApi,
+        StoreProduct,
+        StorePurchaseRequest,
+        StoreTransaction,
+        StoreTransactionStatus;

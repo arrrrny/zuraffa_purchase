@@ -23,7 +23,7 @@ void main() {
     test(
       'U7 — The store status taxonomy MUST map onto `PurchaseStatus` as',
       () async {
-        final outcomes = await subject.subject_u7();
+        final outcomes = await subject.subjectU7();
         expect(outcomes.map((outcome) => outcome.status).toList(), [
           PurchaseStatus.purchased,
           PurchaseStatus.restored,

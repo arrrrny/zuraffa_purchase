@@ -24,7 +24,7 @@ void main() {
     test('A10 — the result carries the same message.', () async {
       final result = (() {
         try {
-          return subject.subject_a10();
+          return subject.subjectA10();
         } on UnimplementedError catch (error) {
           return error;
         }

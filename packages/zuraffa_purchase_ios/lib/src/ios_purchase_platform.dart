@@ -1,4 +1,3 @@
-import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 import 'ios_purchase_store.dart';

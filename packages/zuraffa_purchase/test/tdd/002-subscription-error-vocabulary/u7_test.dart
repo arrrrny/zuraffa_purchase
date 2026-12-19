@@ -23,7 +23,7 @@ void main() {
     test(
       'U7 — The translation MUST apply only to `PurchaseException`; any other',
       () async {
-        final error = await subject.subject_u7(
+        final error = await subject.subjectU7(
           const subs.PurchaseRequest(productId: 'pro.monthly'),
         );
         expect(

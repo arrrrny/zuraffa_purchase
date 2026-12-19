@@ -22,7 +22,7 @@ void main() {
     test(
       'U5 — The surfaced failure MUST preserve the machine code of the',
       () async {
-        final translated = await subject.subject_u5();
+        final translated = await subject.subjectU5();
         expect(
           {for (final pair in translated) pair.from: pair.to},
           {

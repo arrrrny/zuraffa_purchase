@@ -21,7 +21,7 @@ import 'package:zuraffa_purchase/tdd/001-purchase-store/u10_subject.dart'
 void main() {
   group('U10 (FR-010, PurchaseSubscriptionStore.restore)', () {
     test('U10 — `PurchaseSubscriptionStore.restore()` MUST return one store purchase', () async {
-      final purchases = await subject.subject_u10();
+      final purchases = await subject.subjectU10();
       expect(purchases, hasLength(2));
       expect(purchases.map((purchase) => purchase.transactionId).toList(), [
         'tx-1',

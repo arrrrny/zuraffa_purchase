@@ -22,7 +22,7 @@ void main() {
     test(
       'U8 — `PurchaseSubscriptionStore.fetchProducts(List<String> ids)` MUST',
       () async {
-        final products = await subject.subject_u8(const [
+        final products = await subject.subjectU8(const [
           'pro.monthly',
           'pro.yearly',
         ]);

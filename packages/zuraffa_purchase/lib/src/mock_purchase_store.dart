@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'store_api.dart';
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 /// The deterministic scenarios a [MockPurchaseStore] can play.
 enum MockPurchaseScenario {

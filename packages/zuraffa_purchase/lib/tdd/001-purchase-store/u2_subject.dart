@@ -21,11 +21,6 @@
 // pass.
 // Declared parameters: listString: List<String>
 //
-// The subject name is derived from the behavior id and is deliberately
-// snake_cased — the generator KNOWS the name it emits, so the lint its
-// shape provably trips is suppressed here rather than renaming the
-// contract surface (issue #1035).
-// ignore_for_file: non_constant_identifier_names
 library;
 
 // IMPLEMENTED (spec 001-purchase-store): the subject drives the real
@@ -36,7 +31,7 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U2 — the store reports itself unavailable.
-Future<AppFailure?> subject_u2(List<String> productIds) async {
+Future<AppFailure?> subjectU2(List<String> productIds) async {
   final store = RecordingStoreApi(available: false);
   final service = PurchaseService(port: StoreApiPurchasePort(store: store));
   final result = await service.products(productIds, ZfaContext.root());

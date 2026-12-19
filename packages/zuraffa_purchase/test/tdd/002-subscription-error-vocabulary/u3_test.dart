@@ -21,7 +21,7 @@ import 'package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u3_subjec
 void main() {
   group('U3 (FR-003, PurchaseSubscriptionStore.restore)', () {
     test('U3 — `PurchaseSubscriptionStore.restore()` MUST surface a', () async {
-      final error = await subject.subject_u3();
+      final error = await subject.subjectU3();
       expect(
         error,
         isA<SubscriptionException>(),

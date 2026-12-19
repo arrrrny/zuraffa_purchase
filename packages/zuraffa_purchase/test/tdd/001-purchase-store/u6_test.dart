@@ -20,7 +20,7 @@ import 'package:zuraffa_purchase/tdd/001-purchase-store/u6_subject.dart'
 void main() {
   group('U6 (FR-006, PurchaseService.finish)', () {
     test('U6 — `PurchaseService.finish(String transactionId)` MUST ask the store to', () async {
-      final completed = await subject.subject_u6('tx-1');
+      final completed = await subject.subjectU6('tx-1');
       expect(
         completed,
         ['tx-1', 'tx-unknown'],

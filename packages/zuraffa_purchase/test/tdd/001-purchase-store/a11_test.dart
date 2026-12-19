@@ -22,7 +22,7 @@ void main() {
     test('A11 — a store purchase is returned in state `purchased`, carrying the transaction id, the product id, the purchase timestamp, the derived expiry and the receipt, and flagged `pendingFinish`.', () {
       final Object? result = (() {
         try {
-          subject.subject_a11();
+          subject.subjectA11();
           return null;
         } on UnimplementedError catch (error) {
           return error;

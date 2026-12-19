@@ -23,7 +23,7 @@ void main() {
     test(
       'U2 — A store that reports itself unavailable MUST surface as a typed',
       () async {
-        final error = await subject.subject_u2(const ['pro.monthly']);
+        final error = await subject.subjectU2(const ['pro.monthly']);
         expect(
           error,
           isNotNull,

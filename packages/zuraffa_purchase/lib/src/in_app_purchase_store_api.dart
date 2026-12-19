@@ -1,8 +1,5 @@
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
-import 'store_client.dart';
-import 'store_event_queue.dart';
-
 /// The [StoreApi] over a [StoreClient].
 ///
 /// This is where the *flow* lives — the part that is the same on every store

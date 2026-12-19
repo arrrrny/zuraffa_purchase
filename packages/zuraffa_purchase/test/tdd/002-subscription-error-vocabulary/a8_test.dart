@@ -23,7 +23,7 @@ void main() {
     test('A8 — the result carries code `pending`.', () async {
       final result = (() {
         try {
-          return subject.subject_a8();
+          return subject.subjectA8();
         } on UnimplementedError catch (error) {
           return error;
         }

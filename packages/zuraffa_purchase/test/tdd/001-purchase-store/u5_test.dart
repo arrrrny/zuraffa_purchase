@@ -21,7 +21,7 @@ import 'package:zuraffa_purchase/tdd/001-purchase-store/u5_subject.dart'
 void main() {
   group('U5 (FR-005, PurchaseService.restore)', () {
     test('U5 — `PurchaseService.restore()` MUST return every transaction the store', () async {
-      final outcomes = await subject.subject_u5();
+      final outcomes = await subject.subjectU5();
       expect(outcomes, hasLength(2));
       expect(outcomes.map((outcome) => outcome.transactionId).toList(), [
         'tx-1',
