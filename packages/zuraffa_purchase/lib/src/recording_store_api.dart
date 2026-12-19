@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'store_api.dart';
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 /// A scriptable [StoreApi] for tests — and for apps that drive the store
 /// themselves.

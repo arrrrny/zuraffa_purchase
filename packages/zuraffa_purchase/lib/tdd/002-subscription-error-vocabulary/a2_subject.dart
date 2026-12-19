@@ -27,7 +27,6 @@ import 'package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u2_subjec
 /// Subject for behavior A2, composed against the
 /// feature's unit subject anchors by the generation pipeline.
 Future<Object?> subjectA2() async {
-
   return anchor1.subjectU2(
     const subs.PurchaseRequest(productId: 'pro.monthly'),
   );

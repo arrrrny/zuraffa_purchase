@@ -25,6 +25,5 @@ import 'package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u4_subjec
 /// Subject for behavior A4, composed against the
 /// feature's unit subject anchors by the generation pipeline.
 Future<Object?> subjectA4() async {
-
   return anchor3.subjectU4('tx-1');
 }

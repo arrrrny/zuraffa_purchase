@@ -1,5 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:test/test.dart';
 import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 final class _FakePurchasePlatform implements ZuraffaPurchasePlatform {
@@ -38,6 +37,25 @@ void main() {
           (error) => error.message,
           'message',
           contains('No zuraffa_purchase platform is registered'),
+        ),
+      ),
+    );
+  });
+
+  test('verifyToken accepts an implementation of the contract', () {
+    final fake = _FakePurchasePlatform();
+
+    expect(ZuraffaPurchasePlatform.verifyToken(fake), same(fake));
+  });
+
+  test('verifyToken rejects a port of another family', () {
+    expect(
+      () => ZuraffaPurchasePlatform.verifyToken(Object()),
+      throwsA(
+        isA<ArgumentError>().having(
+          (error) => error.message,
+          'message',
+          contains('does not implement ZuraffaPurchasePlatform'),
         ),
       ),
     );

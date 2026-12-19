@@ -27,7 +27,6 @@ import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 /// back in state `purchased` with the transaction id, the product id, the
 /// purchase timestamp, the derived expiry, the receipt, and `pendingFinish`.
 Future<void> subjectA11() async {
-
   final store = RecordingStoreApi(
     catalog: const [
       StoreProduct(

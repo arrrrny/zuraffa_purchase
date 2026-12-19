@@ -25,7 +25,6 @@ import 'package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u5_subjec
 /// Subject for behavior A6, composed against the
 /// feature's unit subject anchors by the generation pipeline.
 Future<Object?> subjectA6() async {
-
   final translated = await anchor4.subjectU5();
   return translated.firstWhere((pair) => pair.from == 'product_unavailable').to;
 }

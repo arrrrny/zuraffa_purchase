@@ -1,0 +1,25 @@
+name: mutation
+
+on:
+  pull_request:
+
+# Least privilege: the gate reads the checkout and uploads its own report.
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: mutation gate (diff scope)
+    # v0.12.2
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779
+    with:
+      # Tier 2 (federated plugins): sweep only what the PR changed, discover
+      # the workspace's packages, and require every mutant killed.
+      mode: diff
+      auto-scope: true
+      auto-workspace: true
+      min-kill-rate: 100

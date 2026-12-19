@@ -3,7 +3,8 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'catalog_product.dart';
 
 import 'purchase_exception.dart';
-import 'store_api.dart';
+
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 import 'purchase_failure_mapping.dart';
 import 'purchase_intent.dart';
