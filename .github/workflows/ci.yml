@@ -18,6 +18,16 @@ env:
   TEST_CONCURRENCY: '2'
 
 jobs:
+  federated:
+    name: federated gate (manifest + workspace)
+    # ZFA019 (zfa proof check) requires this zuraffa_ci caller in the launch
+    # CI, but reusable-federated-plugin.yml installs only the Dart SDK while
+    # every member of this workspace declares `sdk: flutter`
+    # (arrrrny/zuraffa_ci#147). Kept present but disabled until that workflow
+    # is Flutter-aware; the Flutter-equipped `workspace` job below runs the
+    # same federated manifest check.
+    if: ${{ false }}
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@ba8f16f102faf6d387cc3796a2cd63a01570e3f4 # v1.4.0
   workspace:
     name: workspace (format, analyze, proof, tests)
     runs-on: ubuntu-latest
