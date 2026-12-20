@@ -165,15 +165,37 @@ void main() {
     final ci = File('${root.path}/.github/workflows/ci.yml').readAsStringSync();
     expect(ci, contains('permissions:'));
     expect(ci, contains('contents: read'));
-    // The federated manifest contract runs in the workspace job, where
-    // Flutter is installed: the shared federated caller resolves the
-    // workspace with a bare `dart pub get`, which cannot see `sdk: flutter`.
     expect(
       ci,
       contains(
         'dart run zuraffa_ci:zci manifest-check --profile federated-plugin',
       ),
     );
+
+    // The federated caller is a real job, not a disabled placeholder: since
+    // zuraffa_ci v1.5.0 the reusable workflow installs Flutter itself, so it
+    // can resolve this workspace's `sdk: flutter` members. Assert on the job
+    // block, not the whole file: another job may legitimately disable a step.
+    final federatedJob = RegExp(
+      r'^  federated:\n(?:.*\n)*?(?=^  [\w-]+:|\z)',
+      multiLine: true,
+    ).firstMatch(ci)?.group(0);
+    expect(federatedJob, isNotNull, reason: 'ci.yml has no federated job');
+    expect(
+      federatedJob,
+      contains(
+        'arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@',
+      ),
+    );
+    expect(federatedJob, isNot(contains(RegExp(r'^\s+if:', multiLine: true))));
+    // The coverage floor is a measured number, never the vacuous 100, and it
+    // is applied to the same tree that was measured (lib/src): zci's --lib
+    // defaults to lib, which adds lib/tdd and the export file to the
+    // denominator. The gate also never asks for its lcov at Flutter's own
+    // checkout path: zci copies that report onto itself and the gate then
+    // measures 0 lines (arrrrny/zuraffa_ci#169).
+    expect(ci, contains('zci coverage --min 98 --lib lib/src'));
+    expect(ci, isNot(contains('--lcov coverage/lcov.info')));
 
     final mutation = File('${root.path}/.github/workflows/mutation.yml')
         .readAsStringSync();
