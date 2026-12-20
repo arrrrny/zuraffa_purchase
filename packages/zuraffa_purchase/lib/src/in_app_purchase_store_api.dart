@@ -1,4 +1,7 @@
-import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
+
+import 'purchase_exception.dart';
+import 'store_event_queue.dart';
 
 /// The [StoreApi] over a [StoreClient].
 ///

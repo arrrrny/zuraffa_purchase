@@ -1,8 +1,9 @@
 # Federated plugin monorepo created by `zfa package create-plugin` (issue #1604).
 name: zuraffa_purchase_platform_interface
 description: >-
-  Shared store core for the zuraffa_purchase platform adapters: the StoreApi contract,
-  the in_app_purchase-backed implementation, and the shared purchase/restore flow.
+  The platform contract for zuraffa_purchase's OS adapters: the StoreApi
+  contract, the StoreClient transport seam, and the ZuraffaPurchasePlatform
+  port every OS implementation registers through.
 version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 

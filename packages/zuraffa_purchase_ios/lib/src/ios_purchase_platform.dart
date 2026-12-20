@@ -12,7 +12,9 @@ final class ZuraffaPurchaseIos implements ZuraffaPurchasePlatform {
 
   /// Binds this implementation into the platform registry.
   static void registerWith() {
-    zuraffaPurchasePlatformRegistry.register(const ZuraffaPurchaseIos());
+    zuraffaPurchasePlatformRegistry.register(
+      ZuraffaPurchasePlatform.verifyToken(const ZuraffaPurchaseIos()),
+    );
   }
 
   @override

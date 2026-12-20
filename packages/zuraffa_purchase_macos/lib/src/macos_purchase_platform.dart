@@ -12,7 +12,9 @@ final class ZuraffaPurchaseMacos implements ZuraffaPurchasePlatform {
 
   /// Binds this implementation into the platform registry.
   static void registerWith() {
-    zuraffaPurchasePlatformRegistry.register(const ZuraffaPurchaseMacos());
+    zuraffaPurchasePlatformRegistry.register(
+      ZuraffaPurchasePlatform.verifyToken(const ZuraffaPurchaseMacos()),
+    );
   }
 
   @override

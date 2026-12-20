@@ -161,15 +161,17 @@ void main() {
     expect(di, contains('dispose('));
   });
 
-  test('the launch CI is a SHA-pinned caller of the shared gates', () {
+  test('the launch CI runs the shared gates with SHA-pinned actions', () {
     final ci = File('${root.path}/.github/workflows/ci.yml').readAsStringSync();
     expect(ci, contains('permissions:'));
     expect(ci, contains('contents: read'));
+    // The federated manifest contract runs in the workspace job, where
+    // Flutter is installed: the shared federated caller resolves the
+    // workspace with a bare `dart pub get`, which cannot see `sdk: flutter`.
     expect(
       ci,
       contains(
-        'arrrrny/zuraffa_ci/.github/workflows/'
-        'reusable-federated-plugin.yml@',
+        'dart run zuraffa_ci:zci manifest-check --profile federated-plugin',
       ),
     );
 

@@ -18,15 +18,6 @@ env:
   TEST_CONCURRENCY: '2'
 
 jobs:
-  # The shared federated gate: the manifest contract (endorsements, family
-  # lockstep, kernel-only platform interface, api goldens, conformance suite)
-  # and the workspace operations across every package.
-  federated:
-    name: federated gate (manifest + workspace)
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@ba8f16f102faf6d387cc3796a2cd63a01570e3f4 # v1.4.0
-    with:
-      test-concurrency: 2
-
   workspace:
     name: workspace (format, analyze, proof, tests)
     runs-on: ubuntu-latest
@@ -46,6 +37,13 @@ jobs:
         run: dart format --set-exit-if-changed .
       - name: Analyze
         run: dart analyze --fatal-infos
+      # The federated manifest contract (endorsements, family lockstep,
+      # kernel-only platform interface, api goldens, conformance suite). It
+      # runs here, where Flutter is installed: the shared federated gate
+      # resolves the workspace with a bare `dart pub get`, and every member
+      # declares `sdk: flutter`.
+      - name: Manifest check (federated contract)
+        run: dart run zuraffa_ci:zci manifest-check --profile federated-plugin
       - name: Activate the zfa CLI
         run: dart pub global activate zuraffa_codegen ^8.0.0-dev.51
       - name: Proof check (the v8 blueprint, no suppressions)
