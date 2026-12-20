@@ -28,7 +28,10 @@
 # (98.61%) in lib/src on Linux x64 with Flutter 3.50.1 / Dart 3.14.0. A 100
 # floor proved nothing while the report held 0 executable lines.
 # `--lcov` is optional: without it the engine keeps the report in its temp
-# workdir, so nothing lands in the checkout.
+# workdir, so nothing lands in the checkout. When given, the report is
+# collected under a sibling name and moved into place: zci hands the path to
+# Flutter's own coverage writer, so the default `coverage/lcov.info` would be
+# copied onto itself and truncated to 0 bytes (arrrrny/zuraffa_ci#169).
 #
 # Exit codes: 0 pass, 1 below --min, 2 usage, 3 the suite itself failed red.
 #
@@ -64,14 +67,29 @@ command -v dart >/dev/null 2>&1 || {
 }
 
 args=(coverage --min "$MIN" --lib lib/src)
-[ -n "$LCOV" ] && args+=(--lcov "$LCOV")
+REQUESTED_LCOV=""
+if [ -n "$LCOV" ]; then
+    # Never hand zci the path Flutter itself writes: it passes --lcov to
+    # `flutter test --coverage-path`, copies the checkout report onto itself
+    # (truncating it to 0 bytes) and the gate then measures 0 lines
+    # (arrrrny/zuraffa_ci#169). Collect under a sibling name and move the
+    # report into place after a green run.
+    mkdir -p "$(dirname "$LCOV")"
+    REQUESTED_LCOV="$LCOV"
+    LCOV="$(dirname "$LCOV")/.zci-$$-lcov.info"
+    args+=(--lcov "$LCOV")
+fi
 
 cd "$PKG_DIR"
 
-if dart pub global list 2>/dev/null | awk '$1=="zuraffa_ci"{found=1} END{exit !found}'; then
-    exec dart pub global run zuraffa_ci:zci "${args[@]}"
+if ! dart pub global list 2>/dev/null | awk '$1=="zuraffa_ci"{found=1} END{exit !found}'; then
+    echo "check_coverage: activating zuraffa_ci $CI_VERSION" >&2
+    dart pub global activate zuraffa_ci "$CI_VERSION" >&2
 fi
 
-echo "check_coverage: activating zuraffa_ci $CI_VERSION" >&2
-dart pub global activate zuraffa_ci "$CI_VERSION" >&2
-exec dart pub global run zuraffa_ci:zci "${args[@]}"
+status=0
+dart pub global run zuraffa_ci:zci "${args[@]}" || status=$?
+if [ -n "$REQUESTED_LCOV" ] && [ -s "$LCOV" ]; then
+    mv "$LCOV" "$REQUESTED_LCOV"
+fi
+exit "$status"

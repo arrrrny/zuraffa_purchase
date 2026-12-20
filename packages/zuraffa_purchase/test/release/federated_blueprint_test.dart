@@ -182,8 +182,12 @@ void main() {
       ),
     );
     expect(ci, isNot(contains(r'if: ${{ false }}')));
-    // The coverage floor is a measured number, never the vacuous 100.
+    // The coverage floor is a measured number, never the vacuous 100, and
+    // the gate never asks for its lcov at Flutter's own checkout path: zci
+    // copies that report onto itself and the gate then measures 0 lines
+    // (arrrrny/zuraffa_ci#169).
     expect(ci, contains('zci coverage --min 98'));
+    expect(ci, isNot(contains('--lcov coverage/lcov.info')));
 
     final mutation = File('${root.path}/.github/workflows/mutation.yml')
         .readAsStringSync();
