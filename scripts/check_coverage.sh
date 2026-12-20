@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check_coverage.sh — the 100% line-coverage gate, through `zuraffa_ci`.
+# check_coverage.sh — the line-coverage gate, through `zuraffa_ci`.
 #
 # The gate itself lives in `zuraffa_ci` (`zci coverage`): one published
 # implementation, a one-line adapter per repository. This file keeps this
@@ -51,7 +51,7 @@ while [ $# -gt 0 ]; do
         --package) PACKAGE="$2"; shift 2 ;;
         --min) MIN="$2"; shift 2 ;;
         --lcov) LCOV="$2"; shift 2 ;;
-        -h|--help) sed -n '2,45p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) awk 'NR > 1 { if ($0 !~ /^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
         *) echo "check_coverage: unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -74,6 +74,12 @@ if [ -n "$LCOV" ]; then
     # (truncating it to 0 bytes) and the gate then measures 0 lines
     # (arrrrny/zuraffa_ci#169). Collect under a sibling name and move the
     # report into place after a green run.
+    # Resolve against the invocation cwd now: the mkdir and the final move
+    # must agree even though the engine runs from $PKG_DIR.
+    case "$LCOV" in
+        /*) ;;
+        *) LCOV="$PWD/$LCOV" ;;
+    esac
     mkdir -p "$(dirname "$LCOV")"
     REQUESTED_LCOV="$LCOV"
     LCOV="$(dirname "$LCOV")/.zci-$$-lcov.info"
@@ -89,7 +95,14 @@ fi
 
 status=0
 dart pub global run zuraffa_ci:zci "${args[@]}" || status=$?
-if [ -n "$REQUESTED_LCOV" ] && [ -s "$LCOV" ]; then
-    mv "$LCOV" "$REQUESTED_LCOV"
+if [ -n "$REQUESTED_LCOV" ]; then
+    if [ -s "$LCOV" ]; then
+        mv "$LCOV" "$REQUESTED_LCOV"
+    else
+        # A requested report that the engine never produced must not leave an
+        # older file behind: a downstream reader would grade stale data.
+        rm -f "$REQUESTED_LCOV"
+        echo "check_coverage: no lcov report was produced; removed $REQUESTED_LCOV" >&2
+    fi
 fi
 exit "$status"

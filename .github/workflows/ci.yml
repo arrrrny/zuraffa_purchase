@@ -102,7 +102,7 @@ jobs:
         # "VACUOUS PASS - 0 executable lines", which is exactly the vacuous
         # 100% floor this issue is about (arrrrny/zuraffa_ci#169). Nothing
         # downstream reads the lcov: the report stays in zci's workdir.
-        run: dart run zuraffa_ci:zci coverage --min 98
+        run: dart run zuraffa_ci:zci coverage --min 98 --lib lib/src
       - name: Mutation gate (zuraffa_mutation_gate, every mutant killed)
         working-directory: packages/zuraffa_purchase
         run: dart run zuraffa_mutation_gate:zmutation_gate --config mutation-test.xml
