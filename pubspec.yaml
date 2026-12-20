@@ -15,5 +15,7 @@ workspace:
   - packages/zuraffa_purchase/example
 
 dev_dependencies:
-  zuraffa_ci: ^1.4.0
+  # 1.5.0: the federated-plugin gate sets up Flutter (#147), so the launch CI
+  # can run the reusable-federated-plugin caller this workspace requires.
+  zuraffa_ci: ^1.5.0
   zuraffa_mutation_gate: ^0.12.2

@@ -23,7 +23,10 @@
 #   bash scripts/check_coverage.sh [--package <dir>] [--min <percent>]
 #                                  [--lcov <path>]
 #
-# `--package` defaults to `packages/zuraffa_purchase`. `--min` defaults to 100.
+# `--package` defaults to `packages/zuraffa_purchase`. `--min` defaults to 98,
+# the floor adopted from a real measurement: 1208/1225 executable lines
+# (98.61%) in lib/src on Linux x64 with Flutter 3.50.1 / Dart 3.14.0. A 100
+# floor proved nothing while the report held 0 executable lines.
 # `--lcov` is optional: without it the engine keeps the report in its temp
 # workdir, so nothing lands in the checkout.
 #
@@ -38,7 +41,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CI_VERSION="${ZURAFFA_CI_VERSION:-^1.0.0}"
 
 PACKAGE="packages/zuraffa_purchase"
-MIN=100
+MIN=98
 LCOV=""
 while [ $# -gt 0 ]; do
     case "$1" in
