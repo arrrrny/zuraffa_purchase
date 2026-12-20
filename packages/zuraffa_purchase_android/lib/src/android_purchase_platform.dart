@@ -1,4 +1,3 @@
-import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 import 'android_purchase_store.dart';
@@ -13,7 +12,9 @@ final class ZuraffaPurchaseAndroid implements ZuraffaPurchasePlatform {
 
   /// Binds this implementation into the platform registry.
   static void registerWith() {
-    zuraffaPurchasePlatformRegistry.register(const ZuraffaPurchaseAndroid());
+    zuraffaPurchasePlatformRegistry.register(
+      ZuraffaPurchasePlatform.verifyToken(const ZuraffaPurchaseAndroid()),
+    );
   }
 
   @override

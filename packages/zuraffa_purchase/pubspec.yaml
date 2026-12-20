@@ -14,6 +14,11 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core: ^8.0.0-dev.51
+  zuraffa_purchase_platform_interface: ^8.0.0-dev.51
+  # The shared store core (the in_app_purchase-backed client and event
+  # queue) lives here now: the platform interface is kernel-only, so the
+  # plugin that actually speaks the store owns this dependency.
+  in_app_purchase: ^3.3.1
   # The archetype annotations behind the generated wire codecs
   # (entitlement document, telemetry projections, journal snapshot).
   zorphy_annotation: ^3.9.6
@@ -27,6 +32,9 @@ dependencies:
 dev_dependencies:
   lints: ^6.1.0
   test: ^1.25.0
+  # The plugin's platform interface - the seam the store plugin itself is
+  # driven through, and the only way to fake it in a test.
+  in_app_purchase_platform_interface: ^1.4.1
   # The mutation audit the `zfa tdd verify` gate runs over the production
   # surface (scoped by mutation-test.xml).
   mutation_test: ^1.8.1

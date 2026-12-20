@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
@@ -23,8 +24,7 @@ class VerificationReport {
     final line = 'CHECK $name: $verdict${detail.isEmpty ? '' : ' - $detail'}';
     lines.add(line);
     onLine?.call(line);
-    // ignore: avoid_print
-    print(line);
+    debugPrint(line);
   }
 
   void check(String name, bool ok, [String detail = '']) =>
@@ -363,8 +363,7 @@ class Verification {
         'status=${seeded.status.name} tx=${seeded.transactionId} '
             'pendingFinish=${seeded.pendingFinish} store=$listed',
       );
-      // ignore: avoid_print
-      print(
+      debugPrint(
         'REPLAY SEEDED tx=${seeded.transactionId} product=${seeded.productId}',
       );
     } on Object catch (error, stack) {
@@ -406,8 +405,7 @@ class Verification {
   void _summary() {
     report.passed = report.lines.where((l) => l.contains(': PASS')).length;
     report.failed = report.lines.where((l) => l.contains(': FAIL')).length;
-    // ignore: avoid_print
-    print(report.summary);
+    debugPrint(report.summary);
     // The XCTest host waits for this exact line to stop waiting, including
     // when the run aborted early (a failed catalog must fail the test now,
     // not after its deadline).

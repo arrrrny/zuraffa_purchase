@@ -1,34 +1,24 @@
 # Federated plugin monorepo created by `zfa package create-plugin` (issue #1604).
 name: zuraffa_purchase_platform_interface
 description: >-
-  Shared store core for the zuraffa_purchase platform adapters: the StoreApi contract,
-  the in_app_purchase-backed implementation, and the shared purchase/restore flow.
+  The platform contract for zuraffa_purchase's OS adapters: the StoreApi
+  contract, the StoreClient transport seam, and the ZuraffaPurchasePlatform
+  port every OS implementation registers through.
 version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.13.0
-  flutter: ">=3.41.0"
 
 dependencies:
-  flutter:
-    sdk: flutter
+  # The only dependency: this package is the kernel-facing contract of the
+  # federated family, so it must stay free of Flutter widgets and of the
+  # store plugin the OS adapters carry.
   zuraffa_core: ^8.0.0-dev.51
-  zuraffa_purchase: ^8.0.0-dev.51
-  # The store plugin this family wraps: StoreKit on macOS/iOS (via
-  # in_app_purchase_storekit), Play Billing on Android. The native
-  # implementation is pinned by the adapter that owns it - the Apple
-  # adapters pin in_app_purchase_storekit - so the shared core does not
-  # pull a native plugin an Android consumer can never use.
-  in_app_purchase: ^3.3.1
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   lints: ^6.1.0
-  # The plugin's platform interface - the seam the store plugin itself is
-  # driven through, and the only way to fake it in a test.
-  in_app_purchase_platform_interface: ^1.4.1
+  test: ^1.25.0
 
 repository: https://github.com/arrrrny/zuraffa_purchase
 issue_tracker: https://github.com/arrrrny/zuraffa_purchase/issues

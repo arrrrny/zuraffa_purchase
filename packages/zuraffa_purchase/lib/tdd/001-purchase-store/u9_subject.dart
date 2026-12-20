@@ -9,11 +9,6 @@
 // fail on first execution with an assertion-level failure (honest red).
 // Replace this stub body with real implementation to make the test pass.
 //
-// The subject name is derived from the behavior id (`subject_u1`) and is
-// deliberately snake_cased — the generator KNOWS the name it emits, so
-// the lint its shape provably trips is suppressed here rather than
-// renaming the contract surface (issue #1035).
-// ignore_for_file: non_constant_identifier_names
 library;
 
 // IMPLEMENTED (spec 001-purchase-store): the subject drives the real
@@ -25,7 +20,7 @@ import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// Subject for behavior U9 — a completed and a deferred subscription purchase.
 Future<({subs.StorePurchase purchased, subs.StorePurchase pending})>
-subject_u9() async {
+subjectU9() async {
   final catalog = const [
     StoreProduct(
       id: 'pro.monthly',

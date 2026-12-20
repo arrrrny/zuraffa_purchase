@@ -22,6 +22,6 @@ library;
 import 'package:zuraffa_purchase/zuraffa_purchase.dart' as api;
 
 /// The declared contract, wired to the real implementation.
-Object? finishPurchase(dynamic transactionId) =>
+Object? finishPurchase(Object? transactionId) =>
     api.PurchaseSubscriptionStore(port: api.ScriptedPurchasePort())
         .finishPurchase(transactionId as String);

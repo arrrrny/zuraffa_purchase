@@ -23,7 +23,7 @@ void main() {
     test(
       'U3 — `PurchaseService.purchase(PurchaseIntent request)` MUST map a',
       () async {
-        final outcome = await subject.subject_u3();
+        final outcome = await subject.subjectU3();
         expect(outcome.status, PurchaseStatus.purchased);
         expect(outcome.transactionId, 'tx-1');
         expect(outcome.productId, 'pro.monthly');

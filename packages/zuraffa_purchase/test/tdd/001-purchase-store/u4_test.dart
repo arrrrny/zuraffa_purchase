@@ -24,7 +24,7 @@ void main() {
     test(
       'U4 — A cancelled store transaction MUST surface as a typed recoverable',
       () async {
-        final result = await subject.subject_u4();
+        final result = await subject.subjectU4();
         expect(
           result.failure,
           isNotNull,

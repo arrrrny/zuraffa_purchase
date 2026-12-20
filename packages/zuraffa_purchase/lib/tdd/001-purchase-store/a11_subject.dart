@@ -16,33 +16,17 @@
 // business logic in later cycles. Extend the body with real behavior in
 // later cycles — the paired test file is immutable (044 ownership).
 //
-// The subject name is derived from the behavior id (`subject_a11`) and is
-// deliberately snake_cased — the generator KNOWS the name it emits, so
-// the lint its shape provably trips is suppressed here rather than
-// renaming the contract surface (issue #1035).
-// ignore_for_file: non_constant_identifier_names
 library;
 
 import 'package:test/test.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart' as subs;
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
-import 'package:zuraffa_purchase/tdd/001-purchase-store/u1_subject.dart'
-    as anchor0;
-import 'package:zuraffa_purchase/tdd/001-purchase-store/u2_subject.dart'
-    as anchor1;
 
 /// Subject for behavior A11 — the acceptance scenario: the subscription
 /// store purchases through the purchase port, and the store purchase comes
 /// back in state `purchased` with the transaction id, the product id, the
 /// purchase timestamp, the derived expiry, the receipt, and `pendingFinish`.
-Future<void> subject_a11() async {
-  // Composition anchor: references the feature's green unit subjects.
-  // ignore: unused_local_variable
-  final composedUnitAnchors = <Function>[
-    anchor0.subject_u1,
-    anchor1.subject_u2,
-  ];
-
+Future<void> subjectA11() async {
   final store = RecordingStoreApi(
     catalog: const [
       StoreProduct(

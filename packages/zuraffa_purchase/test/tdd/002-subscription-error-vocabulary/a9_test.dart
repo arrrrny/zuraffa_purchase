@@ -24,7 +24,7 @@ void main() {
     test('A9 — the result carries code `store_unavailable` — an unknown failure is an unavailable store, never a success.', () async {
       final result = (() {
         try {
-          return subject.subject_a9();
+          return subject.subjectA9();
         } on UnimplementedError catch (error) {
           return error;
         }

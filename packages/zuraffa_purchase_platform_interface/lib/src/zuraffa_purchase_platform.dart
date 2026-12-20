@@ -1,4 +1,5 @@
-import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'store_api.dart';
+
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The platform contract every `zuraffa_purchase` OS implementation registers.
@@ -9,6 +10,22 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 /// (`ZfaPlatformPortRegistry`, zuraffa_core#362) instead of a hand-rolled
 /// mutable global.
 abstract interface class ZuraffaPurchasePlatform implements ZfaPlatformPort {
+  /// Verifies [candidate] implements this contract and returns it typed.
+  ///
+  /// [ZfaPlatformPort] carries the lifecycle only, so without this check a
+  /// port from another plugin family could register itself as the purchase
+  /// platform. This is the `PlatformInterface.verifyToken` gate expressed
+  /// without the Flutter dependency: a registration passes its candidate
+  /// through here before the registry stores it.
+  static ZuraffaPurchasePlatform verifyToken(Object candidate) {
+    if (candidate is ZuraffaPurchasePlatform) return candidate;
+    throw ArgumentError.value(
+      candidate,
+      'candidate',
+      'does not implement ZuraffaPurchasePlatform',
+    );
+  }
+
   /// Creates the store of this platform.
   ///
   /// Every store is owned by the module that composes it: `PurchaseModule`

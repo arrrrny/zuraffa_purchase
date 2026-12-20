@@ -1,4 +1,3 @@
-import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 import 'macos_purchase_store.dart';
@@ -13,7 +12,9 @@ final class ZuraffaPurchaseMacos implements ZuraffaPurchasePlatform {
 
   /// Binds this implementation into the platform registry.
   static void registerWith() {
-    zuraffaPurchasePlatformRegistry.register(const ZuraffaPurchaseMacos());
+    zuraffaPurchasePlatformRegistry.register(
+      ZuraffaPurchasePlatform.verifyToken(const ZuraffaPurchaseMacos()),
+    );
   }
 
   @override

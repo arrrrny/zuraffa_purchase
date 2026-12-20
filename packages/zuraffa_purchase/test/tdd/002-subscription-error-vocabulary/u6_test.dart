@@ -23,7 +23,7 @@ void main() {
     test(
       'U6 — A purchase-domain failure in an unrecognised code MUST surface as',
       () async {
-        final error = await subject.subject_u6(
+        final error = await subject.subjectU6(
           const subs.PurchaseRequest(productId: 'pro.monthly'),
         );
         expect(error, isA<subs.SubscriptionException>());

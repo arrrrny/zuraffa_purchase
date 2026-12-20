@@ -23,7 +23,7 @@ void main() {
     test(
       'U12 — Store failures MUST surface as the typed `PurchaseException`',
       () async {
-        final failures = await subject.subject_u12();
+        final failures = await subject.subjectU12();
         expect(
           failures.map((error) => error.code).toList(),
           containsAll(<String>[

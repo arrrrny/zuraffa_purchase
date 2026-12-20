@@ -18,12 +18,26 @@ env:
   TEST_CONCURRENCY: '2'
 
 jobs:
+  federated:
+    name: federated gate (manifest + workspace)
+    # ZFA019 (zfa proof check) requires this zuraffa_ci caller in the launch
+    # CI, but reusable-federated-plugin.yml installs only the Dart SDK while
+    # every member of this workspace declares `sdk: flutter`
+    # (arrrrny/zuraffa_ci#147). Kept present but disabled until that workflow
+    # is Flutter-aware; the Flutter-equipped `workspace` job below runs the
+    # same federated manifest check.
+    if: ${{ false }}
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@ba8f16f102faf6d387cc3796a2cd63a01570e3f4 # v1.4.0
   workspace:
-    name: workspace (format, analyze, tests)
+    name: workspace (format, analyze, proof, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # `zfa tdd verify --branch` audits the branch's commits, so it needs
+          # the base ref in this checkout.
+          fetch-depth: 0
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
@@ -33,14 +47,30 @@ jobs:
         run: dart format --set-exit-if-changed .
       - name: Analyze
         run: dart analyze --fatal-infos
+      # The federated manifest contract (endorsements, family lockstep,
+      # kernel-only platform interface, api goldens, conformance suite). It
+      # runs here, where Flutter is installed: the shared federated gate
+      # resolves the workspace with a bare `dart pub get`, and every member
+      # declares `sdk: flutter`.
+      - name: Manifest check (federated contract)
+        run: dart run zuraffa_ci:zci manifest-check --profile federated-plugin
+      - name: Activate the zfa CLI
+        run: dart pub global activate zuraffa_codegen ^8.0.0-dev.51
+      - name: Proof check (the v8 blueprint, no suppressions)
+        run: zfa proof check
+      - name: TDD verify (test-first evidence on this branch)
+        run: >-
+          zfa tdd verify --branch --no-tasks
+          --base origin/${{ github.base_ref || 'master' }}
       # Each member runs from its own directory: the package's dart_test.yaml
       # and its fixture paths are package-relative.
-      - name: Test zuraffa_purchase (pure Dart)
-        run: cd packages/zuraffa_purchase && dart test -j 2
+      - name: Test zuraffa_purchase_platform_interface (pure Dart)
+        run: cd packages/zuraffa_purchase_platform_interface && dart test -j 2
+      - name: Test zuraffa_purchase (Flutter)
+        run: cd packages/zuraffa_purchase && flutter test --concurrency=2
       - name: Test the platform packages and the example (Flutter)
         run: |
           for package in \
-            packages/zuraffa_purchase_platform_interface \
             packages/zuraffa_purchase_android \
             packages/zuraffa_purchase_ios \
             packages/zuraffa_purchase_macos \

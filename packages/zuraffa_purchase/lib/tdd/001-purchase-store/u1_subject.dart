@@ -9,9 +9,7 @@
 // PurchaseService over the scriptable RecordingStoreApi and asserts the
 // observable contract — the offered ids only, each carrying its title, price
 // and currency — before returning the fetched catalog as the declared outcome
-// (`products(List<String>) -> List<CatalogProduct>`). The subject name is the
-// generator's (issue #1035).
-// ignore_for_file: non_constant_identifier_names
+// (`products(List<String>) -> List<CatalogProduct>`).
 library;
 
 import 'package:test/test.dart';
@@ -28,7 +26,7 @@ StoreProduct _product(String id) => StoreProduct(
 
 /// Subject for behavior U1 — declared contract:
 /// `products(List<String>) -> List<CatalogProduct>`.
-Future<Object?> subject_u1(List<String> productIds) async {
+Future<Object?> subjectU1(List<String> productIds) async {
   final store = RecordingStoreApi(
     catalog: [_product('pro.monthly'), _product('boost.one')],
   );

@@ -23,7 +23,7 @@ void main() {
     test(
       'U1 — `PurchaseSubscriptionStore.fetchProducts(List<String> ids)` MUST',
       () async {
-        final error = await subject.subject_u1(const ['pro.monthly']);
+        final error = await subject.subjectU1(const ['pro.monthly']);
         expect(
           error,
           isA<SubscriptionException>(),

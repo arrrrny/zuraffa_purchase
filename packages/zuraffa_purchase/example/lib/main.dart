@@ -67,8 +67,7 @@ class LogController extends ChangeNotifier {
 
   void add(String line) {
     lines.add(line);
-    // ignore: avoid_print
-    print(line);
+    debugPrint(line);
     notifyListeners();
   }
 }

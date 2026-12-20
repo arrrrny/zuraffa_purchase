@@ -8,7 +8,8 @@ import 'purchase_not_wired.dart';
 import 'purchase_outcome.dart';
 import 'purchase_port.dart';
 import 'purchase_status.dart';
-import 'store_api.dart';
+
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 /// The [PurchasePort] over the platform-facing [StoreApi].
 ///

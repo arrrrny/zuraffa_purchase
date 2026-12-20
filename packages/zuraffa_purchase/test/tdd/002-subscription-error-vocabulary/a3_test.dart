@@ -24,7 +24,7 @@ void main() {
     test('A3 — the failure surfaces as a `SubscriptionException`.', () async {
       final result = (() {
         try {
-          return subject.subject_a3();
+          return subject.subjectA3();
         } on UnimplementedError catch (error) {
           return error;
         }
