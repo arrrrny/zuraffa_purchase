@@ -24,9 +24,12 @@
 #                                  [--lcov <path>]
 #
 # `--package` defaults to `packages/zuraffa_purchase`. `--min` defaults to 98,
-# the floor adopted from a real measurement: 1208/1225 executable lines
-# (98.61%) in lib/src on Linux x64 with Flutter 3.50.1 / Dart 3.14.0. A 100
-# floor proved nothing while the report held 0 executable lines.
+# the floor adopted from a real measurement: ubuntu-latest run 50562471422
+# reported the same per-file lib/src counts as a Linux x64 host (its wider
+# default lib/ aggregate, 1208/1225 executable lines = 98.61%, reproduces
+# exactly there), and lib/src alone measures 863/880 covered (98.07%). 98 is
+# that value rounded down; a 100 floor proved nothing while the report held 0
+# executable lines.
 # `--lcov` is optional: without it the engine keeps the report in its temp
 # workdir, so nothing lands in the checkout. When given, the report is
 # collected under a sibling name and moved into place: zci hands the path to
