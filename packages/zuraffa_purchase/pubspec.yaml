@@ -3,7 +3,7 @@ name: zuraffa_purchase
 description: >-
   Purchase support for the Zuraffa ecosystem: a typed in-app purchase port behind a
   service, with the StoreKit / Play Billing adapters shipped as federated siblings.
-version: 8.0.0-dev.51
+version: 8.0.0-dev.58
 homepage: https://zuraffa.com
 
 environment:
@@ -14,7 +14,7 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core: ^8.0.0-dev.51
-  zuraffa_purchase_platform_interface: ^8.0.0-dev.51
+  zuraffa_purchase_platform_interface: ^8.0.0-dev.58
   # The shared store core (the in_app_purchase-backed client and event
   # queue) lives here now: the platform interface is kernel-only, so the
   # plugin that actually speaks the store owns this dependency.
@@ -27,7 +27,7 @@ dependencies:
   # a real store straight to `SubscriptionService`. The dependency is one-way -
   # `zuraffa_subscriptions` pulls in no purchase package, so the family stays
   # acyclic.
-  zuraffa_subscriptions: ^8.0.0-dev.51
+  zuraffa_subscriptions: ^8.0.0-dev.58
 
 dev_dependencies:
   lints: ^6.1.0
