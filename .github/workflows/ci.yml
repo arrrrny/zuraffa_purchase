@@ -94,7 +94,9 @@ jobs:
       # ubuntu-26.04, Flutter 3.50.1 / Dart 3.14.0) reported the same per-file
       # lib/src counts as a Linux x64 host, and its wider default lib/
       # aggregate - 1208/1225 executable lines (98.61%) - reproduces exactly
-      # there, so the platform does not change the measurement. This gate
+      # there, so the platform does not change the measurement (the run
+      # itself concluded failure: its coverage step was gated on the 100
+      # floor this change lowers). This gate
       # measures lib/src alone: 863/880 covered (98.07%); 98 is that value
       # rounded down, and the 100 floor proved nothing while the report held
       # 0 executable lines.
