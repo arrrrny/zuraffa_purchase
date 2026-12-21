@@ -196,6 +196,11 @@ void main() {
     // measures 0 lines (arrrrny/zuraffa_ci#169).
     expect(ci, contains('zci coverage --min 98 --lib lib/src'));
     expect(ci, isNot(contains('--lcov coverage/lcov.info')));
+    // The floor's provenance is a measurement taken on the real runner, not
+    // a local platform proxy: the comment above the gate names the
+    // ubuntu-latest run whose per-file lib/src lines match this host, so 98
+    // is the measured value rounded down (arrrrny/zuraffa_purchase#48).
+    expect(ci, contains('ubuntu-latest run 50562471422'));
 
     final mutation = File('${root.path}/.github/workflows/mutation.yml')
         .readAsStringSync();
