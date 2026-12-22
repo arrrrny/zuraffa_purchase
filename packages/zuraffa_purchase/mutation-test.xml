@@ -62,7 +62,6 @@
     <file>lib/src/purchase_telemetry.dart</file>
     <file>lib/src/recording_store_api.dart</file>
     <file>lib/src/scripted_purchase_port.dart</file>
-    <file>lib/src/store_api.dart</file>
     <file>lib/src/store_api_purchase_port.dart</file>
   </files>
   <commands>
