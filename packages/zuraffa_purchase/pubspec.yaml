@@ -3,7 +3,7 @@ name: zuraffa_purchase
 description: >-
   Purchase support for the Zuraffa ecosystem: a typed in-app purchase port behind a
   service, with the StoreKit / Play Billing adapters shipped as federated siblings.
-version: 8.0.0-dev.58
+version: 8.0.0-dev.60
 homepage: https://zuraffa.com
 
 environment:
@@ -14,20 +14,20 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core: ^8.0.0-dev.51
-  zuraffa_purchase_platform_interface: ^8.0.0-dev.58
+  zuraffa_purchase_platform_interface: ^8.0.0-dev.60
   # The shared store core (the in_app_purchase-backed client and event
   # queue) lives here now: the platform interface is kernel-only, so the
   # plugin that actually speaks the store owns this dependency.
   in_app_purchase: ^3.3.1
   # The archetype annotations behind the generated wire codecs
   # (entitlement document, telemetry projections, journal snapshot).
-  zorphy_annotation: ^3.9.6
+  zorphy_annotation: ^3.11.0
   # The subscription seam this package adapts: `SubscriptionStorePort` is the
   # contract `PurchaseSubscriptionStore` implements, so a consuming app can hand
   # a real store straight to `SubscriptionService`. The dependency is one-way -
   # `zuraffa_subscriptions` pulls in no purchase package, so the family stays
   # acyclic.
-  zuraffa_subscriptions: ^8.0.0-dev.58
+  zuraffa_subscriptions: ^8.0.0-dev.60
 
 dev_dependencies:
   lints: ^6.1.0
@@ -42,7 +42,7 @@ dev_dependencies:
   build_runner: ^2.4.0
   # The Zorphy archetype generator: emits the `.zorphy.dart` parts the
   # `$`-prefixed specs declare.
-  zorphy: ^3.9.6
+  zorphy: ^3.11.0
   coverage: ^1.15.1
 flutter:
   plugin:
