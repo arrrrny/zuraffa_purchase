@@ -30,6 +30,9 @@ final class EntitlementEntry
 
   static const EntitlementEntryLenses lenses = EntitlementEntryLenses();
 
+  static const ZorphyValueDescriptor<EntitlementEntry> descriptor =
+      _EntitlementEntryDescriptor._();
+
   static const String productIdPointer = '/productId';
 
   static const String statePointer = '/state';
@@ -304,6 +307,9 @@ final class EntitlementDocument
   final Map<String, EntitlementEntry> entries;
 
   static const EntitlementDocumentLenses lenses = EntitlementDocumentLenses();
+
+  static const ZorphyValueDescriptor<EntitlementDocument> descriptor =
+      _EntitlementDocumentDescriptor._();
 
   static const String userIdPointer = '/userId';
 
@@ -937,4 +943,117 @@ abstract final class EntitlementDocumentFields {
     EntitlementDocument root,
     Map<String, EntitlementEntry> value,
   ) => root.copyWith(entries: value);
+}
+
+/// The reflection-free value descriptor for [EntitlementEntry] (arrrrny/zorphy#1167).
+final class _EntitlementEntryDescriptor
+    implements ZorphyValueDescriptor<EntitlementEntry> {
+  const _EntitlementEntryDescriptor._();
+
+  String get typeName {
+    return 'EntitlementEntry';
+  }
+
+  List<Field<EntitlementEntry, Object?>> get fields {
+    return [
+      Field<EntitlementEntry, Object?>(
+        'productId',
+        (entity) => entity.productId,
+        (entity, value) => entity.copyWith(productId: value as String),
+      ),
+      Field<EntitlementEntry, Object?>(
+        'state',
+        (entity) => entity.state,
+        (entity, value) => entity.copyWith(state: value as EntitlementState),
+      ),
+      Field<EntitlementEntry, Object?>(
+        'grantedAt',
+        (entity) => entity.grantedAt,
+        (entity, value) => entity.copyWith(grantedAt: value as int),
+      ),
+      Field<EntitlementEntry, Object?>(
+        'expiresAt',
+        (entity) => entity.expiresAt,
+        (entity, value) => entity.copyWith(expiresAt: value as int?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(EntitlementEntry entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<EntitlementEntry> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return EntitlementEntry.fromWire(raw, mode: mode);
+  }
+
+  Field<EntitlementEntry, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [EntitlementDocument] (arrrrny/zorphy#1167).
+final class _EntitlementDocumentDescriptor
+    implements ZorphyValueDescriptor<EntitlementDocument> {
+  const _EntitlementDocumentDescriptor._();
+
+  String get typeName {
+    return 'EntitlementDocument';
+  }
+
+  List<Field<EntitlementDocument, Object?>> get fields {
+    return [
+      Field<EntitlementDocument, Object?>(
+        'userId',
+        (entity) => entity.userId,
+        (entity, value) => entity.copyWith(userId: value as String),
+      ),
+      Field<EntitlementDocument, Object?>(
+        'revision',
+        (entity) => entity.revision,
+        (entity, value) => entity.copyWith(revision: value as int),
+      ),
+      Field<EntitlementDocument, Object?>(
+        'generatedAt',
+        (entity) => entity.generatedAt,
+        (entity, value) => entity.copyWith(generatedAt: value as int),
+      ),
+      Field<EntitlementDocument, Object?>(
+        'entries',
+        (entity) => entity.entries,
+        (entity, value) =>
+            entity.copyWith(entries: value as Map<String, EntitlementEntry>),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(EntitlementDocument entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<EntitlementDocument> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return EntitlementDocument.fromWire(raw, mode: mode);
+  }
+
+  Field<EntitlementDocument, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }

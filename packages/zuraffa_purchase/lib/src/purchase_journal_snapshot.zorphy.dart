@@ -19,6 +19,9 @@ final class PurchaseJournalSnapshot
   static const PurchaseJournalSnapshotLenses lenses =
       PurchaseJournalSnapshotLenses();
 
+  static const ZorphyValueDescriptor<PurchaseJournalSnapshot> descriptor =
+      _PurchaseJournalSnapshotDescriptor._();
+
   static const String userIdPointer = '/userId';
 
   static const String transactionIdsPointer = '/transactionIds';
@@ -504,4 +507,57 @@ abstract final class PurchaseJournalSnapshotFields {
     PurchaseJournalSnapshot root,
     EntitlementDocument value,
   ) => root.copyWith(document: value);
+}
+
+/// The reflection-free value descriptor for [PurchaseJournalSnapshot] (arrrrny/zorphy#1167).
+final class _PurchaseJournalSnapshotDescriptor
+    implements ZorphyValueDescriptor<PurchaseJournalSnapshot> {
+  const _PurchaseJournalSnapshotDescriptor._();
+
+  String get typeName {
+    return 'PurchaseJournalSnapshot';
+  }
+
+  List<Field<PurchaseJournalSnapshot, Object?>> get fields {
+    return [
+      Field<PurchaseJournalSnapshot, Object?>(
+        'userId',
+        (entity) => entity.userId,
+        (entity, value) => entity.copyWith(userId: value as String),
+      ),
+      Field<PurchaseJournalSnapshot, Object?>(
+        'transactionIds',
+        (entity) => entity.transactionIds,
+        (entity, value) =>
+            entity.copyWith(transactionIds: value as List<String>),
+      ),
+      Field<PurchaseJournalSnapshot, Object?>(
+        'document',
+        (entity) => entity.document,
+        (entity, value) =>
+            entity.copyWith(document: value as EntitlementDocument),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(PurchaseJournalSnapshot entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<PurchaseJournalSnapshot> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return PurchaseJournalSnapshot.fromWire(raw, mode: mode);
+  }
+
+  Field<PurchaseJournalSnapshot, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }

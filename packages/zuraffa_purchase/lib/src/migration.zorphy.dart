@@ -39,6 +39,9 @@ final class LegacyPurchaseResult
 
   static const LegacyPurchaseResultLenses lenses = LegacyPurchaseResultLenses();
 
+  static const ZorphyValueDescriptor<LegacyPurchaseResult> descriptor =
+      _LegacyPurchaseResultDescriptor._();
+
   static const String statusPointer = '/status';
 
   static const String productIdPointer = '/product_id';
@@ -652,4 +655,75 @@ abstract final class LegacyPurchaseResultFields {
     LegacyPurchaseResult root,
     String? value,
   ) => root.copyWith(receipt: value);
+}
+
+/// The reflection-free value descriptor for [LegacyPurchaseResult] (arrrrny/zorphy#1167).
+final class _LegacyPurchaseResultDescriptor
+    implements ZorphyValueDescriptor<LegacyPurchaseResult> {
+  const _LegacyPurchaseResultDescriptor._();
+
+  String get typeName {
+    return 'LegacyPurchaseResult';
+  }
+
+  List<Field<LegacyPurchaseResult, Object?>> get fields {
+    return [
+      Field<LegacyPurchaseResult, Object?>(
+        'status',
+        (entity) => entity.status,
+        (entity, value) => entity.copyWith(status: value as String),
+      ),
+      Field<LegacyPurchaseResult, Object?>(
+        'productId',
+        (entity) => entity.productId,
+        (entity, value) => entity.copyWith(productId: value as String),
+      ),
+      Field<LegacyPurchaseResult, Object?>(
+        'transactionId',
+        (entity) => entity.transactionId,
+        (entity, value) => entity.copyWith(transactionId: value as String),
+      ),
+      Field<LegacyPurchaseResult, Object?>(
+        'purchasedAt',
+        (entity) => entity.purchasedAt,
+        (entity, value) => entity.copyWith(purchasedAt: value as int),
+      ),
+      Field<LegacyPurchaseResult, Object?>(
+        'expiresAt',
+        (entity) => entity.expiresAt,
+        (entity, value) => entity.copyWith(expiresAt: value as int?),
+      ),
+      Field<LegacyPurchaseResult, Object?>(
+        'pendingFinish',
+        (entity) => entity.pendingFinish,
+        (entity, value) => entity.copyWith(pendingFinish: value as bool?),
+      ),
+      Field<LegacyPurchaseResult, Object?>(
+        'receipt',
+        (entity) => entity.receipt,
+        (entity, value) => entity.copyWith(receipt: value as String?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(LegacyPurchaseResult entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<LegacyPurchaseResult> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return LegacyPurchaseResult.fromWire(raw, mode: mode);
+  }
+
+  Field<LegacyPurchaseResult, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }

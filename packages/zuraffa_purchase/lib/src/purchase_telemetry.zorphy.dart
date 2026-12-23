@@ -31,6 +31,9 @@ final class PurchaseUiEntitlementLeaf
   static const PurchaseUiEntitlementLeafLenses lenses =
       PurchaseUiEntitlementLeafLenses();
 
+  static const ZorphyValueDescriptor<PurchaseUiEntitlementLeaf> descriptor =
+      _PurchaseUiEntitlementLeafDescriptor._();
+
   static const String productIdPointer = '/productId';
 
   static const String statePointer = '/state';
@@ -308,6 +311,9 @@ final class PurchaseUiScreenDocument
   static const PurchaseUiScreenDocumentLenses lenses =
       PurchaseUiScreenDocumentLenses();
 
+  static const ZorphyValueDescriptor<PurchaseUiScreenDocument> descriptor =
+      _PurchaseUiScreenDocumentDescriptor._();
+
   static const String screenIdPointer = '/screenId';
 
   static const String userIdPointer = '/userId';
@@ -584,6 +590,9 @@ final class PurchaseTelemetryEvent
 
   static const PurchaseTelemetryEventLenses lenses =
       PurchaseTelemetryEventLenses();
+
+  static const ZorphyValueDescriptor<PurchaseTelemetryEvent> descriptor =
+      _PurchaseTelemetryEventDescriptor._();
 
   static const String namePointer = '/name';
 
@@ -1236,4 +1245,159 @@ abstract final class PurchaseTelemetryEventFields {
     PurchaseTelemetryEvent root,
     Map<String, Object?> value,
   ) => root.copyWith(attributes: value);
+}
+
+/// The reflection-free value descriptor for [PurchaseUiEntitlementLeaf] (arrrrny/zorphy#1167).
+final class _PurchaseUiEntitlementLeafDescriptor
+    implements ZorphyValueDescriptor<PurchaseUiEntitlementLeaf> {
+  const _PurchaseUiEntitlementLeafDescriptor._();
+
+  String get typeName {
+    return 'PurchaseUiEntitlementLeaf';
+  }
+
+  List<Field<PurchaseUiEntitlementLeaf, Object?>> get fields {
+    return [
+      Field<PurchaseUiEntitlementLeaf, Object?>(
+        'productId',
+        (entity) => entity.productId,
+        (entity, value) => entity.copyWith(productId: value as String),
+      ),
+      Field<PurchaseUiEntitlementLeaf, Object?>(
+        'state',
+        (entity) => entity.state,
+        (entity, value) => entity.copyWith(state: value as EntitlementState),
+      ),
+      Field<PurchaseUiEntitlementLeaf, Object?>(
+        'expiresAt',
+        (entity) => entity.expiresAt,
+        (entity, value) => entity.copyWith(expiresAt: value as int?),
+      ),
+      Field<PurchaseUiEntitlementLeaf, Object?>(
+        'label',
+        (entity) => entity.label,
+        (entity, value) => entity.copyWith(label: value as String),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(PurchaseUiEntitlementLeaf entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<PurchaseUiEntitlementLeaf> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return PurchaseUiEntitlementLeaf.fromWire(raw, mode: mode);
+  }
+
+  Field<PurchaseUiEntitlementLeaf, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [PurchaseUiScreenDocument] (arrrrny/zorphy#1167).
+final class _PurchaseUiScreenDocumentDescriptor
+    implements ZorphyValueDescriptor<PurchaseUiScreenDocument> {
+  const _PurchaseUiScreenDocumentDescriptor._();
+
+  String get typeName {
+    return 'PurchaseUiScreenDocument';
+  }
+
+  List<Field<PurchaseUiScreenDocument, Object?>> get fields {
+    return [
+      Field<PurchaseUiScreenDocument, Object?>(
+        'screenId',
+        (entity) => entity.screenId,
+        (entity, value) => entity.copyWith(screenId: value as String),
+      ),
+      Field<PurchaseUiScreenDocument, Object?>(
+        'userId',
+        (entity) => entity.userId,
+        (entity, value) => entity.copyWith(userId: value as String),
+      ),
+      Field<PurchaseUiScreenDocument, Object?>(
+        'leaves',
+        (entity) => entity.leaves,
+        (entity, value) =>
+            entity.copyWith(leaves: value as List<PurchaseUiEntitlementLeaf>),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(PurchaseUiScreenDocument entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<PurchaseUiScreenDocument> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return PurchaseUiScreenDocument.fromWire(raw, mode: mode);
+  }
+
+  Field<PurchaseUiScreenDocument, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [PurchaseTelemetryEvent] (arrrrny/zorphy#1167).
+final class _PurchaseTelemetryEventDescriptor
+    implements ZorphyValueDescriptor<PurchaseTelemetryEvent> {
+  const _PurchaseTelemetryEventDescriptor._();
+
+  String get typeName {
+    return 'PurchaseTelemetryEvent';
+  }
+
+  List<Field<PurchaseTelemetryEvent, Object?>> get fields {
+    return [
+      Field<PurchaseTelemetryEvent, Object?>(
+        'name',
+        (entity) => entity.name,
+        (entity, value) => entity.copyWith(name: value as String),
+      ),
+      Field<PurchaseTelemetryEvent, Object?>(
+        'attributes',
+        (entity) => entity.attributes,
+        (entity, value) =>
+            entity.copyWith(attributes: value as Map<String, Object?>),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(PurchaseTelemetryEvent entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<PurchaseTelemetryEvent> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return PurchaseTelemetryEvent.fromWire(raw, mode: mode);
+  }
+
+  Field<PurchaseTelemetryEvent, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }

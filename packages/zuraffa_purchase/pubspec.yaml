@@ -21,7 +21,7 @@ dependencies:
   in_app_purchase: ^3.3.1
   # The archetype annotations behind the generated wire codecs
   # (entitlement document, telemetry projections, journal snapshot).
-  zorphy_annotation: ^3.11.1
+  zorphy_annotation: ^3.11.2
   # The subscription seam this package adapts: `SubscriptionStorePort` is the
   # contract `PurchaseSubscriptionStore` implements, so a consuming app can hand
   # a real store straight to `SubscriptionService`. The dependency is one-way -
@@ -37,12 +37,12 @@ dev_dependencies:
   in_app_purchase_platform_interface: ^1.4.1
   # The mutation audit the `zfa tdd verify` gate runs over the production
   # surface (scoped by mutation-test.xml).
-  zuraffa_mutation_test: ^2.0.4
+  zuraffa_mutation_test: ^2.0.5
 
   build_runner: ^2.4.0
   # The Zorphy archetype generator: emits the `.zorphy.dart` parts the
   # `$`-prefixed specs declare.
-  zorphy: ^3.11.1
+  zorphy: ^3.11.2
   coverage: ^1.15.1
 flutter:
   plugin:
