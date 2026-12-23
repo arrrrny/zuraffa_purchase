@@ -2,7 +2,7 @@ name: purchase_example
 description: "Runnable example and StoreKit verification harness for the zuraffa_purchase family."
 publish_to: 'none'
 
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 
 environment:
   sdk: ^3.14.0
@@ -17,10 +17,10 @@ dependencies:
   # A local checkout is swapped in with dependency_overrides while working on
   # the family itself (never committed).
   zuraffa_core: ^8.0.0-dev.51
-  zuraffa_purchase: ^8.0.0-dev.61
-  zuraffa_purchase_ios: ^8.0.0-dev.61
-  zuraffa_purchase_macos: ^8.0.0-dev.61
-  zuraffa_purchase_android: ^8.0.0-dev.61
+  zuraffa_purchase: ^8.0.0-dev.63
+  zuraffa_purchase_ios: ^8.0.0-dev.63
+  zuraffa_purchase_macos: ^8.0.0-dev.63
+  zuraffa_purchase_android: ^8.0.0-dev.63
 
 dev_dependencies:
   flutter_test:

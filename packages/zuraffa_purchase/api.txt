@@ -59,6 +59,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     == (method: bool Function(Object))
     toString (method: String Function())
   EntitlementDocument (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<EntitlementDocument>)
     entriesPointer (static const getter: String = '/entries')
     generatedAtPointer (static const getter: String = '/generatedAt')
     lenses (static const getter: EntitlementDocumentLenses = EntitlementDocumentLenses())
@@ -97,6 +98,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     maybeSingle (static method: EntitlementDocument? Function({int depth = 0, int seed = 0}))
     single (static method: EntitlementDocument Function({int depth = 0, int seed = 0}))
   EntitlementEntry (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<EntitlementEntry>)
     expiresAtPointer (static const getter: String = '/expiresAt')
     grantedAtPointer (static const getter: String = '/grantedAt')
     lenses (static const getter: EntitlementEntryLenses = EntitlementEntryLenses())
@@ -210,6 +212,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     read (method: Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> Function())
     write (method: Future<void> Function(PurchaseJournalSnapshot))
   LegacyPurchaseResult (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<LegacyPurchaseResult>)
     expiresAtPointer (static const getter: String = '/expires_at')
     lenses (static const getter: LegacyPurchaseResultLenses = LegacyPurchaseResultLenses())
     pendingFinishPointer (static const getter: String = '/pending_finish')
@@ -319,6 +322,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     userId (getter: String)
     record (method: Future<EntitlementDocument?> Function(StorePurchase))
   PurchaseJournalSnapshot (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<PurchaseJournalSnapshot>)
     documentPointer (static const getter: String = '/document')
     lenses (static const getter: PurchaseJournalSnapshotLenses = PurchaseJournalSnapshotLenses())
     transactionIdsPointer (static const getter: String = '/transactionIds')
@@ -429,6 +433,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     restore (method: Future<List<StorePurchase>> Function())
   PurchaseTelemetryEvent (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     attributesPointer (static const getter: String = '/attributes')
+    descriptor (static const getter: ZorphyValueDescriptor<PurchaseTelemetryEvent>)
     lenses (static const getter: PurchaseTelemetryEventLenses = PurchaseTelemetryEventLenses())
     namePointer (static const getter: String = '/name')
     fromJson (static method: ZorphyBoundaryResult<PurchaseTelemetryEvent> Function(Map<String, dynamic>))
@@ -458,6 +463,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     maybeSingle (static method: PurchaseTelemetryEvent? Function({int depth = 0, int seed = 0}))
     single (static method: PurchaseTelemetryEvent Function({int depth = 0, int seed = 0}))
   PurchaseUiEntitlementLeaf (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<PurchaseUiEntitlementLeaf>)
     expiresAtPointer (static const getter: String = '/expiresAt')
     labelPointer (static const getter: String = '/label')
     lenses (static const getter: PurchaseUiEntitlementLeafLenses = PurchaseUiEntitlementLeafLenses())
@@ -496,6 +502,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     maybeSingle (static method: PurchaseUiEntitlementLeaf? Function({int depth = 0, int seed = 0}))
     single (static method: PurchaseUiEntitlementLeaf Function({int depth = 0, int seed = 0}))
   PurchaseUiScreenDocument (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<PurchaseUiScreenDocument>)
     leavesPointer (static const getter: String = '/leaves')
     lenses (static const getter: PurchaseUiScreenDocumentLenses = PurchaseUiScreenDocumentLenses())
     screenIdPointer (static const getter: String = '/screenId')
@@ -810,16 +817,18 @@ package:in_app_purchase_platform_interface/src/types/purchase_details.dart:
   PurchaseDetails (referenced)
 package:in_app_purchase_platform_interface/src/types/purchase_param.dart:
   PurchaseParam (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.1):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.2):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.1):
+package:zorphy_annotation/src/boundary.dart (^3.11.2):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.1):
+package:zorphy_annotation/src/lens.dart (^3.11.2):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.1):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.2):
+  ZorphyValueDescriptor (referenced)
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.2):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.1):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.2):
   ZorphyWireMode (referenced)
 package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.51):
   ZfaBootstrapBuilder (referenced)
@@ -832,19 +841,19 @@ package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
   AppFailure (referenced)
 package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
   Result (referenced)
-package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.61):
+package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.63):
   StoreApi (see above)
   StoreProduct (see above)
   StorePurchaseRequest (see above)
   StoreTransaction (see above)
   StoreTransactionStatus (see above)
-package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.61):
+package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.63):
   StoreClient (see above)
-package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.61):
+package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.63):
   EntitlementState (referenced)
-package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.61):
+package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.63):
   Product (referenced)
-package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.61):
+package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.63):
   PurchaseRequest (referenced)
   StorePurchase (referenced)
   SubscriptionStorePort (referenced)

@@ -4,7 +4,7 @@ description: >-
   The platform contract for zuraffa_purchase's OS adapters: the StoreApi
   contract, the StoreClient transport seam, and the ZuraffaPurchasePlatform
   port every OS implementation registers through.
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 homepage: https://zuraffa.com
 
 environment:

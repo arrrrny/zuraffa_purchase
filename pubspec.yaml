@@ -3,7 +3,7 @@ description: >-
   Federated Flutter plugin workspace for zuraffa_purchase: the app-facing
   package, its platform interface, and the Android/iOS/macOS implementations.
 publish_to: none
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 environment:
   sdk: ^3.13.0
 workspace:
