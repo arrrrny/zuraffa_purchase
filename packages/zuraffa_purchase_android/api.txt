@@ -1,6 +1,48 @@
-# Public API surface of package:zuraffa_purchase_android. One export per line.
-src/android_purchase_exception.dart
-src/android_purchase_platform.dart
-src/android_purchase_store.dart
-src/play_dialect.dart
-src/register.dart
+environment:
+  flutter: >=3.41.0
+  sdk: ^3.13.0
+dependencies:
+  in_app_purchase: ^3.3.1
+package:zuraffa_purchase_android/zuraffa_purchase_android.dart:
+  createAndroidPurchaseModule (function: PurchaseModule Function({Duration purchaseTimeout = Duration(minutes: 2), String? restoreAccountId, Duration restoreQuietPeriod = Duration(seconds: 2), Duration restoreTimeout = Duration(minutes: 1), StoreApi? store}))
+  createAndroidPurchaseStore (function: StoreApi Function({StoreClient? client, Duration purchaseTimeout = Duration(minutes: 2), String? restoreAccountId, Duration restoreQuietPeriod = Duration(seconds: 2), Duration restoreTimeout = Duration(minutes: 1)}))
+  playPeriod (function: String? Function(ProductDetails))
+  playPurchaseParam (function: PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request}))
+  AndroidPurchaseException (class extends PurchaseException):
+    recoverableCodes (static const getter: Set<String> = {'restore_transactions_failed', 'channel-error'})
+    fromError (static method: PurchaseException Function(IAPError))
+    isRecoverable (static method: bool Function(String))
+    new (const constructor: AndroidPurchaseException Function(String, String, {required bool recoverable}))
+    fromNative (constructor: AndroidPurchaseException Function(String, String))
+  ZuraffaPurchaseAndroid (class extends Object implements ZuraffaPurchasePlatform, final):
+    registerWith (static method: void Function())
+    new (const constructor: ZuraffaPurchaseAndroid Function())
+    createStore (method: StoreApi Function({Duration purchaseTimeout = Duration(minutes: 2), String? restoreAccountId, Duration restoreQuietPeriod = Duration(seconds: 2), Duration restoreTimeout = Duration(minutes: 1)}))
+    dispose (method: Future<void> Function())
+dart:async:
+  Future (referenced)
+dart:core:
+  Duration (referenced)
+  Object (referenced)
+  Set (referenced)
+  String (referenced)
+  bool (referenced)
+package:in_app_purchase_platform_interface/src/errors/in_app_purchase_error.dart:
+  IAPError (referenced)
+package:in_app_purchase_platform_interface/src/types/product_details.dart:
+  ProductDetails (referenced)
+package:in_app_purchase_platform_interface/src/types/purchase_details.dart:
+  PurchaseDetails (referenced)
+package:in_app_purchase_platform_interface/src/types/purchase_param.dart:
+  PurchaseParam (referenced)
+package:zuraffa_purchase/src/di.dart (^8.0.0-dev.61):
+  PurchaseModule (referenced)
+package:zuraffa_purchase/src/purchase_exception.dart (^8.0.0-dev.61):
+  PurchaseException (referenced)
+package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.61):
+  StoreApi (referenced)
+  StorePurchaseRequest (referenced)
+package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.61):
+  StoreClient (referenced)
+package:zuraffa_purchase_platform_interface/src/zuraffa_purchase_platform.dart (^8.0.0-dev.61):
+  ZuraffaPurchasePlatform (referenced)

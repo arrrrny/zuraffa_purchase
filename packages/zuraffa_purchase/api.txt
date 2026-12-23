@@ -1,26 +1,850 @@
-# Public API surface of package:zuraffa_purchase. One export per line.
-package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart
-src/catalog_product.dart
-src/di.dart
-src/entitlement_document.dart
-src/entitlement_projection.dart
-src/in_app_purchase_client.dart
-src/in_app_purchase_store_api.dart
-src/migration.dart
-src/mock_purchase_store.dart
-src/purchase_exception.dart
-src/purchase_intent.dart
-src/purchase_journal.dart
-src/purchase_journal_snapshot.dart
-src/purchase_outcome.dart
-src/purchase_port.dart
-src/purchase_service.dart
-src/purchase_status.dart
-src/purchase_store_adapter.dart
-src/purchase_subscription_store.dart
-src/purchase_telemetry.dart
-src/recording_store_api.dart
-src/scripted_purchase_port.dart
-src/store_api_purchase_port.dart
-src/store_dialect.dart
-src/store_event_queue.dart
+environment:
+  flutter: >=3.41.0
+  sdk: ^3.13.0
+package:zuraffa_purchase/zuraffa_purchase.dart:
+  sensitiveFieldNames (static const getter: Set<String> = {'receipt', 'receiptData', 'serverVerificationData', 'verificationData', 'signature', 'purchaseToken', 'transactionSecret', 'storePayload'})
+  assertNoSensitiveFields (function: void Function(Object?))
+  emptyEntitlementDocument (function: EntitlementDocument Function(String, {int now = 0}))
+  storePeriodDuration (function: Duration? Function(String?))
+  $EntitlementDocument (class extends Object, abstract):
+    new (constructor: $EntitlementDocument Function())
+    entries (getter: Map<String, EntitlementEntry>)
+    generatedAt (getter: int)
+    revision (getter: int)
+    userId (getter: String)
+  $EntitlementEntry (class extends Object, abstract):
+    new (constructor: $EntitlementEntry Function())
+    expiresAt (getter: int?)
+    grantedAt (getter: int)
+    productId (getter: String)
+    state (getter: EntitlementState)
+  $LegacyPurchaseResult (class extends Object, abstract):
+    new (constructor: $LegacyPurchaseResult Function())
+    expiresAt (getter: int?)
+    pendingFinish (getter: bool?)
+    productId (getter: String)
+    purchasedAt (getter: int)
+    receipt (getter: String?)
+    status (getter: String)
+    transactionId (getter: String)
+  $PurchaseJournalSnapshot (class extends Object, abstract):
+    new (constructor: $PurchaseJournalSnapshot Function())
+    document (getter: EntitlementDocument)
+    transactionIds (getter: List<String>)
+    userId (getter: String)
+  $PurchaseTelemetryEvent (class extends Object, abstract):
+    new (constructor: $PurchaseTelemetryEvent Function())
+    attributes (getter: Map<String, Object?>)
+    name (getter: String)
+  $PurchaseUiEntitlementLeaf (class extends Object, abstract):
+    new (constructor: $PurchaseUiEntitlementLeaf Function())
+    expiresAt (getter: int?)
+    label (getter: String)
+    productId (getter: String)
+    state (getter: EntitlementState)
+  $PurchaseUiScreenDocument (class extends Object, abstract):
+    new (constructor: $PurchaseUiScreenDocument Function())
+    leaves (getter: List<PurchaseUiEntitlementLeaf>)
+    screenId (getter: String)
+    userId (getter: String)
+  CatalogProduct (class extends Object):
+    new (const constructor: CatalogProduct Function({required String currency, required String description, required String id, String? period, required int priceMicros, required String title}))
+    currency (getter: String)
+    description (getter: String)
+    hashCode (getter: int)
+    id (getter: String)
+    period (getter: String?)
+    priceMicros (getter: int)
+    title (getter: String)
+    == (method: bool Function(Object))
+    toString (method: String Function())
+  EntitlementDocument (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    entriesPointer (static const getter: String = '/entries')
+    generatedAtPointer (static const getter: String = '/generatedAt')
+    lenses (static const getter: EntitlementDocumentLenses = EntitlementDocumentLenses())
+    revisionPointer (static const getter: String = '/revision')
+    userIdPointer (static const getter: String = '/userId')
+    fromJson (static method: ZorphyBoundaryResult<EntitlementDocument> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<EntitlementDocument> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<EntitlementDocument, Object?>? Function(String))
+    fromTrusted (constructor: EntitlementDocument Function({required Map<String, EntitlementEntry> entries, required int generatedAt, required int revision, required String userId}))
+    copyWith (getter: EntitlementDocumentCopyWith)
+    entries (getter: Map<String, EntitlementEntry>)
+    generatedAt (getter: int)
+    hashCode (getter: int)
+    revision (getter: int)
+    userId (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  EntitlementDocumentCopyWith (class extends Object, abstract, interface):
+    call (method: EntitlementDocument Function({Map<String, EntitlementEntry>? entries, int? generatedAt, int? revision, String? userId}))
+  EntitlementDocumentFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<EntitlementDocument, Object?>>)
+    entries (static const getter: ZorphyField<EntitlementDocument, Map<String, EntitlementEntry>>)
+    generatedAt (static const getter: ZorphyField<EntitlementDocument, int>)
+    revision (static const getter: ZorphyField<EntitlementDocument, int>)
+    userId (static const getter: ZorphyField<EntitlementDocument, String>)
+  EntitlementDocumentLenses (class extends Object, final):
+    new (const constructor: EntitlementDocumentLenses Function())
+    entries (getter: ZorphyLens<EntitlementDocument, Map<String, EntitlementEntry>>)
+    generatedAt (getter: ZorphyLens<EntitlementDocument, int>)
+    revision (getter: ZorphyLens<EntitlementDocument, int>)
+    userId (getter: ZorphyLens<EntitlementDocument, String>)
+  EntitlementDocumentMockData (class extends Object):
+    list (static method: List<EntitlementDocument> Function({int count = 10}))
+    maybeSingle (static method: EntitlementDocument? Function({int depth = 0, int seed = 0}))
+    single (static method: EntitlementDocument Function({int depth = 0, int seed = 0}))
+  EntitlementEntry (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    expiresAtPointer (static const getter: String = '/expiresAt')
+    grantedAtPointer (static const getter: String = '/grantedAt')
+    lenses (static const getter: EntitlementEntryLenses = EntitlementEntryLenses())
+    productIdPointer (static const getter: String = '/productId')
+    statePointer (static const getter: String = '/state')
+    fromJson (static method: ZorphyBoundaryResult<EntitlementEntry> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<EntitlementEntry> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<EntitlementEntry, Object?>? Function(String))
+    fromTrusted (const constructor: EntitlementEntry Function({int? expiresAt, required int grantedAt, required String productId, required EntitlementState state}))
+    copyWith (getter: EntitlementEntryCopyWith)
+    expiresAt (getter: int?)
+    grantedAt (getter: int)
+    hashCode (getter: int)
+    productId (getter: String)
+    state (getter: EntitlementState)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  EntitlementEntryCopyWith (class extends Object, abstract, interface):
+    call (method: EntitlementEntry Function({int? expiresAt, int? grantedAt, String? productId, EntitlementState? state}))
+  EntitlementEntryFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<EntitlementEntry, Object?>>)
+    expiresAt (static const getter: ZorphyField<EntitlementEntry, int?>)
+    grantedAt (static const getter: ZorphyField<EntitlementEntry, int>)
+    productId (static const getter: ZorphyField<EntitlementEntry, String>)
+    state (static const getter: ZorphyField<EntitlementEntry, EntitlementState>)
+  EntitlementEntryLenses (class extends Object, final):
+    new (const constructor: EntitlementEntryLenses Function())
+    expiresAt (getter: ZorphyLens<EntitlementEntry, int?>)
+    grantedAt (getter: ZorphyLens<EntitlementEntry, int>)
+    productId (getter: ZorphyLens<EntitlementEntry, String>)
+    state (getter: ZorphyLens<EntitlementEntry, EntitlementState>)
+  EntitlementEntryMockData (class extends Object):
+    list (static method: List<EntitlementEntry> Function({int count = 10}))
+    maybeSingle (static method: EntitlementEntry? Function({int depth = 0, int seed = 0}))
+    single (static method: EntitlementEntry Function({int depth = 0, int seed = 0}))
+  EntitlementField (enum):
+    expiresAt (enum constant: EntitlementField)
+    grantedAt (enum constant: EntitlementField)
+    presence (enum constant: EntitlementField)
+    state (enum constant: EntitlementField)
+    values (static const getter: List<EntitlementField>)
+  EntitlementLeaf (class extends Object, final):
+    new (const constructor: EntitlementLeaf Function(String, EntitlementField))
+    field (getter: EntitlementField)
+    hashCode (getter: int)
+    productId (getter: String)
+    == (method: bool Function(Object))
+    toString (method: String Function())
+  EntitlementLeafHandle (class extends Object, final):
+    changes (getter: Stream<Object?>)
+    leaf (getter: EntitlementLeaf)
+    value (getter: Object?)
+    close (method: Future<void> Function())
+  EntitlementPatch (class extends Object, sealed (immediate subtypes: ExpireEntitlement, GrantEntitlement, RestoreEntitlements, RevokeEntitlement)):
+    apply (method: EntitlementDocument Function(EntitlementDocument, {int? now}))
+  EntitlementProjection (class extends Object, final):
+    new (constructor: EntitlementProjection Function({required EntitlementDocument initial, int Function()? now, required ZfaStore store}))
+    document (getter: EntitlementDocument)
+    store (getter: ZfaStore)
+    apply (method: EntitlementDocument Function(EntitlementPatch))
+    dispose (method: Future<void> Function())
+    watch (method: EntitlementLeafHandle Function(EntitlementLeaf))
+  ExpireEntitlement (class extends EntitlementPatch, final):
+    new (const constructor: ExpireEntitlement Function({required String productId}))
+    productId (getter: String)
+  FilePurchaseJournalStorage (class extends Object implements PurchaseJournalStorage, final):
+    new (constructor: FilePurchaseJournalStorage Function(String))
+    path (getter: String)
+    read (method: Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> Function())
+    write (method: Future<void> Function(PurchaseJournalSnapshot))
+  GrantEntitlement (class extends EntitlementPatch, final):
+    new (const constructor: GrantEntitlement Function({int? expiresAt, required int grantedAt, required String productId, EntitlementState state = EntitlementState.active}))
+    expiresAt (getter: int?)
+    grantedAt (getter: int)
+    productId (getter: String)
+    state (getter: EntitlementState)
+  InAppPurchaseStoreApi (class extends Object implements StoreApi):
+    new (constructor: InAppPurchaseStoreApi Function({required StoreClient client, Duration purchaseTimeout = Duration(minutes: 2), String? restoreAccountId, Duration restoreQuietPeriod = Duration(seconds: 2), Duration restoreTimeout = Duration(minutes: 1)}))
+    client (getter: StoreClient)
+    purchaseTimeout (getter: Duration)
+    restoreAccountId (getter: String?)
+    restoreQuietPeriod (getter: Duration)
+    restoreTimeout (getter: Duration)
+    transactions (getter: Stream<List<StoreTransaction>>)
+    complete (method: Future<void> Function(String))
+    dispose (method: Future<void> Function())
+    isAvailable (method: Future<bool> Function())
+    purchase (method: Future<StoreTransaction> Function(StorePurchaseRequest))
+    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
+    restore (method: Future<List<StoreTransaction>> Function())
+  InAppPurchaseStoreClient (class extends Object implements StoreClient):
+    new (constructor: InAppPurchaseStoreClient Function({PurchaseException Function(IAPError)? errorFactory, int Function()? now, String? Function(ProductDetails)? periodResolver, PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request})? purchaseParamBuilder, InAppPurchase? purchases, bool Function(PurchaseDetails)? requiresPurchaseId}))
+    errorFactory (getter: PurchaseException Function(IAPError)?)
+    now (getter: int Function())
+    periodResolver (getter: String? Function(ProductDetails)?)
+    purchaseParamBuilder (getter: PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request})?)
+    purchases (getter: InAppPurchase)
+    requiresPurchaseId (getter: bool Function(PurchaseDetails)?)
+    transactionStream (getter: Stream<List<StoreTransaction>>)
+    complete (method: Future<void> Function(String))
+    isAvailable (method: Future<bool> Function())
+    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
+    restore (method: Future<void> Function({String? applicationUserName}))
+    startPurchase (method: Future<void> Function(StorePurchaseRequest))
+  InMemoryPurchaseJournalStorage (class extends Object implements PurchaseJournalStorage, final):
+    new (constructor: InMemoryPurchaseJournalStorage Function())
+    data (getter: PurchaseJournalSnapshot?)
+    data= (setter: PurchaseJournalSnapshot?)
+    read (method: Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> Function())
+    write (method: Future<void> Function(PurchaseJournalSnapshot))
+  LegacyPurchaseResult (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    expiresAtPointer (static const getter: String = '/expires_at')
+    lenses (static const getter: LegacyPurchaseResultLenses = LegacyPurchaseResultLenses())
+    pendingFinishPointer (static const getter: String = '/pending_finish')
+    productIdPointer (static const getter: String = '/product_id')
+    purchasedAtPointer (static const getter: String = '/purchased_at')
+    receiptPointer (static const getter: String = '/receipt')
+    statusPointer (static const getter: String = '/status')
+    transactionIdPointer (static const getter: String = '/transaction_id')
+    fromJson (static method: ZorphyBoundaryResult<LegacyPurchaseResult> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<LegacyPurchaseResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<LegacyPurchaseResult, Object?>? Function(String))
+    fromTrusted (const constructor: LegacyPurchaseResult Function({int? expiresAt, bool? pendingFinish, required String productId, required int purchasedAt, String? receipt, required String status, required String transactionId}))
+    copyWith (getter: LegacyPurchaseResultCopyWith)
+    expiresAt (getter: int?)
+    hashCode (getter: int)
+    pendingFinish (getter: bool?)
+    productId (getter: String)
+    purchasedAt (getter: int)
+    receipt (getter: String?)
+    status (getter: String)
+    transactionId (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  LegacyPurchaseResultCopyWith (class extends Object, abstract, interface):
+    call (method: LegacyPurchaseResult Function({int? expiresAt, bool? pendingFinish, String? productId, int? purchasedAt, String? receipt, String? status, String? transactionId}))
+  LegacyPurchaseResultFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<LegacyPurchaseResult, Object?>>)
+    expiresAt (static const getter: ZorphyField<LegacyPurchaseResult, int?>)
+    pendingFinish (static const getter: ZorphyField<LegacyPurchaseResult, bool?>)
+    productId (static const getter: ZorphyField<LegacyPurchaseResult, String>)
+    purchasedAt (static const getter: ZorphyField<LegacyPurchaseResult, int>)
+    receipt (static const getter: ZorphyField<LegacyPurchaseResult, String?>)
+    status (static const getter: ZorphyField<LegacyPurchaseResult, String>)
+    transactionId (static const getter: ZorphyField<LegacyPurchaseResult, String>)
+  LegacyPurchaseResultLenses (class extends Object, final):
+    new (const constructor: LegacyPurchaseResultLenses Function())
+    expiresAt (getter: ZorphyLens<LegacyPurchaseResult, int?>)
+    pendingFinish (getter: ZorphyLens<LegacyPurchaseResult, bool?>)
+    productId (getter: ZorphyLens<LegacyPurchaseResult, String>)
+    purchasedAt (getter: ZorphyLens<LegacyPurchaseResult, int>)
+    receipt (getter: ZorphyLens<LegacyPurchaseResult, String?>)
+    status (getter: ZorphyLens<LegacyPurchaseResult, String>)
+    transactionId (getter: ZorphyLens<LegacyPurchaseResult, String>)
+  LegacyPurchaseResultMockData (class extends Object):
+    list (static method: List<LegacyPurchaseResult> Function({int count = 10}))
+    maybeSingle (static method: LegacyPurchaseResult? Function({int depth = 0, int seed = 0}))
+    single (static method: LegacyPurchaseResult Function({int depth = 0, int seed = 0}))
+  MockPurchaseScenario (enum):
+    cancellation (enum constant: MockPurchaseScenario)
+    expiration (enum constant: MockPurchaseScenario)
+    failure (enum constant: MockPurchaseScenario)
+    pending (enum constant: MockPurchaseScenario)
+    restore (enum constant: MockPurchaseScenario)
+    success (enum constant: MockPurchaseScenario)
+    values (static const getter: List<MockPurchaseScenario>)
+  MockPurchaseStore (class extends Object implements StoreApi, final):
+    defaultMockCatalog (static const getter: List<StoreProduct> = [StoreProduct(currency: 'USD', description: 'monthly plan', id: 'pro.monthly', period: 'P1M', priceMicros: 4990000, title: 'Pro monthly')])
+    monthlyProductId (static const getter: String = 'pro.monthly')
+    new (constructor: MockPurchaseStore Function({bool available = true, List<StoreProduct> catalog = [StoreProduct(currency: 'USD', description: 'monthly plan', id: 'pro.monthly', period: 'P1M', priceMicros: 4990000, title: 'Pro monthly')], int now = 1700000000000, MockPurchaseScenario scenario = MockPurchaseScenario.success}))
+    available (getter: bool)
+    available= (setter: bool)
+    catalog (getter: List<StoreProduct>)
+    completed (getter: List<String>)
+    now (getter: int)
+    requests (getter: List<StorePurchaseRequest>)
+    scenario (getter: MockPurchaseScenario)
+    scenario= (setter: MockPurchaseScenario)
+    transactions (getter: Stream<List<StoreTransaction>>)
+    complete (method: Future<void> Function(String))
+    dispose (method: Future<void> Function())
+    isAvailable (method: Future<bool> Function())
+    purchase (method: Future<StoreTransaction> Function(StorePurchaseRequest))
+    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
+    restore (method: Future<List<StoreTransaction>> Function())
+    script (method: void Function(List<MockPurchaseScenario>))
+  PendingStoreEvent (class extends Object):
+    new (constructor: PendingStoreEvent Function(Future<List<StoreTransaction>>, void Function()))
+    future (getter: Future<List<StoreTransaction>>)
+    cancel (method: void Function())
+  PurchaseException (class extends Object implements Exception):
+    new (const constructor: PurchaseException Function(String, String, {required bool recoverable}))
+    cancelled (constructor: PurchaseException Function())
+    pending (constructor: PurchaseException Function())
+    planChangeUnknown (constructor: PurchaseException Function(String))
+    planChangeUnsupported (constructor: PurchaseException Function(String))
+    productUnavailable (constructor: PurchaseException Function(String))
+    storeError (constructor: PurchaseException Function(String, {bool recoverable = true}))
+    storeNotAvailable (constructor: PurchaseException Function())
+    storeUnavailable (constructor: PurchaseException Function(String, {bool recoverable = true}))
+    timeout (constructor: PurchaseException Function(String))
+    code (getter: String)
+    message (getter: String)
+    recoverable (getter: bool)
+    toString (method: String Function())
+  PurchaseIntent (class extends Object):
+    new (const constructor: PurchaseIntent Function({String? appAccountId, String? oldPurchaseId, required String productId}))
+    appAccountId (getter: String?)
+    oldPurchaseId (getter: String?)
+    productId (getter: String)
+  PurchaseJournal (class extends Object, final):
+    open (static method: Future<PurchaseJournal> Function(PurchaseJournalStorage, {int Function()? now, required String userId}))
+    appliedTransactionIds (getter: Set<String>)
+    document (getter: EntitlementDocument)
+    storage (getter: PurchaseJournalStorage)
+    userId (getter: String)
+    record (method: Future<EntitlementDocument?> Function(StorePurchase))
+  PurchaseJournalSnapshot (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    documentPointer (static const getter: String = '/document')
+    lenses (static const getter: PurchaseJournalSnapshotLenses = PurchaseJournalSnapshotLenses())
+    transactionIdsPointer (static const getter: String = '/transactionIds')
+    userIdPointer (static const getter: String = '/userId')
+    fromJson (static method: ZorphyBoundaryResult<PurchaseJournalSnapshot> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<PurchaseJournalSnapshot> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<PurchaseJournalSnapshot, Object?>? Function(String))
+    fromTrusted (constructor: PurchaseJournalSnapshot Function({required EntitlementDocument document, required List<String> transactionIds, required String userId}))
+    copyWith (getter: PurchaseJournalSnapshotCopyWith)
+    document (getter: EntitlementDocument)
+    hashCode (getter: int)
+    transactionIds (getter: List<String>)
+    userId (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  PurchaseJournalSnapshotCopyWith (class extends Object, abstract, interface):
+    call (method: PurchaseJournalSnapshot Function({EntitlementDocument? document, List<String>? transactionIds, String? userId}))
+  PurchaseJournalSnapshotFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<PurchaseJournalSnapshot, Object?>>)
+    document (static const getter: ZorphyField<PurchaseJournalSnapshot, EntitlementDocument>)
+    transactionIds (static const getter: ZorphyField<PurchaseJournalSnapshot, List<String>>)
+    userId (static const getter: ZorphyField<PurchaseJournalSnapshot, String>)
+  PurchaseJournalSnapshotLenses (class extends Object, final):
+    new (const constructor: PurchaseJournalSnapshotLenses Function())
+    document (getter: ZorphyLens<PurchaseJournalSnapshot, EntitlementDocument>)
+    transactionIds (getter: ZorphyLens<PurchaseJournalSnapshot, List<String>>)
+    userId (getter: ZorphyLens<PurchaseJournalSnapshot, String>)
+  PurchaseJournalSnapshotMockData (class extends Object):
+    list (static method: List<PurchaseJournalSnapshot> Function({int count = 10}))
+    maybeSingle (static method: PurchaseJournalSnapshot? Function({int depth = 0, int seed = 0}))
+    single (static method: PurchaseJournalSnapshot Function({int depth = 0, int seed = 0}))
+  PurchaseJournalStorage (class extends Object, abstract):
+    new (constructor: PurchaseJournalStorage Function())
+    read (method: Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> Function())
+    write (method: Future<void> Function(PurchaseJournalSnapshot))
+  PurchaseLedger (class extends Object, final):
+    new (constructor: PurchaseLedger Function({required PurchaseJournal journal, required EntitlementProjection projection}))
+    journal (getter: PurchaseJournal)
+    projection (getter: EntitlementProjection)
+    record (method: Future<bool> Function(StorePurchase))
+  PurchaseModule (class extends ZfaModule, final):
+    new (constructor: PurchaseModule Function({Duration billingPeriod = Duration(days: 31), Map<String, Duration> billingPeriods = {}, int Function()? now, PurchasePort? port, StoreApi? store}))
+    billingPeriod (getter: Duration)
+    dependsOn (getter: Set<String>)
+    id (getter: String)
+    port (getter: PurchasePort)
+    service (getter: PurchaseService)
+    subscriptionStore (getter: PurchaseStoreAdapter)
+    configure (method: void Function(ZfaBootstrapBuilder))
+    start (method: Future<Result<void, AppFailure>> Function(ZfaContext))
+    stop (method: Future<void> Function())
+  PurchaseNotWired (class extends Object implements Exception):
+    new (const constructor: PurchaseNotWired Function())
+    toString (method: String Function())
+  PurchaseOutcome (class extends Object):
+    new (const constructor: PurchaseOutcome Function({int? expiresAt, bool pendingFinish = false, required String productId, required int purchasedAt, String? receipt, required PurchaseStatus status, required String transactionId}))
+    expiresAt (getter: int?)
+    hashCode (getter: int)
+    pendingFinish (getter: bool)
+    productId (getter: String)
+    purchasedAt (getter: int)
+    receipt (getter: String?)
+    status (getter: PurchaseStatus)
+    transactionId (getter: String)
+    == (method: bool Function(Object))
+    toString (method: String Function())
+  PurchasePort (class extends Object, abstract):
+    new (const constructor: PurchasePort Function())
+    finish (method: Future<Result<void, AppFailure>> Function(String, ZfaContext))
+    products (method: Future<Result<List<CatalogProduct>, AppFailure>> Function(List<String>, ZfaContext))
+    purchase (method: Future<Result<PurchaseOutcome, AppFailure>> Function(PurchaseIntent, ZfaContext))
+    restore (method: Future<Result<List<PurchaseOutcome>, AppFailure>> Function(ZfaContext))
+  PurchaseService (class extends Object):
+    new (const constructor: PurchaseService Function({required PurchasePort port}))
+    port (getter: PurchasePort)
+    finish (method: Future<Result<void, AppFailure>> Function(String, ZfaContext))
+    products (method: Future<Result<List<CatalogProduct>, AppFailure>> Function(List<String>, ZfaContext))
+    purchase (method: Future<Result<PurchaseOutcome, AppFailure>> Function(PurchaseIntent, ZfaContext))
+    restore (method: Future<Result<List<PurchaseOutcome>, AppFailure>> Function(ZfaContext))
+  PurchaseStatus (enum):
+    cancelled (enum constant: PurchaseStatus)
+    failed (enum constant: PurchaseStatus)
+    pending (enum constant: PurchaseStatus)
+    purchased (enum constant: PurchaseStatus)
+    restored (enum constant: PurchaseStatus)
+    values (static const getter: List<PurchaseStatus>)
+  PurchaseStoreAdapter (class extends Object implements SubscriptionStorePort, final):
+    new (const constructor: PurchaseStoreAdapter Function({Duration billingPeriod = Duration(days: 31), Map<String, Duration> billingPeriods = {}, int Function()? now, required PurchasePort port}))
+    billingPeriod (getter: Duration)
+    billingPeriods (getter: Map<String, Duration>)
+    now (getter: int Function()?)
+    port (getter: PurchasePort)
+    fetchProducts (method: Future<Result<List<Product>, AppFailure>> Function(List<String>, ZfaContext))
+    finishPurchase (method: Future<Result<void, AppFailure>> Function(String, ZfaContext))
+    purchase (method: Future<Result<StorePurchase, AppFailure>> Function(PurchaseRequest, ZfaContext))
+    restore (method: Future<Result<List<StorePurchase>, AppFailure>> Function(ZfaContext))
+  PurchaseSubscriptionStore (class extends Object):
+    new (const constructor: PurchaseSubscriptionStore Function({Duration billingPeriod = Duration(days: 31), Map<String, Duration> billingPeriods = {}, int Function()? now, required PurchasePort port}))
+    billingPeriod (getter: Duration)
+    billingPeriods (getter: Map<String, Duration>)
+    now (getter: int Function()?)
+    port (getter: PurchasePort)
+    fetchProducts (method: Future<List<Product>> Function(List<String>))
+    finishPurchase (method: Future<void> Function(String))
+    purchase (method: Future<StorePurchase> Function(PurchaseRequest))
+    restore (method: Future<List<StorePurchase>> Function())
+  PurchaseTelemetryEvent (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    attributesPointer (static const getter: String = '/attributes')
+    lenses (static const getter: PurchaseTelemetryEventLenses = PurchaseTelemetryEventLenses())
+    namePointer (static const getter: String = '/name')
+    fromJson (static method: ZorphyBoundaryResult<PurchaseTelemetryEvent> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<PurchaseTelemetryEvent> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<PurchaseTelemetryEvent, Object?>? Function(String))
+    fromTrusted (constructor: PurchaseTelemetryEvent Function({required Map<String, Object?> attributes, required String name}))
+    attributes (getter: Map<String, Object?>)
+    copyWith (getter: PurchaseTelemetryEventCopyWith)
+    hashCode (getter: int)
+    name (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  PurchaseTelemetryEventCopyWith (class extends Object, abstract, interface):
+    call (method: PurchaseTelemetryEvent Function({Map<String, Object?>? attributes, String? name}))
+  PurchaseTelemetryEventFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<PurchaseTelemetryEvent, Object?>>)
+    attributes (static const getter: ZorphyField<PurchaseTelemetryEvent, Map<String, Object?>>)
+    name (static const getter: ZorphyField<PurchaseTelemetryEvent, String>)
+  PurchaseTelemetryEventLenses (class extends Object, final):
+    new (const constructor: PurchaseTelemetryEventLenses Function())
+    attributes (getter: ZorphyLens<PurchaseTelemetryEvent, Map<String, Object?>>)
+    name (getter: ZorphyLens<PurchaseTelemetryEvent, String>)
+  PurchaseTelemetryEventMockData (class extends Object):
+    list (static method: List<PurchaseTelemetryEvent> Function({int count = 10}))
+    maybeSingle (static method: PurchaseTelemetryEvent? Function({int depth = 0, int seed = 0}))
+    single (static method: PurchaseTelemetryEvent Function({int depth = 0, int seed = 0}))
+  PurchaseUiEntitlementLeaf (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    expiresAtPointer (static const getter: String = '/expiresAt')
+    labelPointer (static const getter: String = '/label')
+    lenses (static const getter: PurchaseUiEntitlementLeafLenses = PurchaseUiEntitlementLeafLenses())
+    productIdPointer (static const getter: String = '/productId')
+    statePointer (static const getter: String = '/state')
+    fromJson (static method: ZorphyBoundaryResult<PurchaseUiEntitlementLeaf> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<PurchaseUiEntitlementLeaf> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<PurchaseUiEntitlementLeaf, Object?>? Function(String))
+    fromTrusted (const constructor: PurchaseUiEntitlementLeaf Function({int? expiresAt, required String label, required String productId, required EntitlementState state}))
+    copyWith (getter: PurchaseUiEntitlementLeafCopyWith)
+    expiresAt (getter: int?)
+    hashCode (getter: int)
+    label (getter: String)
+    productId (getter: String)
+    state (getter: EntitlementState)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  PurchaseUiEntitlementLeafCopyWith (class extends Object, abstract, interface):
+    call (method: PurchaseUiEntitlementLeaf Function({int? expiresAt, String? label, String? productId, EntitlementState? state}))
+  PurchaseUiEntitlementLeafFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<PurchaseUiEntitlementLeaf, Object?>>)
+    expiresAt (static const getter: ZorphyField<PurchaseUiEntitlementLeaf, int?>)
+    label (static const getter: ZorphyField<PurchaseUiEntitlementLeaf, String>)
+    productId (static const getter: ZorphyField<PurchaseUiEntitlementLeaf, String>)
+    state (static const getter: ZorphyField<PurchaseUiEntitlementLeaf, EntitlementState>)
+  PurchaseUiEntitlementLeafLenses (class extends Object, final):
+    new (const constructor: PurchaseUiEntitlementLeafLenses Function())
+    expiresAt (getter: ZorphyLens<PurchaseUiEntitlementLeaf, int?>)
+    label (getter: ZorphyLens<PurchaseUiEntitlementLeaf, String>)
+    productId (getter: ZorphyLens<PurchaseUiEntitlementLeaf, String>)
+    state (getter: ZorphyLens<PurchaseUiEntitlementLeaf, EntitlementState>)
+  PurchaseUiEntitlementLeafMockData (class extends Object):
+    list (static method: List<PurchaseUiEntitlementLeaf> Function({int count = 10}))
+    maybeSingle (static method: PurchaseUiEntitlementLeaf? Function({int depth = 0, int seed = 0}))
+    single (static method: PurchaseUiEntitlementLeaf Function({int depth = 0, int seed = 0}))
+  PurchaseUiScreenDocument (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    leavesPointer (static const getter: String = '/leaves')
+    lenses (static const getter: PurchaseUiScreenDocumentLenses = PurchaseUiScreenDocumentLenses())
+    screenIdPointer (static const getter: String = '/screenId')
+    userIdPointer (static const getter: String = '/userId')
+    fromJson (static method: ZorphyBoundaryResult<PurchaseUiScreenDocument> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<PurchaseUiScreenDocument> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<PurchaseUiScreenDocument, Object?>? Function(String))
+    fromTrusted (constructor: PurchaseUiScreenDocument Function({required List<PurchaseUiEntitlementLeaf> leaves, required String screenId, required String userId}))
+    copyWith (getter: PurchaseUiScreenDocumentCopyWith)
+    hashCode (getter: int)
+    leaves (getter: List<PurchaseUiEntitlementLeaf>)
+    screenId (getter: String)
+    userId (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  PurchaseUiScreenDocumentCopyWith (class extends Object, abstract, interface):
+    call (method: PurchaseUiScreenDocument Function({List<PurchaseUiEntitlementLeaf>? leaves, String? screenId, String? userId}))
+  PurchaseUiScreenDocumentFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<PurchaseUiScreenDocument, Object?>>)
+    leaves (static const getter: ZorphyField<PurchaseUiScreenDocument, List<PurchaseUiEntitlementLeaf>>)
+    screenId (static const getter: ZorphyField<PurchaseUiScreenDocument, String>)
+    userId (static const getter: ZorphyField<PurchaseUiScreenDocument, String>)
+  PurchaseUiScreenDocumentLenses (class extends Object, final):
+    new (const constructor: PurchaseUiScreenDocumentLenses Function())
+    leaves (getter: ZorphyLens<PurchaseUiScreenDocument, List<PurchaseUiEntitlementLeaf>>)
+    screenId (getter: ZorphyLens<PurchaseUiScreenDocument, String>)
+    userId (getter: ZorphyLens<PurchaseUiScreenDocument, String>)
+  PurchaseUiScreenDocumentMockData (class extends Object):
+    list (static method: List<PurchaseUiScreenDocument> Function({int count = 10}))
+    maybeSingle (static method: PurchaseUiScreenDocument? Function({int depth = 0, int seed = 0}))
+    single (static method: PurchaseUiScreenDocument Function({int depth = 0, int seed = 0}))
+  RecordingStoreApi (class extends Object implements StoreApi):
+    new (constructor: RecordingStoreApi Function({bool available = true, List<StoreProduct> catalog = [], Future<StoreTransaction> Function(StorePurchaseRequest)? onPurchase, List<StoreTransaction> restoredTransactions = []}))
+    available (getter: bool)
+    available= (setter: bool)
+    catalog (getter: List<StoreProduct>)
+    completedTransactionIds (getter: List<String>)
+    onPurchase (getter: Future<StoreTransaction> Function(StorePurchaseRequest)?)
+    purchaseRequests (getter: List<StorePurchaseRequest>)
+    restoredTransactions (getter: List<StoreTransaction>)
+    transactions (getter: Stream<List<StoreTransaction>>)
+    close (method: Future<void> Function())
+    complete (method: Future<void> Function(String))
+    dispose (method: Future<void> Function())
+    emit (method: void Function(List<StoreTransaction>))
+    isAvailable (method: Future<bool> Function())
+    purchase (method: Future<StoreTransaction> Function(StorePurchaseRequest))
+    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
+    restore (method: Future<List<StoreTransaction>> Function())
+  RestoreEntitlements (class extends EntitlementPatch, final):
+    new (const constructor: RestoreEntitlements Function(List<EntitlementEntry>))
+    entries (getter: List<EntitlementEntry>)
+  RevokeEntitlement (class extends EntitlementPatch, final):
+    new (const constructor: RevokeEntitlement Function({required String productId}))
+    productId (getter: String)
+  ScriptedPurchasePort (class extends Object implements PurchasePort):
+    new (constructor: ScriptedPurchasePort Function({List<CatalogProduct> catalog = [], Object? failure, PurchaseOutcome outcome = PurchaseOutcome(productId: 'pro.monthly', purchasedAt: 0, status: PurchaseStatus.purchased, transactionId: 'tx-1'), List<PurchaseOutcome> restored = []}))
+    catalog (getter: List<CatalogProduct>)
+    failure (getter: Object?)
+    finishedTransactionIds (getter: List<String>)
+    outcome (getter: PurchaseOutcome)
+    purchaseIntents (getter: List<PurchaseIntent>)
+    restored (getter: List<PurchaseOutcome>)
+    finish (method: Future<Result<void, AppFailure>> Function(String, ZfaContext))
+    products (method: Future<Result<List<CatalogProduct>, AppFailure>> Function(List<String>, ZfaContext))
+    purchase (method: Future<Result<PurchaseOutcome, AppFailure>> Function(PurchaseIntent, ZfaContext))
+    restore (method: Future<Result<List<PurchaseOutcome>, AppFailure>> Function(ZfaContext))
+  StoreApi (class extends Object, abstract):
+    new (const constructor: StoreApi Function())
+    transactions (getter: Stream<List<StoreTransaction>>)
+    complete (method: Future<void> Function(String))
+    dispose (method: Future<void> Function())
+    isAvailable (method: Future<bool> Function())
+    purchase (method: Future<StoreTransaction> Function(StorePurchaseRequest))
+    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
+    restore (method: Future<List<StoreTransaction>> Function())
+  StoreApiPurchasePort (class extends Object implements PurchasePort):
+    new (const constructor: StoreApiPurchasePort Function({StoreApi? store, StoreApi? Function()? storeResolver}))
+    store (getter: StoreApi?)
+    storeResolver (getter: StoreApi? Function()?)
+    finish (method: Future<Result<void, AppFailure>> Function(String, ZfaContext))
+    products (method: Future<Result<List<CatalogProduct>, AppFailure>> Function(List<String>, ZfaContext))
+    purchase (method: Future<Result<PurchaseOutcome, AppFailure>> Function(PurchaseIntent, ZfaContext))
+    restore (method: Future<Result<List<PurchaseOutcome>, AppFailure>> Function(ZfaContext))
+  StoreClient (class extends Object, abstract):
+    new (const constructor: StoreClient Function())
+    transactionStream (getter: Stream<List<StoreTransaction>>)
+    complete (method: Future<void> Function(String))
+    isAvailable (method: Future<bool> Function())
+    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
+    restore (method: Future<void> Function({String? applicationUserName}))
+    startPurchase (method: Future<void> Function(StorePurchaseRequest))
+  StoreEvent (class extends Object):
+    new (const constructor: StoreEvent Function(int, StoreTransaction))
+    seq (getter: int)
+    transaction (getter: StoreTransaction)
+  StoreEventQueue (class extends Object):
+    recentLimit (static const getter: int = 64)
+    new (constructor: StoreEventQueue Function({required Stream<List<StoreTransaction>> source}))
+    events (getter: Stream<StoreEvent>)
+    recent (getter: List<StoreTransaction>)
+    seq (getter: int)
+    collect (method: PendingStoreEvent Function({required Duration quietPeriod, required Duration timeout}))
+    dispose (method: Future<void> Function())
+    waitForTerminal (method: PendingStoreEvent Function({int? fromSeq, required String productId, required Duration timeout}))
+  StoreProduct (class extends Object):
+    new (const constructor: StoreProduct Function({required String currency, required String description, required String id, String? period, required int priceMicros, required String title}))
+    currency (getter: String)
+    description (getter: String)
+    id (getter: String)
+    period (getter: String?)
+    priceMicros (getter: int)
+    title (getter: String)
+  StorePurchaseRequest (class extends Object):
+    new (const constructor: StorePurchaseRequest Function({String? appAccountId, String? oldPurchaseId, required String productId}))
+    appAccountId (getter: String?)
+    oldPurchaseId (getter: String?)
+    productId (getter: String)
+  StoreTransaction (class extends Object):
+    new (const constructor: StoreTransaction Function({String? errorMessage, int? expiresAt, bool needsFinish = false, required String productId, required int purchasedAt, String? receipt, required StoreTransactionStatus status, required String transactionId}))
+    errorMessage (getter: String?)
+    expiresAt (getter: int?)
+    needsFinish (getter: bool)
+    productId (getter: String)
+    purchasedAt (getter: int)
+    receipt (getter: String?)
+    status (getter: StoreTransactionStatus)
+    transactionId (getter: String)
+  StoreTransactionStatus (enum):
+    cancelled (enum constant: StoreTransactionStatus)
+    failed (enum constant: StoreTransactionStatus)
+    pending (enum constant: StoreTransactionStatus)
+    purchased (enum constant: StoreTransactionStatus)
+    restored (enum constant: StoreTransactionStatus)
+    values (static const getter: List<StoreTransactionStatus>)
+  UnwiredPurchasePort (class extends Object implements PurchasePort):
+    new (const constructor: UnwiredPurchasePort Function())
+    finish (method: Future<Result<void, AppFailure>> Function(String, ZfaContext))
+    products (method: Future<Result<List<CatalogProduct>, AppFailure>> Function(List<String>, ZfaContext))
+    purchase (method: Future<Result<PurchaseOutcome, AppFailure>> Function(PurchaseIntent, ZfaContext))
+    restore (method: Future<Result<List<PurchaseOutcome>, AppFailure>> Function(ZfaContext))
+  EntitlementDocumentDomain (extension on EntitlementDocument):
+    apply (method: EntitlementDocument Function(EntitlementPatch, {int? now}))
+    changedLeavesFrom (method: Set<EntitlementLeaf> Function(EntitlementDocument))
+    entryFor (method: EntitlementEntry? Function(String))
+    grants (method: bool Function(String))
+    leafValue (method: Object? Function(EntitlementLeaf))
+  LegacyPurchaseResultDomain (extension on LegacyPurchaseResult):
+    purchaseStatus (getter: PurchaseStatus)
+    toEntitlementPatch (method: EntitlementPatch Function())
+    toPurchaseOutcome (method: PurchaseOutcome Function())
+  PurchaseTelemetryProjection (extension on EntitlementDocument):
+    toTelemetryEvent (method: PurchaseTelemetryEvent Function())
+    toUiScreenDocument (method: PurchaseUiScreenDocument Function())
+  PurchaseTelemetrySafety (extension on PurchaseTelemetryEvent):
+    toSafeWire (method: Map<String, Object?> Function())
+  PurchaseUiScreenSafety (extension on PurchaseUiScreenDocument):
+    toSafeWire (method: Map<String, Object?> Function())
+  StoreErrorFactory (type alias for PurchaseException Function(IAPError))
+  StorePeriodResolver (type alias for String? Function(ProductDetails))
+  StorePurchaseParamBuilder (type alias for PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request}))
+package:zuraffa_purchase/tdd/001-purchase-store/a11_subject.dart:
+  subjectA11@1 (function: Future<void> Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a10_subject.dart:
+  purchase@1 (function: Object? Function(PurchaseIntent))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a11_subject.dart:
+  restore@1 (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a12_subject.dart:
+  finish@1 (function: Object? Function(String))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a13_subject.dart:
+  fetchProducts@1 (function: Object? Function(List<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a14_subject.dart:
+  purchase@2 (function: Object? Function(PurchaseRequest))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a15_subject.dart:
+  restore@2 (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a16_subject.dart:
+  finishPurchase@1 (function: Object? Function(String))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a17_subject.dart:
+  code (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a18_subject.dart:
+  purchaseModule (function: PurchaseModule Function({PurchasePort? port, StoreApi? store}))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a19_subject.dart:
+  isAvailable@1 (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a1_subject.dart:
+  products@1 (function: Object? Function(List<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a20_subject.dart:
+  queryProducts@1 (function: Object? Function(Set<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a21_subject.dart:
+  purchase@3 (function: Object? Function(StorePurchaseRequest))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a22_subject.dart:
+  restore@3 (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a23_subject.dart:
+  complete@1 (function: Object? Function(String))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a24_subject.dart:
+  isAvailable@2 (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a25_subject.dart:
+  queryProducts@2 (function: Object? Function(Set<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a26_subject.dart:
+  purchase@4 (function: Object? Function(StorePurchaseRequest))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a27_subject.dart:
+  restore@4 (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a28_subject.dart:
+  complete@2 (function: Object? Function(String))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a2_subject.dart:
+  purchase@5 (function: Object? Function(PurchaseIntent))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a3_subject.dart:
+  restore@5 (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a4_subject.dart:
+  finish@2 (function: Object? Function(String))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a5_subject.dart:
+  products@2 (function: Object? Function(List<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a6_subject.dart:
+  purchase@6 (function: Object? Function(PurchaseIntent))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a7_subject.dart:
+  restore@6 (function: Object? Function())
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a8_subject.dart:
+  finish@3 (function: Object? Function(String))
+package:zuraffa_purchase/tdd/001-purchase-store/contract_a9_subject.dart:
+  products@3 (function: Object? Function(List<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/u10_subject.dart:
+  subjectU10 (function: Future<List<StorePurchase>> Function())
+package:zuraffa_purchase/tdd/001-purchase-store/u11_subject.dart:
+  subjectU11 (function: Future<List<String>> Function(String))
+package:zuraffa_purchase/tdd/001-purchase-store/u12_subject.dart:
+  subjectU12 (function: Future<List<AppFailure>> Function())
+package:zuraffa_purchase/tdd/001-purchase-store/u13_subject.dart:
+  subjectU13 (function: PurchaseModule Function({PurchasePort? port, StoreApi? store}))
+package:zuraffa_purchase/tdd/001-purchase-store/u1_subject.dart:
+  subjectU1@1 (function: Future<Object?> Function(List<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/u2_subject.dart:
+  subjectU2@1 (function: Future<AppFailure?> Function(List<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/u3_subject.dart:
+  subjectU3@1 (function: Future<PurchaseOutcome> Function())
+package:zuraffa_purchase/tdd/001-purchase-store/u4_subject.dart:
+  subjectU4@1 (function: Future<({AppFailure? failure, PurchaseOutcome? outcome})> Function())
+package:zuraffa_purchase/tdd/001-purchase-store/u5_subject.dart:
+  subjectU5@1 (function: Future<List<PurchaseOutcome>> Function())
+package:zuraffa_purchase/tdd/001-purchase-store/u6_subject.dart:
+  subjectU6@1 (function: Future<List<String>> Function(String))
+package:zuraffa_purchase/tdd/001-purchase-store/u7_subject.dart:
+  subjectU7@1 (function: Future<List<PurchaseOutcome>> Function())
+package:zuraffa_purchase/tdd/001-purchase-store/u8_subject.dart:
+  subjectU8 (function: Future<List<Product>> Function(List<String>))
+package:zuraffa_purchase/tdd/001-purchase-store/u9_subject.dart:
+  subjectU9 (function: Future<({StorePurchase pending, StorePurchase purchased})> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a10_subject.dart:
+  subjectA10 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a11_subject.dart:
+  subjectA11@2 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a1_subject.dart:
+  subjectA1 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a2_subject.dart:
+  subjectA2 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a3_subject.dart:
+  subjectA3 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a4_subject.dart:
+  subjectA4 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a5_subject.dart:
+  subjectA5 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a6_subject.dart:
+  subjectA6 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a7_subject.dart:
+  subjectA7 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a8_subject.dart:
+  subjectA8 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/a9_subject.dart:
+  subjectA9 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/contract_a1_subject.dart:
+  fetchProducts@2 (function: Object? Function(List<String>))
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/contract_a2_subject.dart:
+  purchase@7 (function: Object? Function(Object?))
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/contract_a3_subject.dart:
+  restore@7 (function: Object? Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/contract_a4_subject.dart:
+  finishPurchase@2 (function: Object? Function(Object?))
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u1_subject.dart:
+  subjectU1@2 (function: Future<Object?> Function(List<String>))
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u2_subject.dart:
+  subjectU2@2 (function: Future<Object?> Function(PurchaseRequest))
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u3_subject.dart:
+  subjectU3@2 (function: Future<Object?> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u4_subject.dart:
+  subjectU4@2 (function: Future<Object?> Function(String))
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u5_subject.dart:
+  subjectU5@2 (function: Future<List<({String from, String to})>> Function())
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u6_subject.dart:
+  subjectU6@2 (function: Future<Object?> Function(PurchaseRequest))
+package:zuraffa_purchase/tdd/002-subscription-error-vocabulary/u7_subject.dart:
+  subjectU7@2 (function: Future<Object?> Function(PurchaseRequest))
+dart:async:
+  Future (referenced)
+  Stream (referenced)
+dart:core:
+  Duration (referenced)
+  Exception (referenced)
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  Set (referenced)
+  String (referenced)
+  bool (referenced)
+  int (referenced)
+package:in_app_purchase/in_app_purchase.dart (^3.3.1):
+  InAppPurchase (referenced)
+package:in_app_purchase_platform_interface/src/errors/in_app_purchase_error.dart:
+  IAPError (referenced)
+package:in_app_purchase_platform_interface/src/types/product_details.dart:
+  ProductDetails (referenced)
+package:in_app_purchase_platform_interface/src/types/purchase_details.dart:
+  PurchaseDetails (referenced)
+package:in_app_purchase_platform_interface/src/types/purchase_param.dart:
+  PurchaseParam (referenced)
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.1):
+  ZorphyBoundedWireEncodable (referenced)
+  ZorphyValueBase (referenced)
+package:zorphy_annotation/src/boundary.dart (^3.11.1):
+  ZorphyBoundaryResult (referenced)
+package:zorphy_annotation/src/lens.dart (^3.11.1):
+  ZorphyLens (referenced)
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.1):
+  ZorphyField (referenced)
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.1):
+  ZorphyWireMode (referenced)
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.51):
+  ZfaBootstrapBuilder (referenced)
+  ZfaModule (referenced)
+package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.51):
+  ZfaStore (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
+  Result (referenced)
+package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.61):
+  StoreApi (see above)
+  StoreProduct (see above)
+  StorePurchaseRequest (see above)
+  StoreTransaction (see above)
+  StoreTransactionStatus (see above)
+package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.61):
+  StoreClient (see above)
+package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.61):
+  EntitlementState (referenced)
+package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.61):
+  Product (referenced)
+package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.61):
+  PurchaseRequest (referenced)
+  StorePurchase (referenced)
+  SubscriptionStorePort (referenced)
