@@ -65,6 +65,6 @@
     <file>lib/src/store_api_purchase_port.dart</file>
   </files>
   <commands>
-    <command group="test" expected-return="0">dart test -j 2 test/v8 test/value_objects_test.dart test/di_test.dart test/recording_store_api_test.dart test/scripted_purchase_port_test.dart test/purchase_subscription_store_test.dart test/billing_period_label_test.dart</command>
+    <command group="test" expected-return="0">flutter test --concurrency=2 test/v8 test/value_objects_test.dart test/di_test.dart test/recording_store_api_test.dart test/scripted_purchase_port_test.dart test/purchase_subscription_store_test.dart test/billing_period_label_test.dart</command>
   </commands>
 </mutations>
