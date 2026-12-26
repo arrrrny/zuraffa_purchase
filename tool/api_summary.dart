@@ -1,6 +1,8 @@
-/// Summarizes each workspace package's public API surface as the export
-/// directives of its barrel, one per line, and keeps the committed golden
-/// (`packages/<name>/api.txt`) honest.
+/// Summarizes each workspace package's full public API surface into the
+/// committed golden (`packages/<name>/api.txt`) using the real `api_summary`
+/// package — the complete API surface (environment, every public member and
+/// its signature, and the referenced dependencies with their resolved
+/// versions), not just the barrel's export directives.
 ///
 /// Usage:
 ///   dart run tool/api_summary.dart          # rewrite every api.txt
@@ -9,38 +11,28 @@ library;
 
 import 'dart:io';
 
-void main(List<String> arguments) {
+import 'package:api_summary/api_summary.dart';
+
+Future<void> main(List<String> arguments) async {
   final check = arguments.contains('--check');
   var drift = false;
   for (final directory in _memberDirectories()) {
     final name = _packageName(directory);
-    final barrel = File('$directory/lib/$name.dart');
-    if (!barrel.existsSync()) continue;
-    final exports =
-        barrel
-            .readAsLinesSync()
-            .where((line) => line.startsWith('export '))
-            .map(_exportedUri)
-            .whereType<String>()
-            .toSet()
-            .toList()
-          ..sort();
-    final golden =
-        '# Public API surface of package:$name. One export per line.\n'
-        '${exports.map((uri) => '$uri\n').join()}';
-    final apiFile = File('$directory/api.txt');
-    if (check) {
-      final committed = apiFile.existsSync() ? apiFile.readAsStringSync() : '';
-      if (committed != golden) {
-        stderr.writeln(
-          'api drift: $name — ${apiFile.path} does not match '
-          'lib/$name.dart (run: dart run tool/api_summary.dart)',
-        );
-        drift = true;
+    // Skip anything without a barrel named after its package (e.g. the
+    // example app) — the goldens cover the library packages only.
+    if (!File('$directory/lib/$name.dart').existsSync()) continue;
+    try {
+      if (check) {
+        await expectApiSummaryClean(packagePath: directory);
+      } else {
+        final summary = await apiSummary(directory);
+        File('$directory/api.txt')
+            .writeAsStringSync(ApiSummaryFormat.text.format(summary));
+        stdout.writeln('wrote ${directory}/api.txt ($name)');
       }
-    } else {
-      apiFile.writeAsStringSync(golden);
-      stdout.writeln('wrote ${apiFile.path} (${exports.length} exports)');
+    } on ApiSummaryVerificationException catch (e) {
+      stderr.writeln(e.message);
+      drift = true;
     }
   }
   if (check && drift) exit(1);
@@ -74,9 +66,4 @@ String _packageName(String directory) {
     if (match != null) return match.group(1)!;
   }
   throw StateError('no name in $directory/pubspec.yaml');
-}
-
-String? _exportedUri(String line) {
-  final match = RegExp(r"^export\s+'([^']+)'").firstMatch(line);
-  return match?.group(1);
 }
