@@ -20,6 +20,11 @@ import 'dart:io';
 /// The generated suffixes the issue excludes from the coverage measurement.
 const List<String> _generatedSuffixes = ['.g.dart', '.zorphy.dart', '.g.theme.dart'];
 
+/// The issue measures the package's `lib/` tree, so files outside it (the
+/// test suite itself, for instance) do not count toward the total.
+bool _isLibPath(String path) =>
+    path == 'lib' || path.startsWith('lib/') || path.contains('/lib/');
+
 class CoverageFloorResult {
   final int totalLines;
   final int coveredLines;
@@ -46,18 +51,18 @@ CoverageFloorResult evaluateCoverage(String lcovContent, {required double floor}
   var total = 0;
   var covered = 0;
   var inRecord = false;
-  var currentIsGenerated = false;
+  var currentCounts = false;
   var recordLfc = 0;
   var recordLhc = 0;
   var currentPath = '';
 
   void closeRecord() {
-    if (inRecord && !currentIsGenerated) {
+    if (inRecord && currentCounts) {
       total += recordLfc;
       covered += recordLhc;
     }
     inRecord = false;
-    currentIsGenerated = false;
+    currentCounts = false;
     recordLfc = 0;
     recordLhc = 0;
     currentPath = '';
@@ -68,7 +73,8 @@ CoverageFloorResult evaluateCoverage(String lcovContent, {required double floor}
       closeRecord();
       inRecord = true;
       currentPath = line.substring(3);
-      currentIsGenerated = _generatedSuffixes.any(currentPath.endsWith);
+      currentCounts =
+          _isLibPath(currentPath) && !_generatedSuffixes.any(currentPath.endsWith);
     } else if (line.startsWith('LF:')) {
       recordLfc = int.parse(line.substring(3));
     } else if (line.startsWith('LH:')) {

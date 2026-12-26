@@ -52,6 +52,22 @@ LH:0
 end_of_record
 ''';
 
+/// A file outside lib/ must not count toward the total either.
+const String _fixtureWithNonLibLcov = '''
+SF:lib/src/a.dart
+DA:1,1
+DA:2,0
+LF:2
+LH:1
+end_of_record
+SF:test/a_test.dart
+DA:1,0
+DA:2,0
+LF:2
+LH:0
+end_of_record
+''';
+
 const String _generatedOnlyLcov = '''
 SF:lib/src/foo.zorphy.dart
 DA:1,0
@@ -116,6 +132,14 @@ void main() {
       expect(r.meetsFloor, isTrue);
       expect(evaluateCoverage(_fixtureWithGeneratedLcov, floor: 50.01).meetsFloor,
           isFalse);
+    });
+
+    test('excludes files outside lib/ from the count', () {
+      // Only lib/src/a.dart counts: 1/2 = 50.00%, the test/ file is ignored.
+      final r = evaluateCoverage(_fixtureWithNonLibLcov, floor: 50.0);
+      expect(r.totalLines, 2);
+      expect(r.coveredLines, 1);
+      expect(r.meetsFloor, isTrue);
     });
 
     test('holds when nothing is left after excluding generated files', () {
