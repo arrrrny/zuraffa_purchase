@@ -1,0 +1,7 @@
+# Coverage floor — ratchet-only (never lowered automatically).
+# Measured on linux-x64 (ubuntu-latest equivalent), Flutter 3.50.1 / Dart 3.13.0,
+# commit 15c0496 (lib/ there is identical to master; this file and the CI step
+# do not modify lib/).
+# 1208/1225 executable lines in lib/ (generated *.g.dart/*.zorphy.dart/
+# *.g.theme.dart and non-lib files excluded) = 98.61%
+98.61
