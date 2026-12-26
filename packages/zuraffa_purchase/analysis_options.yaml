@@ -1,4 +1,14 @@
+include: package:flutter_lints/flutter.yaml
+document_ignores: true
+
 analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
   exclude:
     - build/**
-include: package:lints/recommended.yaml
+    - "**/*.g.dart"
+    - "**/*.zorphy.dart"
+    - "**/*.zorphy2.dart"
+    - "**/*.g.theme.dart"
