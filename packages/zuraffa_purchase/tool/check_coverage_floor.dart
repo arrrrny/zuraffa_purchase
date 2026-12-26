@@ -3,7 +3,7 @@
 // Usage:
 //   dart run tool/check_coverage_floor.dart <coverage/lcov.info> <coverage-floor.txt>
 //
-// Reads a coverage lcov report and the committed floor (the last
+// Reads a coverage lcov report and the committed floor (the first
 // non-comment numeric line of the floor file), sums the executable lines
 // (LF) and the hit lines (LH) over every SF record, and exits non-zero when:
 //   * the lcov file is missing or empty (0 executable lines),

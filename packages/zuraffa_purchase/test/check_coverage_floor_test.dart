@@ -221,5 +221,18 @@ void main() {
       ]);
       expect(result.exitCode, 2);
     });
+
+    test(
+      'exits 2 when the floor file exists but has no numeric line',
+      () async {
+        // A comment plus a non-numeric line: _parseFloor skips the comment,
+        // fails to parse the prose, exhausts the lines and throws
+        // FormatException -> exit 2 (same fail-closed path as a missing file).
+        expect(
+          await _runCli(_fixtureLcov, '# floors live here\nnot a number\n'),
+          2,
+        );
+      },
+    );
   });
 }
