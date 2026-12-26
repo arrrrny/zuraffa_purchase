@@ -18,7 +18,11 @@ import 'dart:convert';
 import 'dart:io';
 
 /// The generated suffixes the issue excludes from the coverage measurement.
-const List<String> _generatedSuffixes = ['.g.dart', '.zorphy.dart', '.g.theme.dart'];
+const List<String> _generatedSuffixes = [
+  '.g.dart',
+  '.zorphy.dart',
+  '.g.theme.dart',
+];
 
 /// The issue measures the package's `lib/` tree, so files outside it (the
 /// test suite itself, for instance) do not count toward the total.
@@ -47,7 +51,10 @@ class CoverageFloorResult {
   double get percent => percentX100 / 100;
 }
 
-CoverageFloorResult evaluateCoverage(String lcovContent, {required double floor}) {
+CoverageFloorResult evaluateCoverage(
+  String lcovContent, {
+  required double floor,
+}) {
   var total = 0;
   var covered = 0;
   var inRecord = false;
@@ -74,7 +81,8 @@ CoverageFloorResult evaluateCoverage(String lcovContent, {required double floor}
       inRecord = true;
       currentPath = line.substring(3);
       currentCounts =
-          _isLibPath(currentPath) && !_generatedSuffixes.any(currentPath.endsWith);
+          _isLibPath(currentPath) &&
+          !_generatedSuffixes.any(currentPath.endsWith);
     } else if (line.startsWith('LF:')) {
       recordLfc = int.parse(line.substring(3));
     } else if (line.startsWith('LH:')) {
@@ -103,7 +111,7 @@ CoverageFloorResult evaluateCoverage(String lcovContent, {required double floor}
     percentX100: percentX100,
     meetsFloor: percentX100 >= floorX100,
     failureReason: percentX100 < floorX100
-        ? 'covered ${covered}/$total = ${percentX100 / 100}% is below the floor $floor%'
+        ? 'covered $covered/$total = ${percentX100 / 100}% is below the floor $floor%'
         : null,
   );
 }

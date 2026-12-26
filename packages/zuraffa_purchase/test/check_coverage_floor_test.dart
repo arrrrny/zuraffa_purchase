@@ -78,18 +78,20 @@ end_of_record
 
 Directory? _tmp;
 
-/// Runs the gate CLI end to end: `dart run tool/check_coverage_floor.dart
-/// <lcov> <floor-file>`, returning the exit code.
+/// Runs the gate CLI end to end: `dart run tool/check_coverage_floor.dart`
+/// with the lcov and floor-file paths, returning the exit code.
 Future<int> _runCli(String lcovContent, String floorContent) async {
   final lcov = File('${_tmp!.path}/coverage/lcov.info');
   await lcov.parent.create(recursive: true);
   await lcov.writeAsString(lcovContent);
   final floorFile = File('${_tmp!.path}/coverage-floor.txt');
   await floorFile.writeAsString(floorContent);
-  final result = await Process.run(
-    'dart',
-    ['run', 'tool/check_coverage_floor.dart', lcov.path, floorFile.path],
-  );
+  final result = await Process.run('dart', [
+    'run',
+    'tool/check_coverage_floor.dart',
+    lcov.path,
+    floorFile.path,
+  ]);
   return result.exitCode;
 }
 
@@ -118,21 +120,32 @@ void main() {
       expect(r.failureReason, contains('below'));
     });
 
-    test('truncated to 2 decimals: equal floor passes, one hundredth higher fails', () {
-      // 2/3 = 66.666... truncated to 66.66.
-      expect(evaluateCoverage(_fixtureLcov, floor: 66.66).meetsFloor, isTrue);
-      expect(evaluateCoverage(_fixtureLcov, floor: 66.67).meetsFloor, isFalse);
-    });
+    test(
+      'truncated to 2 decimals: equal floor passes, one hundredth higher fails',
+      () {
+        // 2/3 = 66.666... truncated to 66.66.
+        expect(evaluateCoverage(_fixtureLcov, floor: 66.66).meetsFloor, isTrue);
+        expect(
+          evaluateCoverage(_fixtureLcov, floor: 66.67).meetsFloor,
+          isFalse,
+        );
+      },
+    );
 
-    test('excludes generated *.g.dart, *.zorphy.dart and *.g.theme.dart files', () {
-      // Only lib/src/a.dart counts: 1/2 = 50.00%.
-      final r = evaluateCoverage(_fixtureWithGeneratedLcov, floor: 50.0);
-      expect(r.totalLines, 2);
-      expect(r.coveredLines, 1);
-      expect(r.meetsFloor, isTrue);
-      expect(evaluateCoverage(_fixtureWithGeneratedLcov, floor: 50.01).meetsFloor,
-          isFalse);
-    });
+    test(
+      'excludes generated *.g.dart, *.zorphy.dart and *.g.theme.dart files',
+      () {
+        // Only lib/src/a.dart counts: 1/2 = 50.00%.
+        final r = evaluateCoverage(_fixtureWithGeneratedLcov, floor: 50.0);
+        expect(r.totalLines, 2);
+        expect(r.coveredLines, 1);
+        expect(r.meetsFloor, isTrue);
+        expect(
+          evaluateCoverage(_fixtureWithGeneratedLcov, floor: 50.01).meetsFloor,
+          isFalse,
+        );
+      },
+    );
 
     test('excludes files outside lib/ from the count', () {
       // Only lib/src/a.dart counts: 1/2 = 50.00%, the test/ file is ignored.
@@ -168,11 +181,12 @@ void main() {
     test('exits 1 when the lcov file is missing', () async {
       final floorFile = File('${_tmp!.path}/coverage-floor.txt')
         ..writeAsString('60\n');
-      final result = await Process.run(
-        'dart',
-        ['run', 'tool/check_coverage_floor.dart',
-          '${_tmp!.path}/missing.lcov.info', floorFile.path],
-      );
+      final result = await Process.run('dart', [
+        'run',
+        'tool/check_coverage_floor.dart',
+        '${_tmp!.path}/missing.lcov.info',
+        floorFile.path,
+      ]);
       expect(result.exitCode, 1);
     });
 
@@ -180,24 +194,31 @@ void main() {
       expect(await _runCli('', '0\n'), 1);
     });
 
-    test('exits 1 when no executable lines survive the generated exclusion', () async {
-      expect(await _runCli(_generatedOnlyLcov, '0\n'), 1);
-    });
+    test(
+      'exits 1 when no executable lines survive the generated exclusion',
+      () async {
+        expect(await _runCli(_generatedOnlyLcov, '0\n'), 1);
+      },
+    );
 
     test('exits 2 when the floor file is missing', () async {
       final lcov = File('${_tmp!.path}/coverage/lcov.info');
       await lcov.parent.create(recursive: true);
       await lcov.writeAsString(_fixtureLcov);
-      final result = await Process.run(
-        'dart',
-        ['run', 'tool/check_coverage_floor.dart',
-          lcov.path, '${_tmp!.path}/nope.txt'],
-      );
+      final result = await Process.run('dart', [
+        'run',
+        'tool/check_coverage_floor.dart',
+        lcov.path,
+        '${_tmp!.path}/nope.txt',
+      ]);
       expect(result.exitCode, 2);
     });
 
     test('exits 2 with no arguments', () async {
-      final result = await Process.run('dart', ['run', 'tool/check_coverage_floor.dart']);
+      final result = await Process.run('dart', [
+        'run',
+        'tool/check_coverage_floor.dart',
+      ]);
       expect(result.exitCode, 2);
     });
   });
