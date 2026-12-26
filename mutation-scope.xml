@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  mutation-scope.xml — the shared mutation gate's explicit scope for this
+  federated workspace.
+
+  WHAT IS SWEEPED — every hand-written `.dart` source under `lib/src/` of every
+  workspace member (the app-facing package, its platform interface, the
+  Android/iOS/macOS implementations and their example). Generated builder
+  output is EXCLUDED BY OMISSION — `*.zorphy.dart`, `*.g.dart`, `*.zfa.dart`,
+  `*.g.theme.dart` — the gate defaults to `includeGenerated: false` and ships
+  no exclusion proof per survivor, so a generated file belongs outside this
+  list, never inside it with a proof. The inventory test
+  (test/mutation_scope_inventory_test.dart) holds the two lists against the
+  tree: every hand-written source is swept or declared, never neither and
+  never both.
+
+  HOW THE WIRED WORKFLOW USES IT — .github/workflows/mutation.yml runs the
+  shared reusable workflow in `diff` mode with `auto-scope` +
+  `auto-workspace`, which discovers this same set from the tree per PR; this
+  manifest is the explicit declaration and the accounting the inventory test
+  pins. With `--config mutation-scope.xml` (auto-scope off) the `<package>`
+  blocks route each file to its owning package's test command, and the
+  top-level `<commands>` is the default for any unrouted file (none: every
+  file is under a package block).
+
+  PER-PACKAGE COMMANDS — a Flutter package runs `flutter test
+  --concurrency=2` (the concurrency cap is mandatory on the shared host);
+  a pure-Dart package runs `dart test -j 2`.
+
+  Run:    dart run zuraffa_mutation_gate:zmutation_gate --config mutation-scope.xml --list-scope
+-->
+<mutations version="1.2">
+  <files>
+    <file>packages/zuraffa_purchase/example/lib/src/purchase_flow.dart</file>
+    <file>packages/zuraffa_purchase/example/lib/src/storekit_harness.dart</file>
+    <file>packages/zuraffa_purchase/example/lib/src/verification.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/billing_period_label.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/catalog_product.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/di.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/entitlement_document.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/entitlement_projection.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/in_app_purchase_client.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/in_app_purchase_store_api.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/migration.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/mock_purchase_store.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/port_code_vocabulary.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_exception.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_failure_mapping.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_intent.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_journal.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_journal_snapshot.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_not_wired.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_outcome.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_port.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_service.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_status.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_store_adapter.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_subscription_store.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/purchase_telemetry.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/recording_store_api.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/scripted_purchase_port.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/store_api_purchase_port.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/store_dialect.dart</file>
+    <file>packages/zuraffa_purchase/lib/src/store_event_queue.dart</file>
+    <file>packages/zuraffa_purchase_android/lib/src/android_purchase_exception.dart</file>
+    <file>packages/zuraffa_purchase_android/lib/src/android_purchase_platform.dart</file>
+    <file>packages/zuraffa_purchase_android/lib/src/android_purchase_store.dart</file>
+    <file>packages/zuraffa_purchase_android/lib/src/play_dialect.dart</file>
+    <file>packages/zuraffa_purchase_android/lib/src/register.dart</file>
+    <file>packages/zuraffa_purchase_ios/lib/src/ios_purchase_exception.dart</file>
+    <file>packages/zuraffa_purchase_ios/lib/src/ios_purchase_platform.dart</file>
+    <file>packages/zuraffa_purchase_ios/lib/src/ios_purchase_store.dart</file>
+    <file>packages/zuraffa_purchase_ios/lib/src/register.dart</file>
+    <file>packages/zuraffa_purchase_ios/lib/src/storekit_dialect.dart</file>
+    <file>packages/zuraffa_purchase_macos/lib/src/macos_purchase_exception.dart</file>
+    <file>packages/zuraffa_purchase_macos/lib/src/macos_purchase_platform.dart</file>
+    <file>packages/zuraffa_purchase_macos/lib/src/macos_purchase_store.dart</file>
+    <file>packages/zuraffa_purchase_macos/lib/src/register.dart</file>
+    <file>packages/zuraffa_purchase_macos/lib/src/storekit_dialect.dart</file>
+    <file>packages/zuraffa_purchase_platform_interface/lib/src/store_api.dart</file>
+    <file>packages/zuraffa_purchase_platform_interface/lib/src/store_client.dart</file>
+    <file>packages/zuraffa_purchase_platform_interface/lib/src/zuraffa_purchase_platform.dart</file>
+  </files>
+  <package root="packages/zuraffa_purchase" test-command="flutter test --concurrency=2"/>
+  <package root="packages/zuraffa_purchase_platform_interface" test-command="dart test -j 2"/>
+  <package root="packages/zuraffa_purchase_android" test-command="flutter test --concurrency=2"/>
+  <package root="packages/zuraffa_purchase_ios" test-command="flutter test --concurrency=2"/>
+  <package root="packages/zuraffa_purchase_macos" test-command="flutter test --concurrency=2"/>
+  <package root="packages/zuraffa_purchase/example" test-command="flutter test --concurrency=2"/>
+  <commands>
+    <command group="test" expected-return="0" working-directory="." timeout="900">flutter test --concurrency=2</command>
+  </commands>
+</mutations>

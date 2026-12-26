@@ -1,0 +1,9 @@
+# mutation-sweep-backlog.txt — files deferred from mutation-scope.xml, one
+# `<repo-relative path><TAB><measured reason>` per row, sorted.
+#
+# EMPTY by design: the full initial scope (every hand-written lib/src file of
+# every workspace member) fits in this PR, so nothing is deferred and the
+# inventory test finds 100% accounting in mutation-scope.xml. The ratchet
+# (`zmutation_gate ratchet`) promotes backlog rows into the scope; this file
+# stays empty until a file is genuinely deferred, and may never grow without
+# a promotion.
