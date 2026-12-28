@@ -36,14 +36,14 @@ package:in_app_purchase_platform_interface/src/types/purchase_details.dart:
   PurchaseDetails (referenced)
 package:in_app_purchase_platform_interface/src/types/purchase_param.dart:
   PurchaseParam (referenced)
-package:zuraffa_purchase/src/di.dart (^8.0.0-dev.66):
+package:zuraffa_purchase/src/di.dart (^8.0.0-dev.70):
   PurchaseModule (referenced)
-package:zuraffa_purchase/src/purchase_exception.dart (^8.0.0-dev.66):
+package:zuraffa_purchase/src/purchase_exception.dart (^8.0.0-dev.70):
   PurchaseException (referenced)
-package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.66):
+package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.70):
   StoreApi (referenced)
   StorePurchaseRequest (referenced)
-package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.66):
+package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.70):
   StoreClient (referenced)
-package:zuraffa_purchase_platform_interface/src/zuraffa_purchase_platform.dart (^8.0.0-dev.66):
+package:zuraffa_purchase_platform_interface/src/zuraffa_purchase_platform.dart (^8.0.0-dev.70):
   ZuraffaPurchasePlatform (referenced)

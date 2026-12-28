@@ -841,19 +841,19 @@ package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
   AppFailure (referenced)
 package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
   Result (referenced)
-package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.66):
+package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.70):
   StoreApi (see above)
   StoreProduct (see above)
   StorePurchaseRequest (see above)
   StoreTransaction (see above)
   StoreTransactionStatus (see above)
-package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.66):
+package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.70):
   StoreClient (see above)
-package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.66):
+package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.70):
   EntitlementState (referenced)
-package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.66):
+package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.70):
   Product (referenced)
-package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.66):
+package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.70):
   PurchaseRequest (referenced)
   StorePurchase (referenced)
   SubscriptionStorePort (referenced)
