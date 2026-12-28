@@ -138,7 +138,11 @@ void main() {
         ),
       ),
     );
-    expect(storekitRequiresPurchaseId(details), isA<bool>());
+    // Assert the passthrough value, not just its type.
+    expect(
+      storekitRequiresPurchaseId(details),
+      InAppPurchaseStoreKitPlatform.isStoreKit2Enabled,
+    );
 
     // MacosPurchaseException taxonomy.
     final recoverable = MacosPurchaseException.fromError(
