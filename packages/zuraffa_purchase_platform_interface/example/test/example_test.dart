@@ -10,8 +10,10 @@ import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_in
 /// `dart run bin/zuraffa_purchase_platform_interface_example.dart`
 /// (REQ-08 -> ALL CHECKS PASSED) in the hosted CI.
 void main() {
-  test('platform interface example: dependency API loadable (REQ-08 smoke)',
-      () {
-    expect(StoreTransactionStatus.purchased, isNotNull);
-  });
+  test(
+    'platform interface example: dependency API loadable (REQ-08 smoke)',
+    () {
+      expect(StoreTransactionStatus.purchased, isNotNull);
+    },
+  );
 }
