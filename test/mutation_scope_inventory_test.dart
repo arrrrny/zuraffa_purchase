@@ -3,10 +3,9 @@
 // as backlog (mutation-sweep-backlog.txt) — never neither and never both.
 //
 // The gate's own inventory test, workspace-shaped. The wired mutation.yml
-// workflow runs in diff mode with auto-scope/auto-workspace, which discovers
-// this same set from the tree, so the explicit manifest must be pinned to the
-// tree or the two drift in the one direction nobody notices: a new lib/src
-// file that appears in neither.
+// workflow runs the committed mutation-scope.xml as the explicit scope, so the
+// manifest must be pinned to the tree or the two drift in the one direction
+// nobody notices: a new lib/src file that appears in neither.
 import 'dart:io';
 
 import 'package:test/test.dart';
