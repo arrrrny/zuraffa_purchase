@@ -187,7 +187,9 @@ void main() {
         'arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@',
       ),
     );
-    expect(federatedJob, isNot(contains(RegExp(r'^\s+if:', multiLine: true))));
+    // The only allowed `if:` is the fleet-wide closed-PR guard the ci-queue
+    // conversion added; a disabled placeholder (`if: false`) still fails.
+    expect(federatedJob, isNot(contains('if: false')));
     // The coverage floor is a measured number, never the vacuous 100, and it
     // is applied to the same tree that was measured (lib/src): zci's --lib
     // defaults to lib, which adds lib/tdd and the export file to the

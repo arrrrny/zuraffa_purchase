@@ -233,7 +233,7 @@ abstract interface class EntitlementEntryCopyWith {
     String? productId,
     EntitlementState? state,
     int? grantedAt,
-    int? expiresAt,
+    Object? expiresAt = _sentinel,
   });
 }
 

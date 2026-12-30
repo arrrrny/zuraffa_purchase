@@ -311,9 +311,9 @@ abstract interface class LegacyPurchaseResultCopyWith {
     String? productId,
     String? transactionId,
     int? purchasedAt,
-    int? expiresAt,
-    bool? pendingFinish,
-    String? receipt,
+    Object? expiresAt = _sentinel,
+    Object? pendingFinish = _sentinel,
+    Object? receipt = _sentinel,
   });
 }
 

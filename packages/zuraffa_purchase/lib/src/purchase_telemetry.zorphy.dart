@@ -236,7 +236,7 @@ abstract interface class PurchaseUiEntitlementLeafCopyWith {
   PurchaseUiEntitlementLeaf call({
     String? productId,
     EntitlementState? state,
-    int? expiresAt,
+    Object? expiresAt = _sentinel,
     String? label,
   });
 }

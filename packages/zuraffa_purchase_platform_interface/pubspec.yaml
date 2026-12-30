@@ -14,7 +14,7 @@ dependencies:
   # The only dependency: this package is the kernel-facing contract of the
   # federated family, so it must stay free of Flutter widgets and of the
   # store plugin the OS adapters carry.
-  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_core: ^8.0.0-dev.72
 
 dev_dependencies:
   lints: ^6.1.0

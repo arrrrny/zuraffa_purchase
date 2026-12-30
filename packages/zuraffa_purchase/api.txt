@@ -119,7 +119,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   EntitlementEntryCopyWith (class extends Object, abstract, interface):
-    call (method: EntitlementEntry Function({int? expiresAt, int? grantedAt, String? productId, EntitlementState? state}))
+    call (method: EntitlementEntry Function({Object? expiresAt, int? grantedAt, String? productId, EntitlementState? state}))
   EntitlementEntryFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<EntitlementEntry, Object?>>)
     expiresAt (static const getter: ZorphyField<EntitlementEntry, int?>)
@@ -239,7 +239,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   LegacyPurchaseResultCopyWith (class extends Object, abstract, interface):
-    call (method: LegacyPurchaseResult Function({int? expiresAt, bool? pendingFinish, String? productId, int? purchasedAt, String? receipt, String? status, String? transactionId}))
+    call (method: LegacyPurchaseResult Function({Object? expiresAt, Object? pendingFinish, String? productId, int? purchasedAt, Object? receipt, String? status, String? transactionId}))
   LegacyPurchaseResultFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<LegacyPurchaseResult, Object?>>)
     expiresAt (static const getter: ZorphyField<LegacyPurchaseResult, int?>)
@@ -484,7 +484,7 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   PurchaseUiEntitlementLeafCopyWith (class extends Object, abstract, interface):
-    call (method: PurchaseUiEntitlementLeaf Function({int? expiresAt, String? label, String? productId, EntitlementState? state}))
+    call (method: PurchaseUiEntitlementLeaf Function({Object? expiresAt, String? label, String? productId, EntitlementState? state}))
   PurchaseUiEntitlementLeafFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<PurchaseUiEntitlementLeaf, Object?>>)
     expiresAt (static const getter: ZorphyField<PurchaseUiEntitlementLeaf, int?>)
@@ -817,43 +817,43 @@ package:in_app_purchase_platform_interface/src/types/purchase_details.dart:
   PurchaseDetails (referenced)
 package:in_app_purchase_platform_interface/src/types/purchase_param.dart:
   PurchaseParam (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.4):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.8):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.4):
+package:zorphy_annotation/src/boundary.dart (^3.11.8):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.4):
+package:zorphy_annotation/src/lens.dart (^3.11.8):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.8):
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.8):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.8):
   ZorphyWireMode (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.72):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.72):
   ZfaStore (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.72):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.72):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.72):
   Result (referenced)
-package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.70):
+package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.72):
   StoreApi (see above)
   StoreProduct (see above)
   StorePurchaseRequest (see above)
   StoreTransaction (see above)
   StoreTransactionStatus (see above)
-package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.70):
+package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.72):
   StoreClient (see above)
-package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.70):
+package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.72):
   EntitlementState (referenced)
-package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.70):
+package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.72):
   Product (referenced)
-package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.70):
+package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.72):
   PurchaseRequest (referenced)
   StorePurchase (referenced)
   SubscriptionStorePort (referenced)
