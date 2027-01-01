@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
+    show EntitlementState;
 
 void main() {
   final fixtures = (jsonDecode(
@@ -55,6 +57,19 @@ void main() {
         reason:
             'only a completed legacy result grants an active entitlement '
             '(${legacy.status})',
+      );
+
+      final expectedState =
+          outcome.status == PurchaseStatus.purchased ||
+              outcome.status == PurchaseStatus.restored
+          ? EntitlementState.active
+          : EntitlementState.pending;
+      expect(
+        document.entries[outcome.productId]?.state,
+        expectedState,
+        reason:
+            'a completed legacy result grants an active entitlement while '
+            'every other outcome parks a pending entry (${legacy.status})',
       );
     }
   });
