@@ -79,26 +79,29 @@ void main() {
       },
     );
 
-    test('ignores a restored transaction', () async {
+    test('settles on a restored transaction', () async {
       final queue = StoreEventQueue(source: source.stream);
       addTearDown(queue.dispose);
 
       final pending = queue.waitForTerminal(
         productId: 'pro.monthly',
-        timeout: const Duration(milliseconds: 120),
+        timeout: const Duration(seconds: 5),
       );
       source.add([
         _transaction('tx-restored', status: StoreTransactionStatus.restored),
       ]);
 
+      final transactions = await pending.future;
+      expect(transactions, hasLength(1));
+      expect(transactions.single.transactionId, 'tx-restored');
       expect(
-        await pending.future,
-        isEmpty,
-        reason: 'a restored transaction is not the outcome of a fresh purchase',
+        transactions.single.status,
+        StoreTransactionStatus.restored,
+        reason: 'a restored transaction is the live outcome of a re-buy',
       );
     });
 
-    test('settles on a pending transaction', () async {
+    test('ignores a pending transaction', () async {
       final queue = StoreEventQueue(source: source.stream);
       addTearDown(queue.dispose);
 
@@ -110,12 +113,10 @@ void main() {
         _transaction('tx-pending', status: StoreTransactionStatus.pending),
       ]);
 
-      final transactions = await pending.future;
-      expect(transactions, hasLength(1));
       expect(
-        transactions.single.transactionId,
-        'tx-pending',
-        reason: 'a deferred purchase is the store\'s answer to this request',
+        await pending.future,
+        isEmpty,
+        reason: 'a deferred purchase has not reached a terminal state',
       );
     });
 

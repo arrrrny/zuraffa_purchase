@@ -87,12 +87,14 @@ class StoreEventQueue {
 
   /// Waits for the first transaction of [productId] that arrives from now on.
   ///
-  /// Only a transaction the store reports for this purchase settles the
-  /// wait: a restored transaction is not the outcome of a fresh purchase and
-  /// is ignored; a deferred (pending) transaction is the deferred outcome
-  /// and settles it. A transaction the store replayed from an earlier
-  /// session is ignored as well, by starting the wait at [fromSeq] — the
-  /// sequence the store had reached when it accepted the purchase request.
+  /// Only a transaction the store reports *for this purchase* settles the
+  /// wait. A deferred one is not the outcome of a fresh purchase, so it is
+  /// ignored; a restored one is — a re-buy of an already-owned product is
+  /// reported by the store as the live `restored` transaction and must
+  /// settle the wait instead of burning the full timeout. A transaction the
+  /// store replayed from an earlier session is ignored as well, by starting
+  /// the wait at [fromSeq] — the sequence the store had reached when it
+  /// accepted the purchase request.
   ///
   /// The wait ends with an empty list when [timeout] elapses without a
   /// matching transaction.
@@ -116,10 +118,10 @@ class StoreEventQueue {
     subscription = _controller.stream.listen((event) {
       if (event.seq < startSeq) return;
       if (event.transaction.productId != productId) return;
-      // A restored transaction is a replay from an earlier session, not this
-      // purchase's outcome; a deferred (pending) transaction IS the store's
-      // answer to this purchase request (FR-004) and settles the wait.
-      if (event.transaction.status == StoreTransactionStatus.restored) return;
+      // A deferred transaction is not this purchase's outcome; a restored
+      // one is — the live purchase reports itself as restored when the user
+      // re-buys an already-owned product, and it must settle the wait.
+      if (event.transaction.status == StoreTransactionStatus.pending) return;
       finish([event.transaction]);
     });
 

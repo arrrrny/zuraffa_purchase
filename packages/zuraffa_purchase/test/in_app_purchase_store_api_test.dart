@@ -149,7 +149,30 @@ void main() {
       expect(client.purchaseRequests.single.productId, 'pro.monthly');
     });
 
-    test('does not settle on a restored transaction', () async {
+    test('settles when the store reports a restored transaction after startPurchase', () async {
+      // A re-buy of an already-owned product (or any path where the store
+      // reports the live purchase as restored) must settle the wait with
+      // that transaction instead of burning the whole purchaseTimeout and
+      // throwing a misleading timeout.
+      final store = InAppPurchaseStoreApi(
+        client: client,
+        purchaseTimeout: const Duration(seconds: 5),
+      );
+
+      final pending = store.purchase(
+        const StorePurchaseRequest(productId: 'pro.monthly'),
+      );
+      await Future<void>.delayed(Duration.zero);
+      client.emit([
+        _transaction('tx-restored', status: StoreTransactionStatus.restored),
+      ]);
+
+      final transaction = await pending;
+      expect(transaction.transactionId, 'tx-restored');
+      expect(transaction.status, StoreTransactionStatus.restored);
+    });
+
+    test('does not settle on a pending transaction', () async {
       final store = InAppPurchaseStoreApi(
         client: client,
         purchaseTimeout: const Duration(milliseconds: 120),
@@ -160,7 +183,7 @@ void main() {
       );
       await Future<void>.delayed(Duration.zero);
       client.emit([
-        _transaction('tx-restored', status: StoreTransactionStatus.restored),
+        _transaction('tx-pending', status: StoreTransactionStatus.pending),
       ]);
 
       await expectLater(
@@ -173,25 +196,6 @@ void main() {
           ),
         ),
       );
-    });
-
-    test('settles a deferred purchase with the pending transaction', () async {
-      final store = InAppPurchaseStoreApi(
-        client: client,
-        purchaseTimeout: const Duration(milliseconds: 200),
-      );
-
-      final pending = store.purchase(
-        const StorePurchaseRequest(productId: 'pro.monthly'),
-      );
-      await Future<void>.delayed(Duration.zero);
-      client.emit([
-        _transaction('tx-pending', status: StoreTransactionStatus.pending),
-      ]);
-
-      final transaction = await pending;
-      expect(transaction.status, StoreTransactionStatus.pending);
-      expect(transaction.transactionId, 'tx-pending');
     });
 
     test(
