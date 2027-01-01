@@ -2,10 +2,13 @@ import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart'
     show CancellationToken, CancelledFailure, ZfaBootstrapBuilder, ZfaContext;
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
+import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     show PurchaseRequest;
 
 void main() {
+  tearDown(zuraffaPurchasePlatformRegistry.resetForTesting);
+
   group('PurchaseModule', () {
     test('exposes the family over the store it is handed', () async {
       final store = RecordingStoreApi(
@@ -66,6 +69,48 @@ void main() {
         reason: 'an unwired port answers a typed failure instead of hanging',
       );
     });
+
+    test(
+      'a default module resolves the registered platform store lazily',
+      () async {
+        final fake = _FakePlatform();
+        zuraffaPurchasePlatformRegistry.register(fake);
+
+        final module = PurchaseModule(
+          restoreAccountId: 'acct-1',
+          purchaseTimeout: const Duration(seconds: 9),
+        );
+
+        final result = await module.port.products(const [
+          'pro.monthly',
+        ], ZfaContext.root());
+
+        expect(result.isOk, isTrue);
+        expect(result.valueOrNull, isEmpty);
+        expect(fake.calls, 1);
+        expect(fake.lastPurchaseTimeout, const Duration(seconds: 9));
+        expect(fake.lastRestoreAccountId, 'acct-1');
+
+        await module.stop();
+        expect(fake.store.disposed, 1);
+      },
+    );
+
+    test(
+      'a default module resolves a platform registered after construction',
+      () async {
+        final module = PurchaseModule();
+        final fake = _FakePlatform();
+        zuraffaPurchasePlatformRegistry.register(fake);
+
+        final result = await module.port.products(const [
+          'pro.monthly',
+        ], ZfaContext.root());
+
+        expect(result.isOk, isTrue);
+        expect(fake.calls, 1);
+      },
+    );
 
     test('an injected port wins over the store', () {
       final port = StoreApiPurchasePort(store: RecordingStoreApi());
@@ -220,4 +265,30 @@ final class _DisposableStore extends StoreApi {
 
   @override
   Future<void> dispose() async => disposed++;
+}
+
+/// A platform that records the arguments it is asked for and returns a
+/// disposable store — the composition the platform adapters install through
+/// `registerWith()`.
+final class _FakePlatform implements ZuraffaPurchasePlatform {
+  int calls = 0;
+  Duration? lastPurchaseTimeout;
+  String? lastRestoreAccountId;
+  final _DisposableStore store = _DisposableStore();
+
+  @override
+  StoreApi createStore({
+    Duration purchaseTimeout = const Duration(minutes: 2),
+    Duration restoreQuietPeriod = const Duration(seconds: 2),
+    Duration restoreTimeout = const Duration(minutes: 1),
+    String? restoreAccountId,
+  }) {
+    calls++;
+    lastPurchaseTimeout = purchaseTimeout;
+    lastRestoreAccountId = restoreAccountId;
+    return store;
+  }
+
+  @override
+  Future<void> dispose() async {}
 }
