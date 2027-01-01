@@ -41,6 +41,24 @@ void main() {
       expect(transactions.single.transactionId, 'tx-1');
     });
 
+    test(
+      'keeps the recent window and evicts the oldest past the limit',
+      () async {
+        final queue = StoreEventQueue(source: source.stream);
+        addTearDown(queue.dispose);
+
+        source.add([
+          for (var i = 0; i < 65; i++)
+            _transaction('tx-$i', productId: 'pro.monthly'),
+        ]);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(queue.recent, hasLength(64));
+        expect(queue.recent.first.transactionId, 'tx-1');
+        expect(queue.recent.last.transactionId, 'tx-64');
+      },
+    );
+
     test('ignores transactions for another product', () async {
       final queue = StoreEventQueue(source: source.stream);
       addTearDown(queue.dispose);

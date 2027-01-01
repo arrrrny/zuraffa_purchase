@@ -264,5 +264,10 @@ void main() {
       final batch = await published;
       expect(batch.single.transactionId, 'tx-1');
     });
+
+    test('disposes the underlying queue', () async {
+      final store = InAppPurchaseStoreApi(client: client);
+      await store.dispose();
+    });
   });
 }

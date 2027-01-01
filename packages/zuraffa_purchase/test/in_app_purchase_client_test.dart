@@ -302,6 +302,70 @@ void main() {
       ]);
     });
 
+    test('reports store availability', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      expect(await client.isAvailable(), isTrue);
+
+      platform.available = false;
+      expect(await client.isAvailable(), isFalse);
+    });
+
+    test('restores through the store', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+
+      await client.restore();
+      await client.restore(applicationUserName: 'user-1');
+    });
+
+    test('falls back to the live plugin and clock when not injected', () async {
+      // No injected purchases/now: the client defaults to
+      // InAppPurchase.instance and the wall clock (the default initializers).
+      final client = InAppPurchaseStoreClient();
+      expect(await client.isAvailable(), isTrue);
+    });
+
+    test('maps a catalog query error onto a store error', () async {
+      platform.queryError = IAPError(
+        source: 'test',
+        code: 'query_failed',
+        message: 'the catalog query failed',
+      );
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+
+      await expectLater(
+        client.startPurchase(
+          const StorePurchaseRequest(productId: 'pro.monthly'),
+        ),
+        throwsA(
+          isA<PurchaseException>().having(
+            (error) => error.code,
+            'code',
+            'store_error',
+          ),
+        ),
+      );
+    });
+
+    test('maps a store error status onto a failed transaction', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      final seen = <StoreTransaction>[];
+      final subscription = client.transactionStream.listen(
+        (batch) => seen.addAll(batch),
+      );
+      addTearDown(subscription.cancel);
+
+      platform.emit([
+        _purchase(
+          'pro.monthly',
+          purchaseID: 'tx-error',
+          status: PurchaseStatus.error,
+        ),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(seen.single.status, StoreTransactionStatus.failed);
+    });
+
     test(
       'derives an id for a transaction the store reported without one',
       () async {
