@@ -61,8 +61,16 @@ final class _Subject implements ZfaPlatformConformanceSubject {
     );
   }
 
+  /// The error shapes this interface can surface, one representative each,
+  /// mapped to the [AppFailure.code] the canonical taxonomy must classify
+  /// them as (zuraffa_core#362). The interface is kernel-only, so the
+  /// representatives are the taxonomy's pure-Dart shapes — the same entries
+  /// the OCR interface declares — rather than Flutter channel exceptions.
   @override
-  Map<Object, String> get platformErrors => const <Object, String>{};
+  Map<Object, String> get platformErrors => <Object, String>{
+    AppFailure.unexpected(message: 'boom', code: 'native_boom'): 'native_boom',
+    StateError('a platform handle is invalid'): zfaPlatformNativeErrorCode,
+  };
 
   @override
   ZfaPlatformPort? registerWith() {
