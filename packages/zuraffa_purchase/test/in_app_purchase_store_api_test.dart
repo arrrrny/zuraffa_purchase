@@ -20,6 +20,7 @@ class FakeStoreClient implements StoreClient {
   List<StoreTransaction> emitOnStart = const [];
   final List<StorePurchaseRequest> purchaseRequests = [];
   final List<String> completed = [];
+  int queryCalls = 0;
 
   @override
   Stream<List<StoreTransaction>> get transactionStream => _controller.stream;
@@ -28,10 +29,13 @@ class FakeStoreClient implements StoreClient {
   Future<bool> isAvailable() async => available;
 
   @override
-  Future<List<StoreProduct>> queryProducts(Set<String> productIds) async => [
-    for (final product in catalog)
-      if (productIds.contains(product.id)) product,
-  ];
+  Future<List<StoreProduct>> queryProducts(Set<String> productIds) async {
+    queryCalls++;
+    return [
+      for (final product in catalog)
+        if (productIds.contains(product.id)) product,
+    ];
+  }
 
   @override
   Future<void> startPurchase(StorePurchaseRequest request) async {
@@ -283,6 +287,112 @@ void main() {
 
       final batch = await published;
       expect(batch.single.transactionId, 'tx-1');
+    });
+
+    test(
+      'a restored transaction resolves its expiry from the store period',
+      () async {
+        client.catalog = [
+          StoreProduct(
+            id: 'pro.yearly',
+            title: 'Pro yearly',
+            description: 'd',
+            priceMicros: 1,
+            currency: 'USD',
+            period: 'P1Y',
+          ),
+        ];
+        final store = InAppPurchaseStoreApi(
+          client: client,
+          restoreQuietPeriod: const Duration(milliseconds: 80),
+          restoreTimeout: const Duration(seconds: 5),
+        );
+
+        final pending = store.restore();
+        client.emit([
+          StoreTransaction(
+            transactionId: 'tx-yearly',
+            productId: 'pro.yearly',
+            status: StoreTransactionStatus.restored,
+            purchasedAt: 1000,
+          ),
+        ]);
+
+        final transactions = await pending;
+        expect(transactions.single.expiresAt, 1000 + 365 * 24 * 60 * 60 * 1000);
+      },
+    );
+
+    test(
+      'a restored transaction without a store period stays expiry-less',
+      () async {
+        client.catalog = [
+          StoreProduct(
+            id: 'pro.once',
+            title: 'Pro once',
+            description: 'd',
+            priceMicros: 1,
+            currency: 'USD',
+            period: null,
+          ),
+        ];
+        final store = InAppPurchaseStoreApi(
+          client: client,
+          restoreQuietPeriod: const Duration(milliseconds: 80),
+          restoreTimeout: const Duration(seconds: 5),
+        );
+
+        final pending = store.restore();
+        client.emit([
+          StoreTransaction(
+            transactionId: 'tx-once',
+            productId: 'pro.once',
+            status: StoreTransactionStatus.restored,
+            purchasedAt: 2000,
+          ),
+        ]);
+
+        final transactions = await pending;
+        expect(transactions.single.expiresAt, isNull);
+      },
+    );
+
+    test('the resolved period is queried once per product', () async {
+      client.catalog = [
+        StoreProduct(
+          id: 'pro.yearly',
+          title: 'Pro yearly',
+          description: 'd',
+          priceMicros: 1,
+          currency: 'USD',
+          period: 'P1Y',
+        ),
+      ];
+      final store = InAppPurchaseStoreApi(
+        client: client,
+        restoreQuietPeriod: const Duration(milliseconds: 80),
+        restoreTimeout: const Duration(seconds: 5),
+      );
+
+      final pending = store.restore();
+      client.emit([
+        StoreTransaction(
+          transactionId: 'tx-a',
+          productId: 'pro.yearly',
+          status: StoreTransactionStatus.restored,
+          purchasedAt: 1000,
+        ),
+        StoreTransaction(
+          transactionId: 'tx-b',
+          productId: 'pro.yearly',
+          status: StoreTransactionStatus.restored,
+          purchasedAt: 2000,
+        ),
+      ]);
+
+      final transactions = await pending;
+      expect(transactions, hasLength(2));
+      expect(client.queryCalls, 1);
     });
   });
 }

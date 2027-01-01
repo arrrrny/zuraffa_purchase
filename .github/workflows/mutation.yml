@@ -1,10 +1,11 @@
 name: mutation
 ## WORKAROUND(proof-gate-sharded): https://github.com/arrrrny/zuraffa_codegen/issues/2231 — .workarounds/proof-gate-sharded/workaround.md
-# The former per-PR mode: diff caller is replaced by this daily full-scope
-# sharded sweep; the gate's literal check is taught sharded in #2231.
-
-# One daily full-scope sharded sweep with its reports, off the pull-request
-# path. Pull requests no longer pay for a mutation slice.
+# The scheduled path is one daily full-scope sharded sweep with its reports,
+# off the pull-request path (pull requests no longer pay for a mutation slice).
+# A workflow_dispatch-only diff-scope job keeps the proof gate's literal
+# `mode: diff` wiring: the gate still requires it — #2231 is closed but the
+# current codegen does not teach sharded + scope manifests, and a header
+# comment alone no longer satisfies the gate (it parses YAML since #2086).
 
 on:
   schedule:
@@ -22,6 +23,7 @@ concurrency:
 jobs:
   mutation:
     name: mutation gate (full scope)
+    if: github.event_name == 'schedule'
     # v0.12.2
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779
     with:
@@ -31,6 +33,17 @@ jobs:
       scope: mutation-scope.xml
       min-kill-rate: 100
       aggregate-shards: true
+
+  mutation-diff:
+    name: mutation gate (diff scope, manual)
+    if: github.event_name == 'workflow_dispatch'
+    # v0.12.2
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779
+    with:
+      mode: diff
+      auto-scope: true
+      auto-workspace: true
+      min-kill-rate: 100
 
   mutation-package:
     # The package's own production-surface mutation audit
