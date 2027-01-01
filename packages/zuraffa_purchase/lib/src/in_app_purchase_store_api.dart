@@ -1,6 +1,7 @@
 import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
 import 'purchase_exception.dart';
+import 'store_dialect.dart';
 import 'store_event_queue.dart';
 
 /// The [StoreApi] over a [StoreClient].
@@ -30,6 +31,51 @@ class InAppPurchaseStoreApi implements StoreApi {
 
   /// The store's event buffer.
   final StoreEventQueue _queue;
+
+  /// Billing periods resolved per product from the catalog, so a restored
+  /// batch queries the store once per product instead of once per transaction.
+  final Map<String, String?> _productPeriods = <String, String?>{};
+
+  /// Returns [transaction] with its expiry resolved from the store period
+  /// when the transaction carries none.
+  ///
+  /// A restored or purchased transaction on a cold launch has `expiresAt`
+  /// null because the restore path never queried the catalog; the period is
+  /// looked up once per product and cached. Transactions that already carry an
+  /// expiry, or that are not terminal purchases/restores, pass through
+  /// untouched; a product the catalog does not report a period for stays
+  /// expiry-less rather than inheriting a fallback.
+  Future<StoreTransaction> _withResolvedExpiry(
+    StoreTransaction transaction,
+  ) async {
+    final status = transaction.status;
+    if (transaction.expiresAt != null ||
+        (status != StoreTransactionStatus.purchased &&
+            status != StoreTransactionStatus.restored)) {
+      return transaction;
+    }
+    final productId = transaction.productId;
+    String? period;
+    if (_productPeriods.containsKey(productId)) {
+      period = _productPeriods[productId];
+    } else {
+      final products = await client.queryProducts({productId});
+      period = products.isEmpty ? null : products.first.period;
+      _productPeriods[productId] = period;
+    }
+    final duration = storePeriodDuration(period);
+    if (duration == null) return transaction;
+    return StoreTransaction(
+      transactionId: transaction.transactionId,
+      productId: transaction.productId,
+      status: transaction.status,
+      purchasedAt: transaction.purchasedAt,
+      expiresAt: transaction.purchasedAt + duration.inMilliseconds,
+      receipt: transaction.receipt,
+      needsFinish: transaction.needsFinish,
+      errorMessage: transaction.errorMessage,
+    );
+  }
 
   InAppPurchaseStoreApi({
     required this.client,
@@ -89,7 +135,10 @@ class InAppPurchaseStoreApi implements StoreApi {
       rethrow;
     }
     final transactions = await pending.future;
-    return transactions;
+    return [
+      for (final transaction in transactions)
+        await _withResolvedExpiry(transaction),
+    ];
   }
 
   @override
@@ -98,7 +147,7 @@ class InAppPurchaseStoreApi implements StoreApi {
   @override
   Stream<List<StoreTransaction>> get transactions async* {
     await for (final event in _queue.events) {
-      yield [event.transaction];
+      yield [await _withResolvedExpiry(event.transaction)];
     }
   }
 
