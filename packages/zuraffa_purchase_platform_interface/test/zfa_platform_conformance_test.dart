@@ -62,7 +62,22 @@ final class _Subject implements ZfaPlatformConformanceSubject {
   }
 
   @override
-  Map<Object, String> get platformErrors => const <Object, String>{};
+  Map<Object, String> get platformErrors {
+    // The error shapes this pure-Dart interface itself produces, each mapped
+    // to the code the mapper assigns: verifyToken rejects a non-platform
+    // candidate with ArgumentError, and the default port throws
+    // UnsupportedError when no implementation is registered. The mapper's
+    // unrecognized-error fallback classifies both as platform_native_error.
+    return <Object, String>{
+      ArgumentError.value(
+        null,
+        'candidate',
+        'does not implement ZuraffaPurchasePlatform',
+      ): 'platform_native_error',
+      UnsupportedError('no ZuraffaPurchasePlatform is registered'):
+          'platform_native_error',
+    };
+  }
 
   @override
   ZfaPlatformPort? registerWith() {

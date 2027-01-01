@@ -175,6 +175,118 @@ void main() {
     expect(notAnObjectError.violations.single.actual, 'List<dynamic>');
     expect(notAnObjectError.violations.single.expected, 'object');
   });
+
+  test('a pending transaction approved under the same id is granted', () async {
+    final journal = await PurchaseJournal.open(
+      InMemoryPurchaseJournalStorage(),
+      userId: 'user-1',
+    );
+
+    final pending = await journal.record(
+      StorePurchase(
+        transactionId: 'tx-1',
+        productId: 'pro.monthly',
+        state: PurchaseState.pending,
+        purchasedAt: 1,
+      ),
+    );
+    expect(pending, isNotNull);
+    expect(pending!.entries['pro.monthly']?.state, EntitlementState.pending);
+
+    final approved = await journal.record(
+      StorePurchase(
+        transactionId: 'tx-1',
+        productId: 'pro.monthly',
+        state: PurchaseState.purchased,
+        purchasedAt: 2,
+        expiresAt: 3000,
+      ),
+    );
+    expect(
+      approved,
+      isNotNull,
+      reason: 'a pending purchase must not consume its transaction id',
+    );
+    expect(approved!.entries['pro.monthly']?.state, EntitlementState.active);
+    expect(journal.appliedTransactionIds, contains('tx-1'));
+  });
+
+  test('a terminal purchase still refuses a duplicate', () async {
+    final journal = await PurchaseJournal.open(
+      InMemoryPurchaseJournalStorage(),
+      userId: 'user-1',
+    );
+
+    final first = await journal.record(
+      StorePurchase(
+        transactionId: 'tx-2',
+        productId: 'pro.monthly',
+        state: PurchaseState.purchased,
+        purchasedAt: 1,
+      ),
+    );
+    expect(first, isNotNull);
+    expect(
+      await journal.record(
+        StorePurchase(
+          transactionId: 'tx-2',
+          productId: 'pro.monthly',
+          state: PurchaseState.purchased,
+          purchasedAt: 2,
+        ),
+      ),
+      isNull,
+      reason: 'a repeated terminal grant still grants nothing',
+    );
+  });
+
+  test(
+    'a pending transaction does not consume its id across a restart',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('issue-84-journal-');
+      addTearDown(() => dir.delete(recursive: true));
+      final path = '${dir.path}/journal.json';
+
+      final first = await PurchaseJournal.open(
+        FilePurchaseJournalStorage(path),
+        userId: 'user-1',
+      );
+      expect(
+        await first.record(
+          StorePurchase(
+            transactionId: 'tx-1',
+            productId: 'pro.monthly',
+            state: PurchaseState.pending,
+            purchasedAt: 1,
+          ),
+        ),
+        isNotNull,
+      );
+
+      final second = await PurchaseJournal.open(
+        FilePurchaseJournalStorage(path),
+        userId: 'user-1',
+      );
+      expect(
+        second.appliedTransactionIds,
+        isEmpty,
+        reason: 'a pending purchase does not consume its id on disk',
+      );
+
+      final approved = await second.record(
+        StorePurchase(
+          transactionId: 'tx-1',
+          productId: 'pro.monthly',
+          state: PurchaseState.purchased,
+          purchasedAt: 2,
+          expiresAt: 3000,
+        ),
+      );
+      expect(approved, isNotNull);
+      expect(approved!.entries['pro.monthly']?.state, EntitlementState.active);
+      expect(second.appliedTransactionIds, contains('tx-1'));
+    },
+  );
 }
 
 /// A storage whose first write fails, then succeeds.

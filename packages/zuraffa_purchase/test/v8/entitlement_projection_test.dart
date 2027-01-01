@@ -216,4 +216,30 @@ void main() {
     expect(await firstDone, [null]);
     expect(await secondDone, [null]);
   });
+
+  test('dispose completes when a watched leaf was never listened to', () async {
+    final projection = EntitlementProjection(
+      store: store,
+      initial: emptyEntitlementDocument('user-1'),
+    );
+    projection.watch(
+      const EntitlementLeaf('pro.monthly', EntitlementField.state),
+    );
+    // No listener: a single-subscription controller's close() future never
+    // completes without one, so awaiting it would hang dispose() forever.
+    await projection.dispose().timeout(const Duration(seconds: 1));
+  });
+
+  test('a handle whose listener was cancelled closes within a bound', () async {
+    final projection = EntitlementProjection(
+      store: store,
+      initial: emptyEntitlementDocument('user-1'),
+    );
+    final handle = projection.watch(
+      const EntitlementLeaf('pro.monthly', EntitlementField.state),
+    );
+    final subscription = handle.changes.listen((_) {});
+    await subscription.cancel();
+    await handle.close().timeout(const Duration(seconds: 1));
+  });
 }

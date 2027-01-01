@@ -145,7 +145,7 @@ void main() {
       expect(client.purchaseRequests.single.productId, 'pro.monthly');
     });
 
-    test('does not settle on a restored or a pending transaction', () async {
+    test('does not settle on a restored transaction', () async {
       final store = InAppPurchaseStoreApi(
         client: client,
         purchaseTimeout: const Duration(milliseconds: 120),
@@ -158,9 +158,6 @@ void main() {
       client.emit([
         _transaction('tx-restored', status: StoreTransactionStatus.restored),
       ]);
-      client.emit([
-        _transaction('tx-pending', status: StoreTransactionStatus.pending),
-      ]);
 
       await expectLater(
         pending,
@@ -172,6 +169,25 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('settles a deferred purchase with the pending transaction', () async {
+      final store = InAppPurchaseStoreApi(
+        client: client,
+        purchaseTimeout: const Duration(milliseconds: 200),
+      );
+
+      final pending = store.purchase(
+        const StorePurchaseRequest(productId: 'pro.monthly'),
+      );
+      await Future<void>.delayed(Duration.zero);
+      client.emit([
+        _transaction('tx-pending', status: StoreTransactionStatus.pending),
+      ]);
+
+      final transaction = await pending;
+      expect(transaction.status, StoreTransactionStatus.pending);
+      expect(transaction.transactionId, 'tx-pending');
     });
 
     test(
