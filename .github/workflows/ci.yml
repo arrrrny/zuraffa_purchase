@@ -56,7 +56,7 @@ jobs:
       - name: Manifest check (federated contract)
         run: dart run zuraffa_ci:zci manifest-check --profile federated-plugin
       - name: Activate the zfa CLI
-        run: dart pub global activate zuraffa_codegen ^8.0.0-dev.51
+        run: dart pub global activate zuraffa_codegen 8.0.0-dev.73
       - name: Proof check (the v8 blueprint, no suppressions)
         run: zfa proof check
       - name: TDD verify (test-first evidence on this branch)

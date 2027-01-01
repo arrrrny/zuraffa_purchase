@@ -190,5 +190,26 @@ void main() {
 
       expect(await pending.future, isEmpty);
     });
+
+    test(
+      'recent keeps the last recentLimit transactions and evicts the rest',
+      () async {
+        final queue = StoreEventQueue(source: source.stream);
+        addTearDown(queue.dispose);
+
+        // One batch of 70: the queue keeps the last 64 and drops the rest.
+        source.add(
+          List<StoreTransaction>.generate(70, (i) => _transaction('tx-$i')),
+        );
+        final deadline = DateTime.now().add(const Duration(seconds: 5));
+        while (queue.seq < 70 && DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 1));
+        }
+
+        expect(queue.recent, hasLength(64));
+        expect(queue.recent.first.transactionId, 'tx-6');
+        expect(queue.recent.last.transactionId, 'tx-69');
+      },
+    );
   });
 }

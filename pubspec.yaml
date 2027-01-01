@@ -15,6 +15,10 @@ workspace:
   - packages/zuraffa_purchase/example
 
 dev_dependencies:
+  # Pinned to the aligned clean train: 8.0.0-dev.74's self-host factories
+  # duplicate a `Field` import and fail the workspace analyze
+  # (arrrrny/zuraffa_purchase#101).
+  zuraffa_codegen: 8.0.0-dev.73
   api_summary: ^1.3.1
   # The root package's own smoke test (test/workspace_test.dart) reads the
   # workspace declaration; `zci workspace all` runs `dart test` here too.

@@ -62,7 +62,14 @@ final class _Subject implements ZfaPlatformConformanceSubject {
   }
 
   @override
-  Map<Object, String> get platformErrors => const <Object, String>{};
+  Map<Object, String> get platformErrors => <Object, String>{
+    // The interface is the Flutter-free kernel contract, so it declares the
+    // platform boundary's native/unexpected error shape (the default
+    // platform's not-implementable store) exactly as zuraffa_core's own
+    // pure-Dart conformance subject does: a StateError classified as
+    // platform_native_error.
+    StateError('native'): zfaPlatformNativeErrorCode,
+  };
 
   @override
   ZfaPlatformPort? registerWith() {
