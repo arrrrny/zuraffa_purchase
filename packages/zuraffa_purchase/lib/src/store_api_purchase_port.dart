@@ -67,8 +67,9 @@ class StoreApiPurchasePort implements PurchasePort {
       throw PurchaseException.cancelled();
     }
     if (transaction.status == StoreTransactionStatus.failed) {
+      final detail = transaction.errorMessage;
       throw PurchaseException.storeError(
-        transaction.errorMessage ?? 'the purchase failed',
+        detail == null || detail.isEmpty ? 'the purchase failed' : detail,
       );
     }
     return _map(transaction);
