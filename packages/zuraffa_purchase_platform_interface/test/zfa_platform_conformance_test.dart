@@ -62,7 +62,10 @@ final class _Subject implements ZfaPlatformConformanceSubject {
   }
 
   @override
-  Map<Object, String> get platformErrors => const <Object, String>{};
+  Map<Object, String> get platformErrors => <Object, String>{
+    ArgumentError('bad candidate'): zfaPlatformNativeErrorCode,
+    UnsupportedError('no platform registered'): zfaPlatformNativeErrorCode,
+  };
 
   @override
   ZfaPlatformPort? registerWith() {
