@@ -87,12 +87,12 @@ class StoreEventQueue {
 
   /// Waits for the first transaction of [productId] that arrives from now on.
   ///
-  /// Only a transaction the store reports *for this purchase* settles the
-  /// wait: a restored transaction and a deferred one are not the outcome of
-  /// a fresh purchase, so they are ignored. A transaction the store
-  /// replayed from an earlier session is ignored as well, by starting the
-  /// wait at [fromSeq] — the sequence the store had reached when it
-  /// accepted the purchase request.
+  /// Only a transaction the store reports for this purchase settles the
+  /// wait: a restored transaction is not the outcome of a fresh purchase and
+  /// is ignored; a deferred (pending) transaction is the deferred outcome
+  /// and settles it. A transaction the store replayed from an earlier
+  /// session is ignored as well, by starting the wait at [fromSeq] — the
+  /// sequence the store had reached when it accepted the purchase request.
   ///
   /// The wait ends with an empty list when [timeout] elapses without a
   /// matching transaction.
@@ -116,9 +116,10 @@ class StoreEventQueue {
     subscription = _controller.stream.listen((event) {
       if (event.seq < startSeq) return;
       if (event.transaction.productId != productId) return;
-      // A replayed or deferred transaction is not this purchase's outcome.
+      // A restored transaction is a replay from an earlier session, not this
+      // purchase's outcome; a deferred (pending) transaction IS the store's
+      // answer to this purchase request (FR-004) and settles the wait.
       if (event.transaction.status == StoreTransactionStatus.restored) return;
-      if (event.transaction.status == StoreTransactionStatus.pending) return;
       finish([event.transaction]);
     });
 

@@ -56,7 +56,10 @@ jobs:
       - name: Manifest check (federated contract)
         run: dart run zuraffa_ci:zci manifest-check --profile federated-plugin
       - name: Activate the zfa CLI
-        run: dart pub global activate zuraffa_codegen ^8.0.0-dev.51
+        # Pin to 8.0.0-dev.71: 8.0.0-dev.72+ has a duplicate 'Field' import
+        # (code_builder vs zorphy_annotation) that breaks `dart pub global
+        # activate` — see arrrrny/zuraffa_codegen. Unpin once fixed upstream.
+        run: dart pub global activate zuraffa_codegen 8.0.0-dev.71
       - name: Proof check (the v8 blueprint, no suppressions)
         run: zfa proof check
       - name: TDD verify (test-first evidence on this branch)
