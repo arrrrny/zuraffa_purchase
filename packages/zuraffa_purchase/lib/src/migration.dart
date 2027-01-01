@@ -66,8 +66,9 @@ extension LegacyPurchaseResultDomain on LegacyPurchaseResult {
 
   /// Maps the legacy result onto a v8 entitlement patch.
   ///
-  /// A completed result grants the entitlement; a pending one parks it as
-  /// pending (never gates); a cancelled or failed one changes nothing.
+  /// A completed result grants the entitlement; a pending, cancelled or failed
+  /// one parks it as pending (never gates) — the same mapping `PurchaseJournal`
+  /// and `zuraffa_subscriptions` use.
   EntitlementPatch toEntitlementPatch() => switch (purchaseStatus) {
     PurchaseStatus.purchased || PurchaseStatus.restored => GrantEntitlement(
       productId: productId,
@@ -81,7 +82,11 @@ extension LegacyPurchaseResultDomain on LegacyPurchaseResult {
       grantedAt: purchasedAt,
       expiresAt: expiresAt,
     ),
-    PurchaseStatus.cancelled ||
-    PurchaseStatus.failed => const RestoreEntitlements([]),
+    PurchaseStatus.cancelled || PurchaseStatus.failed => GrantEntitlement(
+      productId: productId,
+      state: EntitlementState.pending,
+      grantedAt: purchasedAt,
+      expiresAt: expiresAt,
+    ),
   };
 }
