@@ -220,54 +220,67 @@ class Verification {
   Future<void> _askToBuyFlow() async {
     await harness.setAskToBuy(true);
 
-    var settled = false;
     final buy = flow.buy(finishWhenOwned: false);
-    // Observe the settle without consuming the error the await below owns.
-    unawaited(
-      buy.then<void>((_) => settled = true, onError: (_) => settled = true),
-    );
 
     final pending = await _waitForPending();
     report.check(
       'pending transaction at the store',
       pending != null,
       pending != null
-          ? 'tx=$pending state=${pending.state}'
+          ? 'tx=${pending.identifier} state=${pending.state}'
           : 'no pending transaction appeared; store=${await harness.allTransactions()}',
     );
 
-    await Future<void>.delayed(const Duration(seconds: 2));
-    report.check(
-      'pending purchase does not settle',
-      !settled,
-      'purchase completed=$settled while Ask to Buy was waiting',
-    );
-
-    if (pending != null) {
-      await harness.approve(pending.identifier);
-      report.record('ask-to-buy approved', 'OK', '#${pending.identifier}');
-    } else {
-      // Nothing was deferred, so nothing will ever be approved: the purchase
-      // cannot settle and waiting out the timeout below only burns 3 minutes.
-      await harness.setAskToBuy(false);
-      report.check(
-        'pending -> purchased',
-        false,
-        'no pending transaction appeared, so there was nothing to approve',
-      );
-      return;
-    }
-
     try {
-      final outcome = await buy.timeout(const Duration(minutes: 3));
+      // A deferred purchase settles with the pending transaction (FR-004):
+      // the store's answer to a deferred purchase is a pending outcome, never
+      // a timeout. The old flow asserted the opposite ("pending purchase
+      // does not settle"), which encoded the bug.
+      final outcome = await buy.timeout(const Duration(minutes: 1));
       report.check(
-        'pending -> purchased',
-        outcome.status == PurchaseStatus.purchased ||
-            outcome.status == PurchaseStatus.restored,
+        'pending resolves as pending',
+        outcome.status == PurchaseStatus.pending,
         'status=${outcome.status.name} tx=${outcome.transactionId}',
       );
-      await flow.finish(outcome);
-      report.record('finish purchased', 'OK', outcome.transactionId);
+
+      if (pending == null) {
+        // Nothing was deferred, so nothing will ever be approved: the
+        // purchase cannot settle and waiting out the timeout below only
+        // burns 1 minute.
+        report.check(
+          'pending -> purchased',
+          false,
+          'no pending transaction appeared, so there was nothing to approve',
+        );
+        return;
+      }
+
+      await harness.approve(pending.identifier);
+      report.record('ask-to-buy approved', 'OK', '#${pending.identifier}');
+
+      // The approval moves the transaction to purchased; wait for it on the
+      // example's replay list, then finish the approved transaction.
+      final approved = await _waitForApproved(const Duration(seconds: 60));
+      report.check(
+        'pending -> purchased',
+        approved != null,
+        approved != null
+            ? 'tx=${approved.transactionId} status=${approved.status.name}'
+            : 'no purchased/restored transaction appeared in ${replays.length} replays',
+      );
+      if (approved == null) return;
+
+      final approvedOutcome = PurchaseOutcome(
+        transactionId: approved.transactionId,
+        productId: approved.productId,
+        status: approved.status == StoreTransactionStatus.purchased
+            ? PurchaseStatus.purchased
+            : PurchaseStatus.restored,
+        purchasedAt: approved.purchasedAt,
+        pendingFinish: approved.needsFinish,
+      );
+      await flow.finish(approvedOutcome);
+      report.record('finish purchased', 'OK', approved.transactionId);
       final afterFinish = await flow.restore();
       // The store may still list the transaction once it is finished; what
       // must be gone is the obligation to finish it again.
@@ -385,6 +398,24 @@ class Verification {
         }
       }
       await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return null;
+  }
+
+  /// Waits up to [timeout] for the approval of the Ask to Buy purchase to
+  /// land in the store's stream: a transaction for [productId] that is no
+  /// longer pending (purchased or restored).
+  Future<StoreTransaction?> _waitForApproved(Duration timeout) async {
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      for (final transaction in replays) {
+        if (transaction.productId == productId &&
+            (transaction.status == StoreTransactionStatus.purchased ||
+                transaction.status == StoreTransactionStatus.restored)) {
+          return transaction;
+        }
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 250));
     }
     return null;
   }
