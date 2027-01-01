@@ -45,6 +45,32 @@ void main() {
     expect(second.document.revision, 1);
   });
 
+  test('a journal persisted for another account is refused', () async {
+    final dir = await Directory.systemTemp.createTemp('issue-83-journal-');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/journal.json';
+
+    final first = await PurchaseJournal.open(
+      FilePurchaseJournalStorage(path),
+      userId: 'user-1',
+    );
+    expect(await first.record(purchase), isNotNull);
+
+    await expectLater(
+      PurchaseJournal.open(FilePurchaseJournalStorage(path), userId: 'user-2'),
+      throwsStateError,
+      reason:
+          'a snapshot persisted for another account is never silently adopted',
+    );
+
+    final reopened = await PurchaseJournal.open(
+      FilePurchaseJournalStorage(path),
+      userId: 'user-1',
+    );
+    expect(reopened.appliedTransactionIds, contains('tx-1'));
+    expect(reopened.document.entries.keys, ['pro.monthly']);
+  });
+
   test('the ledger patches the projection only on the first record', () async {
     final registry = ZfaTypeRegistry()..register(Entitlement.descriptor);
     final storage = InMemoryPurchaseJournalStorage();

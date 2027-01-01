@@ -123,6 +123,9 @@ final class PurchaseJournal {
        _now = now ?? (() => document.generatedAt);
 
   /// Opens the journal persisted in [storage] (or a fresh one).
+  ///
+  /// A snapshot persisted for another account is a [StateError], never silently
+  /// adopted.
   static Future<PurchaseJournal> open(
     PurchaseJournalStorage storage, {
     required String userId,
@@ -141,6 +144,12 @@ final class PurchaseJournal {
     // A corrupt journal throws here with the boundary's violations named:
     // starting empty would re-grant an already-applied purchase.
     final snapshot = stored.getOrThrow();
+    if (snapshot.userId != userId) {
+      throw StateError(
+        'The persisted purchase journal belongs to a different account: '
+        'stored for "${snapshot.userId}", opened as "$userId".',
+      );
+    }
     return PurchaseJournal._(
       storage: storage,
       userId: userId,
