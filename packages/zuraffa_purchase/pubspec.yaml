@@ -13,7 +13,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_core: ^8.0.0-dev.72
+  zuraffa_core: ^8.0.0-dev.75
   zuraffa_purchase_platform_interface: ^8.0.0-dev.72
   # The shared store core (the in_app_purchase-backed client and event
   # queue) lives here now: the platform interface is kernel-only, so the
