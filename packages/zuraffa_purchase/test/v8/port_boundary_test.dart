@@ -10,6 +10,10 @@ final class _ScriptedStore extends StoreApi {
 
   final Future<List<StoreProduct>> Function() onQuery;
 
+  /// How many times the store was asked to purchase — the assertion the
+  /// abort-checkpoint test reads: zero means the store was never charged.
+  int purchaseCalls = 0;
+
   @override
   Future<bool> isAvailable() async => true;
 
@@ -17,8 +21,15 @@ final class _ScriptedStore extends StoreApi {
   Future<List<StoreProduct>> queryProducts(Set<String> productIds) => onQuery();
 
   @override
-  Future<StoreTransaction> purchase(StorePurchaseRequest request) async =>
-      throw UnimplementedError();
+  Future<StoreTransaction> purchase(StorePurchaseRequest request) async {
+    purchaseCalls++;
+    return StoreTransaction(
+      transactionId: 'tx-$purchaseCalls',
+      productId: request.productId,
+      status: StoreTransactionStatus.purchased,
+      purchasedAt: DateTime.now().millisecondsSinceEpoch,
+    );
+  }
 
   @override
   Future<List<StoreTransaction>> restore() async => const [];
@@ -91,6 +102,32 @@ void main() {
       ], ZfaContext.root(cancellation: token));
 
       expect(result.errorOrNull, isA<CancelledFailure>());
+    });
+
+    test('an abort that lands during the purchase preflight does not reach the store', () async {
+      final token = CancellationToken();
+      final store = _ScriptedStore(() async {
+        token.cancel();
+        return const [
+          StoreProduct(
+            id: 'pro.monthly',
+            title: 'Monthly',
+            description: 'Monthly plan',
+            priceMicros: 1000000,
+            currency: 'USD',
+            period: 'P1M',
+          ),
+        ];
+      });
+      final port = StoreApiPurchasePort(store: store);
+
+      final result = await port.purchase(
+        const PurchaseIntent(productId: 'pro.monthly'),
+        ZfaContext.root(cancellation: token),
+      );
+
+      expect(result.errorOrNull, isA<CancelledFailure>());
+      expect(store.purchaseCalls, 0);
     });
 
     test('an AppFailure thrown by the store crosses as itself', () async {
