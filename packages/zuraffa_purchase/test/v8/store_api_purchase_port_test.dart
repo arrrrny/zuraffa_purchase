@@ -55,4 +55,30 @@ void main() {
       expect(result.errorOrNull?.message, contains('the purchase failed'));
     },
   );
+
+  test(
+    'a failed transaction with an empty detail still names the failure',
+    () async {
+      final port = StoreApiPurchasePort(
+        store: RecordingStoreApi(
+          catalog: const [product],
+          onPurchase: (request) async => StoreTransaction(
+            transactionId: 'tx-1',
+            productId: request.productId,
+            status: StoreTransactionStatus.failed,
+            purchasedAt: 1,
+            errorMessage: '',
+          ),
+        ),
+      );
+
+      final result = await port.purchase(
+        const PurchaseIntent(productId: 'pro.monthly'),
+        ZfaContext.root(),
+      );
+      expect(result.errorOrNull?.code, 'store_error');
+      expect(result.errorOrNull?.message, contains('the purchase failed'));
+      expect(result.errorOrNull?.message, isNot(endsWith(': ')));
+    },
+  );
 }

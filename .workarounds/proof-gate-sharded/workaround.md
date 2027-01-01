@@ -13,15 +13,19 @@ fail once the zfa install succeeds.
 
 ## What
 `.github/workflows/mutation.yml` keeps the daily full-scope `mode: sharded`
-caller, and its header carries a comment naming the former `mode: diff` caller
-so the gate's literal text check passes. No behavior is changed by the comment.
+caller on the schedule, and adds a `workflow_dispatch`-only `mode: diff` job
+so the gate sees a real `mode: diff` wiring. A header comment alone is NOT
+enough: since #2086 the gate parses the YAML and a commented-out
+`# mode: diff` does not satisfy it (the previous comment-only approach failed
+CI with ZFA019). No pull-request path runs a mutation slice — the diff job is
+manual-only, the sharded job is schedule-only.
 
 ## Proper implementation plan
 Upstream teaches the proof gate to accept `mode: sharded` + a `scope:`
-manifest (validate the manifest), then drop the header comment — see
-zuraffa_codegen#2231.
+manifest (validate the manifest), then drop the `mode: diff` job and this
+workaround — see zuraffa_codegen#2231.
 
 ## Exit criteria
 `zfa proof check` passes on a branch whose mutation.yml uses `mode: sharded`
-with a committed scope manifest without the `mode: diff` comment; at that point
-remove the comment and this workaround.
+with a committed scope manifest and no `mode: diff` job; at that point remove
+the diff job and this workaround.

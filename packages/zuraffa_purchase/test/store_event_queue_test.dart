@@ -98,7 +98,7 @@ void main() {
       );
     });
 
-    test('ignores a pending transaction', () async {
+    test('settles on a pending transaction', () async {
       final queue = StoreEventQueue(source: source.stream);
       addTearDown(queue.dispose);
 
@@ -110,10 +110,12 @@ void main() {
         _transaction('tx-pending', status: StoreTransactionStatus.pending),
       ]);
 
+      final transactions = await pending.future;
+      expect(transactions, hasLength(1));
       expect(
-        await pending.future,
-        isEmpty,
-        reason: 'a deferred purchase has not reached a terminal state',
+        transactions.single.transactionId,
+        'tx-pending',
+        reason: 'a deferred purchase is the store\'s answer to this request',
       );
     });
 

@@ -105,11 +105,13 @@ final class FilePurchaseJournalStorage implements PurchaseJournalStorage {
 
 /// The restart-safe record of applied store transactions.
 ///
-/// A transaction id is recorded exactly once: a replayed store transaction
-/// (the same purchase delivered again after a restart) is refused instead of
-/// granting a second entitlement. The normalized [document] is persisted
-/// beside the ids, so a restarted process resumes from the last applied
-/// state.
+/// A terminal transaction id is recorded exactly once: a replayed store
+/// transaction (the same purchase delivered again after a restart) is refused
+/// instead of granting a second entitlement. A pending transaction is
+/// recorded but its id stays open, so the store's later approval of the same
+/// deferred transaction is granted rather than refused as a duplicate. The
+/// normalized [document] is persisted beside the ids, so a restarted process
+/// resumes from the last applied state.
 final class PurchaseJournal {
   PurchaseJournal._({
     required this.storage,
@@ -121,6 +123,9 @@ final class PurchaseJournal {
        _now = now ?? (() => document.generatedAt);
 
   /// Opens the journal persisted in [storage] (or a fresh one).
+  ///
+  /// A snapshot persisted for another account is a [StateError], never silently
+  /// adopted.
   static Future<PurchaseJournal> open(
     PurchaseJournalStorage storage, {
     required String userId,
@@ -139,6 +144,12 @@ final class PurchaseJournal {
     // A corrupt journal throws here with the boundary's violations named:
     // starting empty would re-grant an already-applied purchase.
     final snapshot = stored.getOrThrow();
+    if (snapshot.userId != userId) {
+      throw StateError(
+        'The persisted purchase journal belongs to a different account: '
+        'stored for "${snapshot.userId}", opened as "$userId".',
+      );
+    }
     return PurchaseJournal._(
       storage: storage,
       userId: userId,
@@ -166,11 +177,22 @@ final class PurchaseJournal {
       Set<String>.unmodifiable(_transactionIds);
 
   /// Records [purchase] and returns the next document, or null when the
-  /// transaction was already applied (a duplicate grants nothing).
+  /// transaction was already applied (a duplicate grants nothing). Only a
+  /// terminal grant consumes [StorePurchase.transactionId]: a pending
+  /// transaction is recorded, and a later terminal delivery of the same id is
+  /// granted instead of refused as a duplicate.
   Future<EntitlementDocument?> record(StorePurchase purchase) async {
     if (_transactionIds.contains(purchase.transactionId)) return null;
     final next = _patchFor(purchase).apply(_document, now: _now());
-    final ids = {..._transactionIds, purchase.transactionId};
+    // Only a terminal grant consumes the id: a pending transaction is
+    // refreshed by a later terminal delivery of the same id (the store
+    // re-delivers a deferred transaction's identifier when it is approved).
+    // The duplicate early-return above still refuses a repeated terminal
+    // grant, because a consumed id is in the set.
+    final consumeId = _consumesTransactionId(purchase.state);
+    final ids = consumeId
+        ? {..._transactionIds, purchase.transactionId}
+        : _transactionIds;
     // Commit the in-memory state only after the write lands: a failed write
     // must not consume the transaction id, or the retry is refused as a
     // duplicate and the purchase is lost for good.
@@ -181,7 +203,7 @@ final class PurchaseJournal {
         document: next,
       ),
     );
-    _transactionIds.add(purchase.transactionId);
+    if (consumeId) _transactionIds.add(purchase.transactionId);
     _document = next;
     return next;
   }
@@ -206,6 +228,20 @@ final class PurchaseLedger {
     return true;
   }
 }
+
+/// Whether a purchase state grants a terminal entitlement that must never
+/// be applied twice for one transaction id. A pending transaction is
+/// recorded but its id stays open: the store re-delivers the same id when
+/// the deferral is approved.
+bool _consumesTransactionId(PurchaseState state) => switch (state) {
+  PurchaseState.purchased ||
+  PurchaseState.restored ||
+  PurchaseState.expired ||
+  PurchaseState.revoked => true,
+  PurchaseState.pending ||
+  PurchaseState.cancelled ||
+  PurchaseState.failed => false,
+};
 
 EntitlementPatch _patchFor(StorePurchase purchase) => GrantEntitlement(
   productId: purchase.productId,
