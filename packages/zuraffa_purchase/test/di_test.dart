@@ -70,18 +70,47 @@ void main() {
       );
     });
 
-    test('a default module resolves a platform registered after construction', () async {
-      final module = PurchaseModule();
-      final fake = _FakePlatform();
-      zuraffaPurchasePlatformRegistry.register(fake);
+    test(
+      'a default module resolves the registered platform store lazily',
+      () async {
+        final fake = _FakePlatform();
+        zuraffaPurchasePlatformRegistry.register(fake);
 
-      final result = await module.port.products(const [
-        'pro.monthly',
-      ], ZfaContext.root());
+        final module = PurchaseModule(
+          restoreAccountId: 'acct-1',
+          purchaseTimeout: const Duration(seconds: 9),
+        );
 
-      expect(result.isOk, isTrue);
-      expect(fake.calls, 1);
-    });
+        final result = await module.port.products(const [
+          'pro.monthly',
+        ], ZfaContext.root());
+
+        expect(result.isOk, isTrue);
+        expect(result.valueOrNull, isEmpty);
+        expect(fake.calls, 1);
+        expect(fake.lastPurchaseTimeout, const Duration(seconds: 9));
+        expect(fake.lastRestoreAccountId, 'acct-1');
+
+        await module.stop();
+        expect(fake.store.disposed, 1);
+      },
+    );
+
+    test(
+      'a default module resolves a platform registered after construction',
+      () async {
+        final module = PurchaseModule();
+        final fake = _FakePlatform();
+        zuraffaPurchasePlatformRegistry.register(fake);
+
+        final result = await module.port.products(const [
+          'pro.monthly',
+        ], ZfaContext.root());
+
+        expect(result.isOk, isTrue);
+        expect(fake.calls, 1);
+      },
+    );
 
     test('an injected port wins over the store', () {
       final port = StoreApiPurchasePort(store: RecordingStoreApi());
