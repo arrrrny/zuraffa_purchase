@@ -158,6 +158,55 @@ void main() {
       expect(products.single.currency, 'USD');
     });
 
+    test('reports store availability through the client', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      expect(await client.isAvailable(), isTrue);
+      platform.available = false;
+      expect(await client.isAvailable(), isFalse);
+    });
+
+    test('restores purchases through the client', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      await client.restore(applicationUserName: 'user-1');
+    });
+
+    test('maps an errored purchase onto a failed transaction', () async {
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+      final seen = <StoreTransaction>[];
+      final sub = client.transactionStream.listen(seen.addAll);
+      addTearDown(sub.cancel);
+      await Future<void>.delayed(Duration.zero);
+
+      platform.emit([
+        _purchase(
+          'pro.monthly',
+          purchaseID: 'tx-err',
+          status: PurchaseStatus.error,
+        ),
+      ]);
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (seen.isEmpty && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+
+      expect(seen, hasLength(1));
+      expect(seen.single.status, StoreTransactionStatus.failed);
+    });
+
+    test('maps a catalog query error onto a throw', () async {
+      platform.queryError = IAPError(
+        source: 'query',
+        code: 'service_unavailable',
+        message: 'the store is unavailable',
+      );
+      final client = InAppPurchaseStoreClient(purchases: purchases);
+
+      await expectLater(
+        client.queryProducts({'pro.monthly'}),
+        throwsA(isA<PurchaseException>()),
+      );
+    });
+
     test('reads the billing period of the product', () async {
       platform.catalog['pro.yearly'] = _product('pro.yearly');
       final client = InAppPurchaseStoreClient(

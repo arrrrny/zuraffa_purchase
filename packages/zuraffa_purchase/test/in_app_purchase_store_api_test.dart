@@ -90,6 +90,11 @@ void main() {
       expect(await store.isAvailable(), isFalse);
     });
 
+    test('disposes the underlying queue', () async {
+      final store = InAppPurchaseStoreApi(client: client);
+      await store.dispose();
+    });
+
     test('queries the catalog through the client', () async {
       client.catalog = const [
         StoreProduct(
