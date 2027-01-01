@@ -63,9 +63,10 @@ final class EntitlementLeafHandle {
 /// The reactive entitlement state over a [ZfaStore] backend.
 ///
 /// Every applied patch is written to the store as a normalized
-/// `zuraffa_subscriptions` [Entitlement] row, and only the leaves whose value
-/// changed are pushed to their [watch] handles. A leaf nobody subscribed to is
-/// never driven.
+/// `zuraffa_subscriptions` [Entitlement] row keyed
+/// `ent-<userId>-<productId>`, so accounts sharing a store keep separate rows;
+/// only the leaves whose value changed are pushed to their [watch] handles. A
+/// leaf nobody subscribed to is never driven.
 final class EntitlementProjection {
   EntitlementProjection({
     required this.store,
@@ -138,7 +139,7 @@ final class EntitlementProjection {
     store.upsert<Entitlement>(
       Entitlement.descriptor,
       Entitlement.fromTrusted(
-        id: 'ent-${entry.productId}',
+        id: 'ent-$userId-${entry.productId}',
         userId: userId,
         productId: entry.productId,
         state: entry.state,

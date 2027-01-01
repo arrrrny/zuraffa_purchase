@@ -62,7 +62,7 @@ void main() {
       greaterThan(before),
       reason: 'the entitlement row is persisted through the store',
     );
-    final row = store.read(Entitlement.descriptor, 'ent-pro.monthly');
+    final row = store.read(Entitlement.descriptor, 'ent-user-1-pro.monthly');
     expect(row, isNotNull);
     expect(row!.productId, 'pro.monthly');
     expect(row.state, EntitlementState.active);
@@ -215,6 +215,35 @@ void main() {
 
     expect(await firstDone, [null]);
     expect(await secondDone, [null]);
+  });
+
+  test('two accounts persist separate rows', () {
+    final first = EntitlementProjection(
+      store: store,
+      initial: emptyEntitlementDocument('user-1'),
+    );
+    first.apply(const GrantEntitlement(productId: 'pro.monthly', grantedAt: 1));
+
+    final second = EntitlementProjection(
+      store: store,
+      initial: emptyEntitlementDocument('user-2'),
+    );
+    second.apply(
+      const GrantEntitlement(productId: 'pro.monthly', grantedAt: 2),
+    );
+
+    final firstRow = store.read(
+      Entitlement.descriptor,
+      'ent-user-1-pro.monthly',
+    );
+    final secondRow = store.read(
+      Entitlement.descriptor,
+      'ent-user-2-pro.monthly',
+    );
+    expect(firstRow, isNotNull);
+    expect(secondRow, isNotNull);
+    expect(firstRow!.userId, 'user-1');
+    expect(secondRow!.userId, 'user-2');
   });
 
   test('dispose completes when a watched leaf was never listened to', () async {
