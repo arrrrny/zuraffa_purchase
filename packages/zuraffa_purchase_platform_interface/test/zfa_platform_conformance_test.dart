@@ -61,8 +61,13 @@ final class _Subject implements ZfaPlatformConformanceSubject {
     );
   }
 
+  // Kernel-only interface: no Flutter or native types cross this package, so
+  // the pure-Dart shape the taxonomy classifies by name is the honest entry
+  // (parity with the zuraffa_core example subject).
   @override
-  Map<Object, String> get platformErrors => const <Object, String>{};
+  Map<Object, String> get platformErrors => <Object, String>{
+    StateError('native'): zfaPlatformNativeErrorCode,
+  };
 
   @override
   ZfaPlatformPort? registerWith() {
