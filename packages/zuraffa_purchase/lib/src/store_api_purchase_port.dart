@@ -56,6 +56,10 @@ class StoreApiPurchasePort implements PurchasePort {
     if (catalog.isEmpty) {
       throw PurchaseException.productUnavailable(intent.productId);
     }
+    // The catalog query is awaited: a cancellation that landed while it was
+    // in flight must stop the flow before the store is asked to charge.
+    final abort = context.abortFailure;
+    if (abort != null) throw abort;
     final transaction = await api.purchase(
       StorePurchaseRequest(
         productId: intent.productId,
