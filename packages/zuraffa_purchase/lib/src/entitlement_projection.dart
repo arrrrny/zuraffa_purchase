@@ -48,7 +48,14 @@ final class EntitlementLeafHandle {
     try {
       await _onClose(this);
     } finally {
-      await _controller.close();
+      // A single-subscription controller's close() future completes only
+      // once a listener has been handed the done event. A handle that was
+      // watched but never listened to (or whose listener was cancelled) has
+      // no such listener, so awaiting close() here would hang dispose().
+      final closing = _controller.close();
+      if (_controller.hasListener) {
+        await closing;
+      }
     }
   }
 }
