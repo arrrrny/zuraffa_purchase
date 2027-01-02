@@ -636,218 +636,251 @@ void main() {
     );
   });
 
-  test('REQ-07: store adapter, legacy bridge, IAP client, helpers & event queue', () async {
-    // storePeriodDuration helper.
-    expect(storePeriodDuration('P1D'), const Duration(days: 1));
-    expect(storePeriodDuration('P1W'), const Duration(days: 7));
-    expect(storePeriodDuration('P1M'), const Duration(days: 31));
-    expect(storePeriodDuration('P1Y'), const Duration(days: 365));
-    expect(storePeriodDuration('bad'), isNull);
-    expect(storePeriodDuration(null), isNull);
+  test(
+    'REQ-07: store adapter, legacy bridge, IAP client, helpers & event queue',
+    () async {
+      // storePeriodDuration helper.
+      expect(storePeriodDuration('P1D'), const Duration(days: 1));
+      expect(storePeriodDuration('P1W'), const Duration(days: 7));
+      expect(storePeriodDuration('P1M'), const Duration(days: 31));
+      expect(storePeriodDuration('P1Y'), const Duration(days: 365));
+      expect(storePeriodDuration('bad'), isNull);
+      expect(storePeriodDuration(null), isNull);
 
-    // Typed dialect typedef references.
-    String? periodResolver(iap.ProductDetails details) => 'P1M';
-    iap.PurchaseParam paramBuilder({
-      required StorePurchaseRequest request,
-      required iap.ProductDetails product,
-      required iap.PurchaseDetails? oldPurchase,
-    }) => iap.PurchaseParam(
-      productDetails: product,
-      applicationUserName: request.appAccountId,
-    );
-    PurchaseException errorFactory(iap.IAPError error) =>
-        PurchaseException.storeError('${error.code}:${error.message}');
-    final StorePeriodResolver resolver = periodResolver;
-    final StorePurchaseParamBuilder builder = paramBuilder;
-    final StoreErrorFactory factory = errorFactory;
+      // Typed dialect typedef references.
+      String? periodResolver(iap.ProductDetails details) => 'P1M';
+      iap.PurchaseParam paramBuilder({
+        required StorePurchaseRequest request,
+        required iap.ProductDetails product,
+        required iap.PurchaseDetails? oldPurchase,
+      }) => iap.PurchaseParam(
+        productDetails: product,
+        applicationUserName: request.appAccountId,
+      );
+      PurchaseException errorFactory(iap.IAPError error) =>
+          PurchaseException.storeError('${error.code}:${error.message}');
+      final StorePeriodResolver resolver = periodResolver;
+      final StorePurchaseParamBuilder builder = paramBuilder;
+      final StoreErrorFactory factory = errorFactory;
 
-    // InAppPurchaseStoreClient + InAppPurchaseStoreApi over fake platform.
-    final fake = _FakeIapPlatform();
-    addTearDown(fake.close);
-    debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final purchases = iap.InAppPurchase.instance;
-    iap_pi.InAppPurchasePlatform.instance = fake;
+      // InAppPurchaseStoreClient + InAppPurchaseStoreApi over fake platform.
+      final fake = _FakeIapPlatform();
+      addTearDown(fake.close);
+      debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final purchases = iap.InAppPurchase.instance;
+      iap_pi.InAppPurchasePlatform.instance = fake;
 
-    fake.catalog['pro.monthly'] = iap.ProductDetails(
-      id: 'pro.monthly',
-      title: 'Pro Monthly',
-      description: 'Monthly plan',
-      price: r'$4.99',
-      rawPrice: 4.99,
-      currencyCode: 'USD',
-    );
-    final client = InAppPurchaseStoreClient(
-      purchases: purchases,
-      now: () => 1700000000000,
-      periodResolver: resolver,
-      purchaseParamBuilder: builder,
-      errorFactory: factory,
-    );
-    final api = InAppPurchaseStoreApi(
-      client: client,
-      purchaseTimeout: const Duration(seconds: 2),
-      restoreQuietPeriod: const Duration(milliseconds: 50),
-      restoreTimeout: const Duration(seconds: 2),
-    );
-    expect(await api.isAvailable(), isTrue);
-    final queried = await api.queryProducts({'pro.monthly'});
-    expect(queried.single.period, 'P1M');
-    expect(queried.single.priceMicros, 4990000);
+      fake.catalog['pro.monthly'] = iap.ProductDetails(
+        id: 'pro.monthly',
+        title: 'Pro Monthly',
+        description: 'Monthly plan',
+        price: r'$4.99',
+        rawPrice: 4.99,
+        currencyCode: 'USD',
+      );
+      final client = InAppPurchaseStoreClient(
+        purchases: purchases,
+        now: () => 1700000000000,
+        periodResolver: resolver,
+        purchaseParamBuilder: builder,
+        errorFactory: factory,
+      );
+      final api = InAppPurchaseStoreApi(
+        client: client,
+        purchaseTimeout: const Duration(seconds: 2),
+        restoreQuietPeriod: const Duration(milliseconds: 50),
+        restoreTimeout: const Duration(seconds: 2),
+      );
+      expect(await api.isAvailable(), isTrue);
+      final queried = await api.queryProducts({'pro.monthly'});
+      expect(queried.single.period, 'P1M');
+      expect(queried.single.priceMicros, 4990000);
 
-    // Error factory probe on query error.
-    fake.queryError = iap.IAPError(
-      source: 'test',
-      code: 'billing_unavailable',
-      message: 'down',
-    );
-    await expectLater(
-      api.queryProducts({'pro.monthly'}),
-      throwsA(
-        isA<PurchaseException>().having(
-          (e) => e.message,
-          'message',
-          contains('billing_unavailable:down'),
-        ),
-      ),
-    );
-    fake.queryError = null;
-
-    // Platform cancellation mapping probe.
-    fake.purchaseError = PlatformException(
-      code: 'unknown',
-      message: 'StoreKitError',
-    );
-    await expectLater(
-      client.startPurchase(
-        const StorePurchaseRequest(productId: 'pro.monthly'),
-      ),
-      throwsA(
-        isA<PurchaseException>().having((e) => e.code, 'code', 'cancelled'),
-      ),
-    );
-    fake.purchaseError = null;
-
-    // StoreEventQueue ordering, seq filtering, and cancel.
-    final source = StreamController<List<StoreTransaction>>.broadcast();
-    final queue = StoreEventQueue(source: source.stream);
-    final seenEvents = <StoreEvent>[];
-    final queueSub = queue.events.listen(seenEvents.add);
-    source.add([
-      const StoreTransaction(
-        transactionId: 'tx-old',
-        productId: 'pro.monthly',
-        status: StoreTransactionStatus.purchased,
-        purchasedAt: 1,
-      ),
-    ]);
-    await Future<void>.delayed(Duration.zero);
-    expect(queue.seq, 1);
-    expect(queue.recent, hasLength(1));
-
-    final PendingStoreEvent cancelledWait = queue.waitForTerminal(
-      productId: 'pro.monthly',
-      timeout: const Duration(seconds: 2),
-    );
-    cancelledWait.cancel();
-
-    final wait = queue.waitForTerminal(
-      productId: 'pro.monthly',
-      timeout: const Duration(seconds: 2),
-    );
-    // Restored and pending transactions must not settle a fresh purchase wait.
-    source.add([
-      const StoreTransaction(
-        transactionId: 'tx-restored',
-        productId: 'pro.monthly',
-        status: StoreTransactionStatus.restored,
-        purchasedAt: 2,
-      ),
-      const StoreTransaction(
-        transactionId: 'tx-pending',
-        productId: 'pro.monthly',
-        status: StoreTransactionStatus.pending,
-        purchasedAt: 3,
-      ),
-      const StoreTransaction(
-        transactionId: 'tx-new',
-        productId: 'pro.monthly',
-        status: StoreTransactionStatus.purchased,
-        purchasedAt: 4,
-      ),
-    ]);
-    final settled = await wait.future;
-    expect(settled.single.transactionId, 'tx-new');
-    expect(seenEvents.map((e) => e.seq).toList(), [0, 1, 2, 3]);
-    await queueSub.cancel();
-    await queue.dispose();
-    await source.close();
-
-    // PurchaseStoreAdapter (v8) & PurchaseSubscriptionStore (legacy bridge)
-    // over StoreApiPurchasePort.
-    final buyFuture = api.purchase(
-      const StorePurchaseRequest(
-        productId: 'pro.monthly',
-        appAccountId: 'user-1',
-      ),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-    fake.emit([
-      _iapPurchase(
-        productId: 'pro.monthly',
-        purchaseID: 'tx-live-1',
-        pendingCompletePurchase: true,
-      ),
-    ]);
-    final bought = await buyFuture;
-    expect(bought.transactionId, 'tx-live-1');
-    await api.complete('tx-live-1');
-    expect(fake.completed, hasLength(1));
-    await api.dispose();
-
-    final port = StoreApiPurchasePort(
-      store: RecordingStoreApi(
-        catalog: const [
-          StoreProduct(
-            id: 'pro.monthly',
-            title: 'Pro',
-            description: 'desc',
-            priceMicros: 4990000,
-            currency: 'USD',
+      // Error factory probe on query error.
+      fake.queryError = iap.IAPError(
+        source: 'test',
+        code: 'billing_unavailable',
+        message: 'down',
+      );
+      await expectLater(
+        api.queryProducts({'pro.monthly'}),
+        throwsA(
+          isA<PurchaseException>().having(
+            (e) => e.message,
+            'message',
+            contains('billing_unavailable:down'),
           ),
-        ],
-      ),
-    );
-    // WORKAROUND(unused-now-clock): https://github.com/arrrrny/zuraffa_purchase/issues/72 — .workarounds/unused-now-clock/workaround.md
-    // PurchaseStoreAdapter.now / PurchaseSubscriptionStore.now are accepted
-    // and documented as a fallback clock but never read.
-    final adapter = PurchaseStoreAdapter(
-      port: port,
-      billingPeriods: const {'pro.monthly': Duration(days: 31)},
-      now: () => 5000,
-    );
-    final v8Products = await adapter.fetchProducts(['pro.monthly'], ctx);
-    expect(v8Products.getOrElse(() => const []).single.period, 'P1M');
-    final v8Purchase = await adapter.purchase(
-      const PurchaseRequest(productId: 'pro.monthly'),
-      ctx,
-    );
-    expect(v8Purchase.isOk, isTrue);
+        ),
+      );
+      fake.queryError = null;
 
-    final legacyBridge = PurchaseSubscriptionStore(
-      port: ScriptedPurchasePort(failure: PurchaseException.cancelled()),
-    );
-    await expectLater(
-      legacyBridge.restore(),
-      throwsA(
-        isA<SubscriptionException>().having((e) => e.code, 'code', 'cancelled'),
-      ),
-    );
+      // Platform cancellation mapping probe.
+      fake.purchaseError = PlatformException(
+        code: 'unknown',
+        message: 'StoreKitError',
+      );
+      await expectLater(
+        client.startPurchase(
+          const StorePurchaseRequest(productId: 'pro.monthly'),
+        ),
+        throwsA(
+          isA<PurchaseException>().having((e) => e.code, 'code', 'cancelled'),
+        ),
+      );
+      fake.purchaseError = null;
 
-    stdout.writeln(
-      '[WORKAROUND arrrrny/zuraffa_purchase#72] REQ-07: store adapter, '
-      'bridge, IAP client, helpers & queue',
-    );
-    stdout.writeln('ALL CHECKS PASSED');
-  });
+      // StoreEventQueue ordering, seq filtering, and cancel.
+      final source = StreamController<List<StoreTransaction>>.broadcast();
+      final queue = StoreEventQueue(source: source.stream);
+      final seenEvents = <StoreEvent>[];
+      final queueSub = queue.events.listen(seenEvents.add);
+      source.add([
+        const StoreTransaction(
+          transactionId: 'tx-old',
+          productId: 'pro.monthly',
+          status: StoreTransactionStatus.purchased,
+          purchasedAt: 1,
+        ),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+      expect(queue.seq, 1);
+      expect(queue.recent, hasLength(1));
+
+      final PendingStoreEvent cancelledWait = queue.waitForTerminal(
+        productId: 'pro.monthly',
+        timeout: const Duration(seconds: 2),
+      );
+      cancelledWait.cancel();
+
+      final wait = queue.waitForTerminal(
+        productId: 'pro.monthly',
+        timeout: const Duration(seconds: 2),
+      );
+      // A restored transaction settles a fresh wait — a re-buy of an owned
+      // product reports as the live restored transaction and must settle
+      // instead of timing out (#90). pending never settles, so the first
+      // non-pending transaction in the batch wins.
+      source.add([
+        const StoreTransaction(
+          transactionId: 'tx-restored',
+          productId: 'pro.monthly',
+          status: StoreTransactionStatus.restored,
+          purchasedAt: 2,
+        ),
+        const StoreTransaction(
+          transactionId: 'tx-pending',
+          productId: 'pro.monthly',
+          status: StoreTransactionStatus.pending,
+          purchasedAt: 3,
+        ),
+        const StoreTransaction(
+          transactionId: 'tx-new',
+          productId: 'pro.monthly',
+          status: StoreTransactionStatus.purchased,
+          purchasedAt: 4,
+        ),
+      ]);
+      final settled = await wait.future;
+      expect(settled.single.transactionId, 'tx-restored');
+
+      // pending does not settle; a later purchased transaction does (#90 keeps
+      // the pending-ignore case).
+      final wait2 = queue.waitForTerminal(
+        productId: 'pro.monthly',
+        timeout: const Duration(seconds: 2),
+      );
+      source.add([
+        const StoreTransaction(
+          transactionId: 'tx-pending-2',
+          productId: 'pro.monthly',
+          status: StoreTransactionStatus.pending,
+          purchasedAt: 5,
+        ),
+        const StoreTransaction(
+          transactionId: 'tx-new-2',
+          productId: 'pro.monthly',
+          status: StoreTransactionStatus.purchased,
+          purchasedAt: 6,
+        ),
+      ]);
+      final settled2 = await wait2.future;
+      expect(settled2.single.transactionId, 'tx-new-2');
+      expect(seenEvents.map((e) => e.seq).toList(), [0, 1, 2, 3, 4, 5]);
+      await queueSub.cancel();
+      await queue.dispose();
+      await source.close();
+
+      // PurchaseStoreAdapter (v8) & PurchaseSubscriptionStore (legacy bridge)
+      // over StoreApiPurchasePort.
+      final buyFuture = api.purchase(
+        const StorePurchaseRequest(
+          productId: 'pro.monthly',
+          appAccountId: 'user-1',
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      fake.emit([
+        _iapPurchase(
+          productId: 'pro.monthly',
+          purchaseID: 'tx-live-1',
+          pendingCompletePurchase: true,
+        ),
+      ]);
+      final bought = await buyFuture;
+      expect(bought.transactionId, 'tx-live-1');
+      await api.complete('tx-live-1');
+      expect(fake.completed, hasLength(1));
+      await api.dispose();
+
+      final port = StoreApiPurchasePort(
+        store: RecordingStoreApi(
+          catalog: const [
+            StoreProduct(
+              id: 'pro.monthly',
+              title: 'Pro',
+              description: 'desc',
+              priceMicros: 4990000,
+              currency: 'USD',
+            ),
+          ],
+        ),
+      );
+      // WORKAROUND(unused-now-clock): https://github.com/arrrrny/zuraffa_purchase/issues/72 — .workarounds/unused-now-clock/workaround.md
+      // PurchaseStoreAdapter.now / PurchaseSubscriptionStore.now are accepted
+      // and documented as a fallback clock but never read.
+      final adapter = PurchaseStoreAdapter(
+        port: port,
+        billingPeriods: const {'pro.monthly': Duration(days: 31)},
+        now: () => 5000,
+      );
+      final v8Products = await adapter.fetchProducts(['pro.monthly'], ctx);
+      expect(v8Products.getOrElse(() => const []).single.period, 'P1M');
+      final v8Purchase = await adapter.purchase(
+        const PurchaseRequest(productId: 'pro.monthly'),
+        ctx,
+      );
+      expect(v8Purchase.isOk, isTrue);
+
+      final legacyBridge = PurchaseSubscriptionStore(
+        port: ScriptedPurchasePort(failure: PurchaseException.cancelled()),
+      );
+      await expectLater(
+        legacyBridge.restore(),
+        throwsA(
+          isA<SubscriptionException>().having(
+            (e) => e.code,
+            'code',
+            'cancelled',
+          ),
+        ),
+      );
+
+      stdout.writeln(
+        '[WORKAROUND arrrrny/zuraffa_purchase#72] REQ-07: store adapter, '
+        'bridge, IAP client, helpers & queue',
+      );
+      stdout.writeln('ALL CHECKS PASSED');
+    },
+  );
 }
