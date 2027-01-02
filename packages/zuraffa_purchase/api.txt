@@ -1,11 +1,10 @@
 environment:
-  flutter: >=3.41.0
-  sdk: ^3.13.0
+  flutter: >=3.50.0
+  sdk: ^3.14.0
 package:zuraffa_purchase/zuraffa_purchase.dart:
   sensitiveFieldNames (static const getter: Set<String> = {'receipt', 'receiptData', 'serverVerificationData', 'verificationData', 'signature', 'purchaseToken', 'transactionSecret', 'storePayload'})
   assertNoSensitiveFields (function: void Function(Object?))
   emptyEntitlementDocument (function: EntitlementDocument Function(String, {int now = 0}))
-  storePeriodDuration (function: Duration? Function(String?))
   $EntitlementDocument (class extends Object, abstract):
     new (constructor: $EntitlementDocument Function())
     entries (getter: Map<String, EntitlementEntry>)
@@ -97,6 +96,9 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     list (static method: List<EntitlementDocument> Function({int count = 10}))
     maybeSingle (static method: EntitlementDocument? Function({int depth = 0, int seed = 0}))
     single (static method: EntitlementDocument Function({int depth = 0, int seed = 0}))
+  EntitlementDocumentWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   EntitlementEntry (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<EntitlementEntry>)
     expiresAtPointer (static const getter: String = '/expiresAt')
@@ -136,6 +138,9 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     list (static method: List<EntitlementEntry> Function({int count = 10}))
     maybeSingle (static method: EntitlementEntry? Function({int depth = 0, int seed = 0}))
     single (static method: EntitlementEntry Function({int depth = 0, int seed = 0}))
+  EntitlementEntryWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   EntitlementField (enum):
     expiresAt (enum constant: EntitlementField)
     grantedAt (enum constant: EntitlementField)
@@ -177,34 +182,6 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     grantedAt (getter: int)
     productId (getter: String)
     state (getter: EntitlementState)
-  InAppPurchaseStoreApi (class extends Object implements StoreApi):
-    new (constructor: InAppPurchaseStoreApi Function({required StoreClient client, Duration purchaseTimeout = Duration(minutes: 2), String? restoreAccountId, Duration restoreQuietPeriod = Duration(seconds: 2), Duration restoreTimeout = Duration(minutes: 1)}))
-    client (getter: StoreClient)
-    purchaseTimeout (getter: Duration)
-    restoreAccountId (getter: String?)
-    restoreQuietPeriod (getter: Duration)
-    restoreTimeout (getter: Duration)
-    transactions (getter: Stream<List<StoreTransaction>>)
-    complete (method: Future<void> Function(String))
-    dispose (method: Future<void> Function())
-    isAvailable (method: Future<bool> Function())
-    purchase (method: Future<StoreTransaction> Function(StorePurchaseRequest))
-    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
-    restore (method: Future<List<StoreTransaction>> Function())
-  InAppPurchaseStoreClient (class extends Object implements StoreClient):
-    new (constructor: InAppPurchaseStoreClient Function({PurchaseException Function(IAPError)? errorFactory, int Function()? now, String? Function(ProductDetails)? periodResolver, PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request})? purchaseParamBuilder, InAppPurchase? purchases, bool Function(PurchaseDetails)? requiresPurchaseId}))
-    errorFactory (getter: PurchaseException Function(IAPError)?)
-    now (getter: int Function())
-    periodResolver (getter: String? Function(ProductDetails)?)
-    purchaseParamBuilder (getter: PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request})?)
-    purchases (getter: InAppPurchase)
-    requiresPurchaseId (getter: bool Function(PurchaseDetails)?)
-    transactionStream (getter: Stream<List<StoreTransaction>>)
-    complete (method: Future<void> Function(String))
-    isAvailable (method: Future<bool> Function())
-    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
-    restore (method: Future<void> Function({String? applicationUserName}))
-    startPurchase (method: Future<void> Function(StorePurchaseRequest))
   InMemoryPurchaseJournalStorage (class extends Object implements PurchaseJournalStorage, final):
     new (constructor: InMemoryPurchaseJournalStorage Function())
     data (getter: PurchaseJournalSnapshot?)
@@ -262,6 +239,9 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     list (static method: List<LegacyPurchaseResult> Function({int count = 10}))
     maybeSingle (static method: LegacyPurchaseResult? Function({int depth = 0, int seed = 0}))
     single (static method: LegacyPurchaseResult Function({int depth = 0, int seed = 0}))
+  LegacyPurchaseResultWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   MockPurchaseScenario (enum):
     cancellation (enum constant: MockPurchaseScenario)
     expiration (enum constant: MockPurchaseScenario)
@@ -356,6 +336,9 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     list (static method: List<PurchaseJournalSnapshot> Function({int count = 10}))
     maybeSingle (static method: PurchaseJournalSnapshot? Function({int depth = 0, int seed = 0}))
     single (static method: PurchaseJournalSnapshot Function({int depth = 0, int seed = 0}))
+  PurchaseJournalSnapshotWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   PurchaseJournalStorage (class extends Object, abstract):
     new (constructor: PurchaseJournalStorage Function())
     read (method: Future<ZorphyBoundaryResult<PurchaseJournalSnapshot>?> Function())
@@ -467,6 +450,9 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     list (static method: List<PurchaseTelemetryEvent> Function({int count = 10}))
     maybeSingle (static method: PurchaseTelemetryEvent? Function({int depth = 0, int seed = 0}))
     single (static method: PurchaseTelemetryEvent Function({int depth = 0, int seed = 0}))
+  PurchaseTelemetryEventWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   PurchaseUiEntitlementLeaf (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<PurchaseUiEntitlementLeaf>)
     expiresAtPointer (static const getter: String = '/expiresAt')
@@ -506,6 +492,9 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     list (static method: List<PurchaseUiEntitlementLeaf> Function({int count = 10}))
     maybeSingle (static method: PurchaseUiEntitlementLeaf? Function({int depth = 0, int seed = 0}))
     single (static method: PurchaseUiEntitlementLeaf Function({int depth = 0, int seed = 0}))
+  PurchaseUiEntitlementLeafWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   PurchaseUiScreenDocument (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<PurchaseUiScreenDocument>)
     leavesPointer (static const getter: String = '/leaves')
@@ -541,6 +530,9 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     list (static method: List<PurchaseUiScreenDocument> Function({int count = 10}))
     maybeSingle (static method: PurchaseUiScreenDocument? Function({int depth = 0, int seed = 0}))
     single (static method: PurchaseUiScreenDocument Function({int depth = 0, int seed = 0}))
+  PurchaseUiScreenDocumentWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   RecordingStoreApi (class extends Object implements StoreApi):
     new (constructor: RecordingStoreApi Function({bool available = true, List<StoreProduct> catalog = [], Future<StoreTransaction> Function(StorePurchaseRequest)? onPurchase, List<StoreTransaction> restoredTransactions = []}))
     available (getter: bool)
@@ -668,6 +660,36 @@ package:zuraffa_purchase/zuraffa_purchase.dart:
     toSafeWire (method: Map<String, Object?> Function())
   PurchaseUiScreenSafety (extension on PurchaseUiScreenDocument):
     toSafeWire (method: Map<String, Object?> Function())
+package:zuraffa_purchase/flutter.dart:
+  storePeriodDuration (function: Duration? Function(String?))
+  InAppPurchaseStoreApi (class extends Object implements StoreApi):
+    new (constructor: InAppPurchaseStoreApi Function({required StoreClient client, Duration purchaseTimeout = Duration(minutes: 2), String? restoreAccountId, Duration restoreQuietPeriod = Duration(seconds: 2), Duration restoreTimeout = Duration(minutes: 1)}))
+    client (getter: StoreClient)
+    purchaseTimeout (getter: Duration)
+    restoreAccountId (getter: String?)
+    restoreQuietPeriod (getter: Duration)
+    restoreTimeout (getter: Duration)
+    transactions (getter: Stream<List<StoreTransaction>>)
+    complete (method: Future<void> Function(String))
+    dispose (method: Future<void> Function())
+    isAvailable (method: Future<bool> Function())
+    purchase (method: Future<StoreTransaction> Function(StorePurchaseRequest))
+    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
+    restore (method: Future<List<StoreTransaction>> Function())
+  InAppPurchaseStoreClient (class extends Object implements StoreClient):
+    new (constructor: InAppPurchaseStoreClient Function({PurchaseException Function(IAPError)? errorFactory, int Function()? now, String? Function(ProductDetails)? periodResolver, PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request})? purchaseParamBuilder, InAppPurchase? purchases, bool Function(PurchaseDetails)? requiresPurchaseId}))
+    errorFactory (getter: PurchaseException Function(IAPError)?)
+    now (getter: int Function())
+    periodResolver (getter: String? Function(ProductDetails)?)
+    purchaseParamBuilder (getter: PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request})?)
+    purchases (getter: InAppPurchase)
+    requiresPurchaseId (getter: bool Function(PurchaseDetails)?)
+    transactionStream (getter: Stream<List<StoreTransaction>>)
+    complete (method: Future<void> Function(String))
+    isAvailable (method: Future<bool> Function())
+    queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
+    restore (method: Future<void> Function({String? applicationUserName}))
+    startPurchase (method: Future<void> Function(StorePurchaseRequest))
   StoreErrorFactory (type alias for PurchaseException Function(IAPError))
   StorePeriodResolver (type alias for String? Function(ProductDetails))
   StorePurchaseParamBuilder (type alias for PurchaseParam Function({required PurchaseDetails? oldPurchase, required ProductDetails product, required StorePurchaseRequest request}))
@@ -822,43 +844,43 @@ package:in_app_purchase_platform_interface/src/types/purchase_details.dart:
   PurchaseDetails (referenced)
 package:in_app_purchase_platform_interface/src/types/purchase_param.dart:
   PurchaseParam (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.8):
+package:zorphy_annotation/src/archetype_bases.dart (^5.0.1):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.8):
+package:zorphy_annotation/src/boundary.dart (^5.0.1):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.8):
+package:zorphy_annotation/src/lens.dart (^5.0.1):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.8):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^5.0.1):
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.8):
+package:zorphy_annotation/src/zorphy_field.dart (^5.0.1):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.8):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^5.0.1):
   ZorphyWireMode (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.82):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.82):
   ZfaStore (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.82):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.82):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.82):
   Result (referenced)
-package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.72):
+package:zuraffa_purchase_platform_interface/src/store_api.dart (^8.0.0-dev.82):
   StoreApi (see above)
   StoreProduct (see above)
   StorePurchaseRequest (see above)
   StoreTransaction (see above)
   StoreTransactionStatus (see above)
-package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.72):
+package:zuraffa_purchase_platform_interface/src/store_client.dart (^8.0.0-dev.82):
   StoreClient (see above)
-package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.72):
+package:zuraffa_subscriptions/src/domain/entities/enums/entitlement_state.dart (^8.0.0-dev.82):
   EntitlementState (referenced)
-package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.72):
+package:zuraffa_subscriptions/src/domain/entities/product/product.dart (^8.0.0-dev.82):
   Product (referenced)
-package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.72):
+package:zuraffa_subscriptions/src/domain/store/subscription_store.dart (^8.0.0-dev.82):
   PurchaseRequest (referenced)
   StorePurchase (referenced)
   SubscriptionStorePort (referenced)
