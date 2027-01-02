@@ -43,16 +43,19 @@ flutter test --concurrency=2 test/purchase_flow_test.dart test/example_verificat
 ## Buy a product
 
 ```dart
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 Future<void> buy() async {
   final module = PurchaseModule(store: RecordingStoreApi());
   final service = module.service;
+  final context = ZfaContext.root();
 
-  final products = await service.products(['premium']);
+  final products = await service.products(['premium'], context);
   if (products.isEmpty) return;
   final purchase = await service.purchase(
     PurchaseIntent(productId: products.first.id),
+    context,
   );
   print('purchased: ${purchase.productId}');
 }
@@ -61,11 +64,13 @@ Future<void> buy() async {
 ## Restore purchases
 
 ```dart
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 Future<void> restore() async {
   final module = PurchaseModule(store: RecordingStoreApi());
-  final restored = await module.service.restore();
+  final context = ZfaContext.root();
+  final restored = await module.service.restore(context);
   print('restored: ${restored.length}');
 }
 ```

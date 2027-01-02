@@ -1,6 +1,6 @@
 # zuraffa_purchase
 
-Typed in-app purchases for the Zuraffa ecosystem: a pure-Dart purchase port
+Typed in-app purchases for the Zuraffa ecosystem: a platform-neutral purchase port
 behind a service, with federated adapters that talk to StoreKit and Play
 Billing through `package:in_app_purchase`.
 
@@ -13,19 +13,22 @@ Compose the purchase family into a module over a store, then read the
 app-facing service off it:
 
 ```dart
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 Future<void> main() async {
   final module = PurchaseModule(store: RecordingStoreApi());
   final service = module.service;
+  final context = ZfaContext.root();
 
-  final products = await service.products(['pro.monthly']);
+  final products = await service.products(['pro.monthly'], context);
   if (products.isEmpty) return;
   final outcome = await service.purchase(
     PurchaseIntent(productId: products.first.id),
+    context,
   );
   if (outcome.pendingFinish) {
-    await service.finish(outcome.transactionId);
+    await service.finish(outcome.transactionId, context);
   }
 }
 ```
