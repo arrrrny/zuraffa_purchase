@@ -7,6 +7,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 // The domain has a `PurchaseStatus` of its own — the plugin's one is the
 // store's own vocabulary, which is what this test drives.
+import 'package:zuraffa_purchase/flutter.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart' hide PurchaseStatus;
 
 /// A scriptable stand-in for the store plugin.

@@ -21,6 +21,12 @@
 /// final purchase = PurchaseModule(store: RecordingStoreApi());
 /// final subs = SubscriptionsModule(store: purchase.subscriptionStore);
 /// ```
+///
+/// The Flutter store adapter (`InAppPurchaseStoreClient`,
+/// `InAppPurchaseStoreApi`, and the `StoreDialect` mappings) is deliberately
+/// NOT exported here — it lives in `package:zuraffa_purchase/flutter.dart`, so
+/// this barrel stays pure Dart (no `dart:ui`) and imports cleanly on a
+/// pure-Dart VM.
 library;
 
 export 'src/catalog_product.dart';
@@ -43,9 +49,6 @@ export 'src/purchase_subscription_store.dart';
 export 'src/recording_store_api.dart';
 export 'src/scripted_purchase_port.dart';
 export 'src/store_api_purchase_port.dart';
-export 'src/in_app_purchase_client.dart';
-export 'src/in_app_purchase_store_api.dart';
-export 'src/store_dialect.dart';
 export 'src/store_event_queue.dart';
 
 export 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart'

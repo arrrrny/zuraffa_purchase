@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:test/test.dart';
+import 'package:zuraffa_purchase/flutter.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// A scriptable [StoreClient] — the transport seam the store flow runs over.

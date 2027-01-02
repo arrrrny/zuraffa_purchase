@@ -8,6 +8,7 @@ import 'package:in_app_purchase/in_app_purchase.dart' as iap;
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart'
     as iap_pi;
 import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_purchase/flutter.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 import 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     show
