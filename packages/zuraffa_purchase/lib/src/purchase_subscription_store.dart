@@ -50,7 +50,7 @@ class PurchaseSubscriptionStore {
   final Map<String, Duration> billingPeriods;
 
   /// The injectable clock (epoch ms) — the fallback timestamp when the store
-  /// reports no purchase date.
+  /// reports no purchase date (`purchasedAt == 0`).
   final int Function()? now;
 
   const PurchaseSubscriptionStore({
@@ -142,17 +142,21 @@ class PurchaseSubscriptionStore {
 
   StorePurchase _map(PurchaseOutcome outcome) {
     final pending = outcome.status == PurchaseStatus.pending;
+    // The store reports no purchase date (0): fall back to the injected
+    // clock, matching the documented contract of [now].
+    final purchasedAt = outcome.purchasedAt == 0
+        ? now?.call() ?? 0
+        : outcome.purchasedAt;
     return StorePurchase(
       transactionId: outcome.transactionId,
       productId: outcome.productId,
       state: _mapState(outcome.status),
-      purchasedAt: outcome.purchasedAt,
+      purchasedAt: purchasedAt,
       // A pending purchase has no expiry: it has not happened yet.
       expiresAt: pending
           ? null
           : outcome.expiresAt ??
-                outcome.purchasedAt +
-                    _periodOf(outcome.productId).inMilliseconds,
+                purchasedAt + _periodOf(outcome.productId).inMilliseconds,
       pendingFinish: outcome.pendingFinish,
       receipt: outcome.receipt,
     );
