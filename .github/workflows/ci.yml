@@ -70,6 +70,11 @@ jobs:
       # and its fixture paths are package-relative.
       - name: Test zuraffa_purchase_platform_interface (pure Dart)
         run: cd packages/zuraffa_purchase_platform_interface && dart test -j 2
+      # The #77 boundary: the main barrel must stay pure Dart. `flutter test`
+      # would hide a re-export of the Flutter adapter (dart:ui exists there),
+      # so the regression runs on a pure Dart VM in its own step.
+      - name: Test zuraffa_purchase (pure Dart VM — dart:ui boundary)
+        run: cd packages/zuraffa_purchase && dart test -j 2 test/pure_dart_barrel_test.dart
       - name: Test zuraffa_purchase (Flutter)
         run: cd packages/zuraffa_purchase && flutter test --concurrency=2
       - name: Test the platform packages and the example (Flutter)
