@@ -40,13 +40,15 @@ typedef StoreErrorFactory = PurchaseException Function(IAPError error);
 ///
 /// Null when the label is not an ISO-8601 duration this package reads. A
 /// month is 31 days and a year is 365 — the same lengths the domain's
-/// billing-period fallback uses.
+/// billing-period fallback uses. A zero-day label (`P0D`, what the billing
+/// period label emits for a degenerate period) reads as `Duration.zero`;
+/// other zero-count units are still rejected.
 Duration? storePeriodDuration(String? label) {
   if (label == null) return null;
   final match = RegExp(r'^P(\d+)([DWMY])$').firstMatch(label.toUpperCase());
   if (match == null) return null;
   final count = int.tryParse(match.group(1)!);
-  if (count == null || count <= 0) return null;
+  if (count == null || (count == 0 && match.group(2) != 'D')) return null;
   return switch (match.group(2)) {
     'D' => Duration(days: count),
     'W' => Duration(days: 7 * count),

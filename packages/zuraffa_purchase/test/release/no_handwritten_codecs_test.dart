@@ -198,6 +198,15 @@ List<String> unguardedProjectionWireCalls(String source) {
   ).allMatches(stripped)) {
     receivers.add(match.group(1)!);
   }
+  // Function declarations returning a guarded projection: a call to one is a
+  // receiver even without a type annotation (`final x = buildEvent();`).
+  final guardedFunctions = <String>{};
+  for (final match in RegExp(
+    '^\\s*(?:static\\s+|external\\s+)?(?:$type)\\s+([A-Za-z_\$][\\w\$]*)\\s*(?:<[^>]*>)?\\s*\\(',
+  multiLine: true,
+  ).allMatches(stripped)) {
+    guardedFunctions.add(match.group(1)!);
+  }
   var changed = true;
   while (changed) {
     changed = false;
@@ -209,10 +218,44 @@ List<String> unguardedProjectionWireCalls(String source) {
         changed = true;
       }
     }
+    // A call to a guarded-returning function is a receiver.
+    for (final match in RegExp(
+      '\\b([A-Za-z_\$][\\w\$]*)\\s*=\\s*([A-Za-z_\$][\\w\$]*)\\s*\\(',
+    ).allMatches(stripped)) {
+      if (guardedFunctions.contains(match.group(2)!) &&
+          receivers.add(match.group(1)!)) {
+        changed = true;
+      }
+    }
+    // A collection literal holding a receiver (or a guarded construction)
+    // makes the container a receiver, so its elements are trackable.
+    for (final match in RegExp(
+      '\\b([A-Za-z_\$][\\w\$]*)\\s*=\\s*(?:<[^>]*>)?\\[([^\\]]*)\\]',
+    ).allMatches(stripped)) {
+      final guarded = match
+          .group(2)!
+          .split(',')
+          .map((element) => element.trim())
+          .any((element) =>
+              receivers.contains(element) ||
+              RegExp('^(?:$type)\\s*\\.').hasMatch(element));
+      if (guarded && receivers.add(match.group(1)!)) {
+        changed = true;
+      }
+    }
   }
   final found = <String>[];
   for (final match in RegExp(
     '([A-Za-z_\$][\\w\$]*)\\s*\\.toWire\\s*\\(',
+  ).allMatches(stripped)) {
+    if (!receivers.contains(match.group(1))) continue;
+    found.add(_lineEntry(stripped, match.start, match.group(0)!));
+  }
+  // Element/field access off a receiver collection: `events[0].toWire()`,
+  // `events.list.first.toWire()` — the bare rule above only sees a bare
+  // identifier, so the chain's base is checked here.
+  for (final match in RegExp(
+    '([A-Za-z_\$][\\w\$]*)\\s*(?:\\[[^\\]]*\\]|\\.[A-Za-z_\$][\\w\$]*)+\\.toWire\\s*\\(',
   ).allMatches(stripped)) {
     if (!receivers.contains(match.group(1))) continue;
     found.add(_lineEntry(stripped, match.start, match.group(0)!));
