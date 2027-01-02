@@ -11,10 +11,10 @@ part 'migration.zorphy.dart';
 /// The legacy (v7) purchase-result wire record.
 ///
 /// The field names stay in the v8 camelCase vocabulary; the wire names are the
-/// v7 JSON keys, declared per field. The `zfa entity` plugin has no per-field
-/// wire-name input, so the `@ZorphyField(wireName: …)` annotations below are
-/// added to the emitted contract by hand (arrrrny/zuraffa_codegen gap) while
-/// the codec itself stays generated.
+/// v7 JSON keys, declared per field. The `@ZorphyField(wireName: …)`
+/// annotations below are hand-added on this archetype — `$LegacyPurchaseResult`
+/// is declared in this file — while the generated codec in
+/// `migration.zorphy.dart` stays generated.
 @ZorphyValue()
 abstract class $LegacyPurchaseResult {
   String get status;

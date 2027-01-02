@@ -78,7 +78,7 @@ class Verification {
       if (!harness.available) {
         report.skip(
           'StoreKit test session',
-          'no StoreKit harness on this host (storekit=${_platform()})',
+          'no StoreKit harness on this host',
         );
       } else {
         await harness.clearTransactions();
@@ -441,10 +441,5 @@ class Verification {
     // when the run aborted early (a failed catalog must fail the test now,
     // not after its deadline).
     report.onLine?.call(report.summary);
-  }
-
-  String _platform() {
-    if (harness.available) return 'storekit';
-    return 'no-storekit';
   }
 }
