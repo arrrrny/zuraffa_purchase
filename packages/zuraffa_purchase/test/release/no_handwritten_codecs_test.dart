@@ -203,7 +203,7 @@ List<String> unguardedProjectionWireCalls(String source) {
   final guardedFunctions = <String>{};
   for (final match in RegExp(
     '^\\s*(?:static\\s+|external\\s+)?(?:$type)\\s+([A-Za-z_\$][\\w\$]*)\\s*(?:<[^>]*>)?\\s*\\(',
-  multiLine: true,
+    multiLine: true,
   ).allMatches(stripped)) {
     guardedFunctions.add(match.group(1)!);
   }
@@ -236,9 +236,11 @@ List<String> unguardedProjectionWireCalls(String source) {
           .group(2)!
           .split(',')
           .map((element) => element.trim())
-          .any((element) =>
-              receivers.contains(element) ||
-              RegExp('^(?:$type)\\s*\\.').hasMatch(element));
+          .any(
+            (element) =>
+                receivers.contains(element) ||
+                RegExp('^(?:$type)\\s*\\.').hasMatch(element),
+          );
       if (guarded && receivers.add(match.group(1)!)) {
         changed = true;
       }
@@ -412,25 +414,28 @@ Map<String, Object?> toSafeWire() {
     });
   });
 
-  group('receiver tracking follows function returns and collection elements', () {
-    test('flags a receiver returned from a guarded-projection function', () {
-      final found = unguardedProjectionWireCalls('''
+  group(
+    'receiver tracking follows function returns and collection elements',
+    () {
+      test('flags a receiver returned from a guarded-projection function', () {
+        final found = unguardedProjectionWireCalls('''
 PurchaseTelemetryEvent buildEvent() {
   return PurchaseTelemetryEvent.fromTrusted(name: 'x', attributes: {});
 }
 final event = buildEvent();
 final wire = event.toWire();
 ''');
-      expect(found, hasLength(1), reason: found.join('\n'));
-    });
+        expect(found, hasLength(1), reason: found.join('\n'));
+      });
 
-    test('flags a toWire() on an element of a collection of projections', () {
-      final found = unguardedProjectionWireCalls('''
+      test('flags a toWire() on an element of a collection of projections', () {
+        final found = unguardedProjectionWireCalls('''
 final event = PurchaseTelemetryEvent.fromTrusted(name: 'x', attributes: {});
 final events = [event];
 final wire = events[0].toWire();
 ''');
-      expect(found, hasLength(1), reason: found.join('\n'));
-    });
-  });
+        expect(found, hasLength(1), reason: found.join('\n'));
+      });
+    },
+  );
 }
