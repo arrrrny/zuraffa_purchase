@@ -87,6 +87,30 @@ void main() {
         ]);
       },
     );
+
+    test('an undated purchase falls back to the injected clock', () async {
+      final store = PurchaseSubscriptionStore(
+        port: ScriptedPurchasePort(
+          outcome: const PurchaseOutcome(
+            transactionId: 'tx-1',
+            productId: 'pro.monthly',
+            status: PurchaseStatus.purchased,
+            purchasedAt: 0, // the store reports no purchase date
+          ),
+        ),
+        now: () => 424242,
+      );
+
+      final purchase = await store.purchase(
+        const PurchaseRequest(productId: 'pro.monthly'),
+      );
+
+      expect(purchase.purchasedAt, 424242);
+      expect(
+        purchase.expiresAt,
+        424242 + const Duration(days: 31).inMilliseconds,
+      );
+    });
   });
 }
 

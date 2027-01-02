@@ -207,4 +207,43 @@ void main() {
       1000 + const Duration(days: 31).inMilliseconds,
     );
   });
+
+  test('an undated purchase falls back to the injected clock', () async {
+    final result = await PurchaseStoreAdapter(
+      port: ScriptedPurchasePort(
+        outcome: const PurchaseOutcome(
+          transactionId: 'tx-1',
+          productId: 'pro.monthly',
+          status: PurchaseStatus.purchased,
+          purchasedAt: 0, // the store reports no purchase date
+        ),
+      ),
+      now: () => 424242,
+    ).purchase(request, ZfaContext.root());
+
+    final purchase = result.valueOrNull!;
+    expect(purchase.purchasedAt, 424242);
+    expect(
+      purchase.expiresAt,
+      424242 + const Duration(days: 31).inMilliseconds,
+    );
+  });
+
+  test('a store-reported date wins over the injected clock', () async {
+    final result = await PurchaseStoreAdapter(
+      port: ScriptedPurchasePort(
+        outcome: const PurchaseOutcome(
+          transactionId: 'tx-1',
+          productId: 'pro.monthly',
+          status: PurchaseStatus.purchased,
+          purchasedAt: 1000,
+        ),
+      ),
+      now: () => 424242,
+    ).purchase(request, ZfaContext.root());
+
+    final purchase = result.valueOrNull!;
+    expect(purchase.purchasedAt, 1000);
+    expect(purchase.expiresAt, 1000 + const Duration(days: 31).inMilliseconds);
+  });
 }
