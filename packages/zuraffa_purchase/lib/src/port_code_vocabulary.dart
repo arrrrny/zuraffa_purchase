@@ -2,8 +2,8 @@
 ///
 /// The vocabulary is owned by `zuraffa_subscriptions` — its
 /// `SubscriptionException` factories are the source of truth. This set is a
-/// copy of that vocabulary and must track it: the dependency is `^2.0.0`, so
-/// a 2.x minor may add a code, and an unrecognised code is silently
+/// copy of that vocabulary and must track it: the dependency is `^8.0.0-dev.82`, so
+/// a dev-line bump may add a code, and an unrecognised code is silently
 /// downgraded to `store_unavailable` by the adapter.
 ///
 /// The guard test (`test/purchase_subscription_store_test.dart`) compares
