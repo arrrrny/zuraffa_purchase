@@ -8,11 +8,15 @@ environment:
   sdk: ^3.13.0
 workspace:
   - packages/zuraffa_purchase
-  - packages/zuraffa_purchase_platform_interface
-  - packages/zuraffa_purchase_android
-  - packages/zuraffa_purchase_ios
-  - packages/zuraffa_purchase_macos
   - packages/zuraffa_purchase/example
+  - packages/zuraffa_purchase_platform_interface
+  - packages/zuraffa_purchase_platform_interface/example
+  - packages/zuraffa_purchase_android
+  - packages/zuraffa_purchase_android/example
+  - packages/zuraffa_purchase_ios
+  - packages/zuraffa_purchase_ios/example
+  - packages/zuraffa_purchase_macos
+  - packages/zuraffa_purchase_macos/example
 
 dev_dependencies:
   api_summary: ^1.3.1
