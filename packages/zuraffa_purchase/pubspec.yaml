@@ -3,31 +3,30 @@ name: zuraffa_purchase
 description: >-
   Purchase support for the Zuraffa ecosystem: a typed in-app purchase port behind a
   service, with the StoreKit / Play Billing adapters shipped as federated siblings.
-version: 8.0.0-dev.72
+version: 8.0.0-dev.82
 homepage: https://zuraffa.com
 
 environment:
-  sdk: ^3.13.0
-  flutter: ">=3.41.0"
-
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_core: ^8.0.0-dev.72
-  zuraffa_purchase_platform_interface: ^8.0.0-dev.72
+  zuraffa_core: ^8.0.0-dev.82
+  zuraffa_purchase_platform_interface: ^8.0.0-dev.82
   # The shared store core (the in_app_purchase-backed client and event
   # queue) lives here now: the platform interface is kernel-only, so the
   # plugin that actually speaks the store owns this dependency.
   in_app_purchase: ^3.3.1
   # The archetype annotations behind the generated wire codecs
   # (entitlement document, telemetry projections, journal snapshot).
-  zorphy_annotation: ^3.11.8
+  zorphy_annotation: ^5.0.1
   # The subscription seam this package adapts: `SubscriptionStorePort` is the
   # contract `PurchaseSubscriptionStore` implements, so a consuming app can hand
   # a real store straight to `SubscriptionService`. The dependency is one-way -
   # `zuraffa_subscriptions` pulls in no purchase package, so the family stays
   # acyclic.
-  zuraffa_subscriptions: ^8.0.0-dev.72
+  zuraffa_subscriptions: ^8.0.0-dev.82
 
 dev_dependencies:
   lints: ^6.1.0
@@ -38,12 +37,12 @@ dev_dependencies:
   in_app_purchase_platform_interface: ^1.4.1
   # The mutation audit the `zfa tdd verify` gate runs over the production
   # surface (scoped by mutation-test.xml).
-  zuraffa_mutation_test: ^2.0.11
+  zuraffa_mutation_test: ^2.0.13
 
-  build_runner: ^2.4.0
+  build_runner: ^2.17.2
   # The Zorphy archetype generator: emits the `.zorphy.dart` parts the
   # `$`-prefixed specs declare.
-  zorphy: ^3.11.8
+  zorphy: ^5.0.1
   coverage: ^1.15.1
 flutter:
   plugin:

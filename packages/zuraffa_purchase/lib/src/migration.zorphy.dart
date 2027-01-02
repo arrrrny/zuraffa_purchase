@@ -387,6 +387,31 @@ class LegacyPurchaseResultMockData {
   }
 }
 
+class LegacyPurchaseResultWireFixtures {
+  LegacyPurchaseResultWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return LegacyPurchaseResultMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('status'));
+    maps.add(Map<String, Object?>.of(base)..['status'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('product_id'));
+    maps.add(Map<String, Object?>.of(base)..['product_id'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('transaction_id'));
+    maps.add(Map<String, Object?>.of(base)..['transaction_id'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('purchased_at'));
+    maps.add(Map<String, Object?>.of(base)..['purchased_at'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['expires_at'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['pending_finish'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base)..['receipt'] = 12345);
+    return maps;
+  }
+}
+
 String _boundaryDescribe(Object? value) {
   if (value == null) {
     return 'null';
@@ -662,43 +687,102 @@ final class _LegacyPurchaseResultDescriptor
     implements ZorphyValueDescriptor<LegacyPurchaseResult> {
   const _LegacyPurchaseResultDescriptor._();
 
+  static final List<ZorphyDescriptorField<LegacyPurchaseResult, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
+      'status',
+      (entity) => entity.status,
+      (entity, value) => entity.copyWith(status: value as String),
+    )),
+    (ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
+      'productId',
+      (entity) => entity.productId,
+      (entity, value) => entity.copyWith(productId: value as String),
+    )),
+    (ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
+      'transactionId',
+      (entity) => entity.transactionId,
+      (entity, value) => entity.copyWith(transactionId: value as String),
+    )),
+    (ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
+      'purchasedAt',
+      (entity) => entity.purchasedAt,
+      (entity, value) => entity.copyWith(purchasedAt: value as int),
+    )),
+    (ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
+      'expiresAt',
+      (entity) => entity.expiresAt,
+      (entity, value) => entity.copyWith(expiresAt: value as int?),
+    )),
+    (ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
+      'pendingFinish',
+      (entity) => entity.pendingFinish,
+      (entity, value) => entity.copyWith(pendingFinish: value as bool?),
+    )),
+    (ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
+      'receipt',
+      (entity) => entity.receipt,
+      (entity, value) => entity.copyWith(receipt: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    LegacyPurchaseResult.statusPointer,
+    LegacyPurchaseResult.productIdPointer,
+    LegacyPurchaseResult.transactionIdPointer,
+    LegacyPurchaseResult.purchasedAtPointer,
+    LegacyPurchaseResult.expiresAtPointer,
+    LegacyPurchaseResult.pendingFinishPointer,
+    LegacyPurchaseResult.receiptPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    LegacyPurchaseResult.statusPointer,
+    '/product_id',
+    '/transaction_id',
+    '/purchased_at',
+    '/expires_at',
+    '/pending_finish',
+    LegacyPurchaseResult.receiptPointer,
+  ];
+
   String get typeName {
     return 'LegacyPurchaseResult';
   }
 
-  List<Field<LegacyPurchaseResult, Object?>> get fields {
+  List<ZorphyDescriptorField<LegacyPurchaseResult, Object?>> get fields {
     return [
-      Field<LegacyPurchaseResult, Object?>(
+      ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
         'status',
         (entity) => entity.status,
         (entity, value) => entity.copyWith(status: value as String),
       ),
-      Field<LegacyPurchaseResult, Object?>(
+      ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
         'productId',
         (entity) => entity.productId,
         (entity, value) => entity.copyWith(productId: value as String),
       ),
-      Field<LegacyPurchaseResult, Object?>(
+      ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
         'transactionId',
         (entity) => entity.transactionId,
         (entity, value) => entity.copyWith(transactionId: value as String),
       ),
-      Field<LegacyPurchaseResult, Object?>(
+      ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
         'purchasedAt',
         (entity) => entity.purchasedAt,
         (entity, value) => entity.copyWith(purchasedAt: value as int),
       ),
-      Field<LegacyPurchaseResult, Object?>(
+      ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
         'expiresAt',
         (entity) => entity.expiresAt,
         (entity, value) => entity.copyWith(expiresAt: value as int?),
       ),
-      Field<LegacyPurchaseResult, Object?>(
+      ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
         'pendingFinish',
         (entity) => entity.pendingFinish,
         (entity, value) => entity.copyWith(pendingFinish: value as bool?),
       ),
-      Field<LegacyPurchaseResult, Object?>(
+      ZorphyDescriptorField<LegacyPurchaseResult, Object?>(
         'receipt',
         (entity) => entity.receipt,
         (entity, value) => entity.copyWith(receipt: value as String?),
@@ -717,12 +801,25 @@ final class _LegacyPurchaseResultDescriptor
     return LegacyPurchaseResult.fromWire(raw, mode: mode);
   }
 
-  Field<LegacyPurchaseResult, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<LegacyPurchaseResult, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<LegacyPurchaseResult, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }

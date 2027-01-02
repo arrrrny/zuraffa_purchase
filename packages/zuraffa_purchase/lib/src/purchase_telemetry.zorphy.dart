@@ -178,7 +178,7 @@ final class PurchaseUiEntitlementLeaf
     }
     final map = <String, Object?>{};
     map['productId'] = this.productId;
-    map['state'] = this.state.name;
+    map['state'] = EnumName(this.state).name;
     final _expiresAt = this.expiresAt;
     if (_expiresAt != null) {
       map['expiresAt'] = _expiresAt;
@@ -291,6 +291,26 @@ class PurchaseUiEntitlementLeafMockData {
       count,
       (index) => single(seed: index),
     );
+  }
+}
+
+class PurchaseUiEntitlementLeafWireFixtures {
+  PurchaseUiEntitlementLeafWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return PurchaseUiEntitlementLeafMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('productId'));
+    maps.add(Map<String, Object?>.of(base)..['productId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('state'));
+    maps.add(Map<String, Object?>.of(base)..['expiresAt'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..remove('label'));
+    maps.add(Map<String, Object?>.of(base)..['label'] = 12345);
+    return maps;
   }
 }
 
@@ -577,6 +597,26 @@ class PurchaseUiScreenDocumentMockData {
   }
 }
 
+class PurchaseUiScreenDocumentWireFixtures {
+  PurchaseUiScreenDocumentWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return PurchaseUiScreenDocumentMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('screenId'));
+    maps.add(Map<String, Object?>.of(base)..['screenId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('userId'));
+    maps.add(Map<String, Object?>.of(base)..['userId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('leaves'));
+    maps.add(Map<String, Object?>.of(base)..['leaves'] = 'not-a-list');
+    return maps;
+  }
+}
+
 final class PurchaseTelemetryEvent
     implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   PurchaseTelemetryEvent.fromTrusted({
@@ -815,6 +855,24 @@ class PurchaseTelemetryEventMockData {
       count,
       (index) => single(seed: index),
     );
+  }
+}
+
+class PurchaseTelemetryEventWireFixtures {
+  PurchaseTelemetryEventWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return PurchaseTelemetryEventMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('name'));
+    maps.add(Map<String, Object?>.of(base)..['name'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('attributes'));
+    maps.add(Map<String, Object?>.of(base)..['attributes'] = 'not-a-map');
+    return maps;
   }
 }
 
@@ -1252,28 +1310,66 @@ final class _PurchaseUiEntitlementLeafDescriptor
     implements ZorphyValueDescriptor<PurchaseUiEntitlementLeaf> {
   const _PurchaseUiEntitlementLeafDescriptor._();
 
+  static final List<ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>(
+      'productId',
+      (entity) => entity.productId,
+      (entity, value) => entity.copyWith(productId: value as String),
+    )),
+    (ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>(
+      'state',
+      (entity) => entity.state,
+      (entity, value) => entity.copyWith(state: value as EntitlementState),
+    )),
+    (ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>(
+      'expiresAt',
+      (entity) => entity.expiresAt,
+      (entity, value) => entity.copyWith(expiresAt: value as int?),
+    )),
+    (ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>(
+      'label',
+      (entity) => entity.label,
+      (entity, value) => entity.copyWith(label: value as String),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    PurchaseUiEntitlementLeaf.productIdPointer,
+    PurchaseUiEntitlementLeaf.statePointer,
+    PurchaseUiEntitlementLeaf.expiresAtPointer,
+    PurchaseUiEntitlementLeaf.labelPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    PurchaseUiEntitlementLeaf.productIdPointer,
+    PurchaseUiEntitlementLeaf.statePointer,
+    PurchaseUiEntitlementLeaf.expiresAtPointer,
+    PurchaseUiEntitlementLeaf.labelPointer,
+  ];
+
   String get typeName {
     return 'PurchaseUiEntitlementLeaf';
   }
 
-  List<Field<PurchaseUiEntitlementLeaf, Object?>> get fields {
+  List<ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>> get fields {
     return [
-      Field<PurchaseUiEntitlementLeaf, Object?>(
+      ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>(
         'productId',
         (entity) => entity.productId,
         (entity, value) => entity.copyWith(productId: value as String),
       ),
-      Field<PurchaseUiEntitlementLeaf, Object?>(
+      ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>(
         'state',
         (entity) => entity.state,
         (entity, value) => entity.copyWith(state: value as EntitlementState),
       ),
-      Field<PurchaseUiEntitlementLeaf, Object?>(
+      ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>(
         'expiresAt',
         (entity) => entity.expiresAt,
         (entity, value) => entity.copyWith(expiresAt: value as int?),
       ),
-      Field<PurchaseUiEntitlementLeaf, Object?>(
+      ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>(
         'label',
         (entity) => entity.label,
         (entity, value) => entity.copyWith(label: value as String),
@@ -1292,12 +1388,25 @@ final class _PurchaseUiEntitlementLeafDescriptor
     return PurchaseUiEntitlementLeaf.fromWire(raw, mode: mode);
   }
 
-  Field<PurchaseUiEntitlementLeaf, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<PurchaseUiEntitlementLeaf, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -1308,23 +1417,55 @@ final class _PurchaseUiScreenDocumentDescriptor
     implements ZorphyValueDescriptor<PurchaseUiScreenDocument> {
   const _PurchaseUiScreenDocumentDescriptor._();
 
+  static final List<ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>(
+      'screenId',
+      (entity) => entity.screenId,
+      (entity, value) => entity.copyWith(screenId: value as String),
+    )),
+    (ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>(
+      'userId',
+      (entity) => entity.userId,
+      (entity, value) => entity.copyWith(userId: value as String),
+    )),
+    (ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>(
+      'leaves',
+      (entity) => entity.leaves,
+      (entity, value) =>
+          entity.copyWith(leaves: value as List<PurchaseUiEntitlementLeaf>),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    PurchaseUiScreenDocument.screenIdPointer,
+    PurchaseUiScreenDocument.userIdPointer,
+    PurchaseUiScreenDocument.leavesPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    PurchaseUiScreenDocument.screenIdPointer,
+    PurchaseUiScreenDocument.userIdPointer,
+    PurchaseUiScreenDocument.leavesPointer,
+  ];
+
   String get typeName {
     return 'PurchaseUiScreenDocument';
   }
 
-  List<Field<PurchaseUiScreenDocument, Object?>> get fields {
+  List<ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>> get fields {
     return [
-      Field<PurchaseUiScreenDocument, Object?>(
+      ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>(
         'screenId',
         (entity) => entity.screenId,
         (entity, value) => entity.copyWith(screenId: value as String),
       ),
-      Field<PurchaseUiScreenDocument, Object?>(
+      ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>(
         'userId',
         (entity) => entity.userId,
         (entity, value) => entity.copyWith(userId: value as String),
       ),
-      Field<PurchaseUiScreenDocument, Object?>(
+      ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>(
         'leaves',
         (entity) => entity.leaves,
         (entity, value) =>
@@ -1344,12 +1485,25 @@ final class _PurchaseUiScreenDocumentDescriptor
     return PurchaseUiScreenDocument.fromWire(raw, mode: mode);
   }
 
-  Field<PurchaseUiScreenDocument, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<PurchaseUiScreenDocument, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -1360,18 +1514,43 @@ final class _PurchaseTelemetryEventDescriptor
     implements ZorphyValueDescriptor<PurchaseTelemetryEvent> {
   const _PurchaseTelemetryEventDescriptor._();
 
+  static final List<ZorphyDescriptorField<PurchaseTelemetryEvent, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<PurchaseTelemetryEvent, Object?>(
+      'name',
+      (entity) => entity.name,
+      (entity, value) => entity.copyWith(name: value as String),
+    )),
+    (ZorphyDescriptorField<PurchaseTelemetryEvent, Object?>(
+      'attributes',
+      (entity) => entity.attributes,
+      (entity, value) =>
+          entity.copyWith(attributes: value as Map<String, Object?>),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    PurchaseTelemetryEvent.namePointer,
+    PurchaseTelemetryEvent.attributesPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    PurchaseTelemetryEvent.namePointer,
+    PurchaseTelemetryEvent.attributesPointer,
+  ];
+
   String get typeName {
     return 'PurchaseTelemetryEvent';
   }
 
-  List<Field<PurchaseTelemetryEvent, Object?>> get fields {
+  List<ZorphyDescriptorField<PurchaseTelemetryEvent, Object?>> get fields {
     return [
-      Field<PurchaseTelemetryEvent, Object?>(
+      ZorphyDescriptorField<PurchaseTelemetryEvent, Object?>(
         'name',
         (entity) => entity.name,
         (entity, value) => entity.copyWith(name: value as String),
       ),
-      Field<PurchaseTelemetryEvent, Object?>(
+      ZorphyDescriptorField<PurchaseTelemetryEvent, Object?>(
         'attributes',
         (entity) => entity.attributes,
         (entity, value) =>
@@ -1391,12 +1570,25 @@ final class _PurchaseTelemetryEventDescriptor
     return PurchaseTelemetryEvent.fromWire(raw, mode: mode);
   }
 
-  Field<PurchaseTelemetryEvent, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<PurchaseTelemetryEvent, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<PurchaseTelemetryEvent, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }

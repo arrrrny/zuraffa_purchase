@@ -4,17 +4,16 @@ description: >-
   The platform contract for zuraffa_purchase's OS adapters: the StoreApi
   contract, the StoreClient transport seam, and the ZuraffaPurchasePlatform
   port every OS implementation registers through.
-version: 8.0.0-dev.72
+version: 8.0.0-dev.82
 homepage: https://zuraffa.com
 
 environment:
-  sdk: ^3.13.0
-
+  sdk: ^3.14.0
 dependencies:
   # The only dependency: this package is the kernel-facing contract of the
   # federated family, so it must stay free of Flutter widgets and of the
   # store plugin the OS adapters carry.
-  zuraffa_core: ^8.0.0-dev.72
+  zuraffa_core: ^8.0.0-dev.82
 
 dev_dependencies:
   lints: ^6.1.0

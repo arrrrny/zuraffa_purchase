@@ -176,7 +176,7 @@ final class EntitlementEntry
     }
     final map = <String, Object?>{};
     map['productId'] = this.productId;
-    map['state'] = this.state.name;
+    map['state'] = EnumName(this.state).name;
     map['grantedAt'] = this.grantedAt;
     final _expiresAt = this.expiresAt;
     if (_expiresAt != null) {
@@ -286,6 +286,26 @@ class EntitlementEntryMockData {
       count,
       (index) => single(seed: index),
     );
+  }
+}
+
+class EntitlementEntryWireFixtures {
+  EntitlementEntryWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return EntitlementEntryMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('productId'));
+    maps.add(Map<String, Object?>.of(base)..['productId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('state'));
+    maps.add(Map<String, Object?>.of(base)..remove('grantedAt'));
+    maps.add(Map<String, Object?>.of(base)..['grantedAt'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['expiresAt'] = 'not-an-int');
+    return maps;
   }
 }
 
@@ -605,6 +625,28 @@ class EntitlementDocumentMockData {
       count,
       (index) => single(seed: index),
     );
+  }
+}
+
+class EntitlementDocumentWireFixtures {
+  EntitlementDocumentWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return EntitlementDocumentMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('userId'));
+    maps.add(Map<String, Object?>.of(base)..['userId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('revision'));
+    maps.add(Map<String, Object?>.of(base)..['revision'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..remove('generatedAt'));
+    maps.add(Map<String, Object?>.of(base)..['generatedAt'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..remove('entries'));
+    maps.add(Map<String, Object?>.of(base)..['entries'] = 'not-a-map');
+    return maps;
   }
 }
 
@@ -950,28 +992,66 @@ final class _EntitlementEntryDescriptor
     implements ZorphyValueDescriptor<EntitlementEntry> {
   const _EntitlementEntryDescriptor._();
 
+  static final List<ZorphyDescriptorField<EntitlementEntry, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<EntitlementEntry, Object?>(
+      'productId',
+      (entity) => entity.productId,
+      (entity, value) => entity.copyWith(productId: value as String),
+    )),
+    (ZorphyDescriptorField<EntitlementEntry, Object?>(
+      'state',
+      (entity) => entity.state,
+      (entity, value) => entity.copyWith(state: value as EntitlementState),
+    )),
+    (ZorphyDescriptorField<EntitlementEntry, Object?>(
+      'grantedAt',
+      (entity) => entity.grantedAt,
+      (entity, value) => entity.copyWith(grantedAt: value as int),
+    )),
+    (ZorphyDescriptorField<EntitlementEntry, Object?>(
+      'expiresAt',
+      (entity) => entity.expiresAt,
+      (entity, value) => entity.copyWith(expiresAt: value as int?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    EntitlementEntry.productIdPointer,
+    EntitlementEntry.statePointer,
+    EntitlementEntry.grantedAtPointer,
+    EntitlementEntry.expiresAtPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    EntitlementEntry.productIdPointer,
+    EntitlementEntry.statePointer,
+    EntitlementEntry.grantedAtPointer,
+    EntitlementEntry.expiresAtPointer,
+  ];
+
   String get typeName {
     return 'EntitlementEntry';
   }
 
-  List<Field<EntitlementEntry, Object?>> get fields {
+  List<ZorphyDescriptorField<EntitlementEntry, Object?>> get fields {
     return [
-      Field<EntitlementEntry, Object?>(
+      ZorphyDescriptorField<EntitlementEntry, Object?>(
         'productId',
         (entity) => entity.productId,
         (entity, value) => entity.copyWith(productId: value as String),
       ),
-      Field<EntitlementEntry, Object?>(
+      ZorphyDescriptorField<EntitlementEntry, Object?>(
         'state',
         (entity) => entity.state,
         (entity, value) => entity.copyWith(state: value as EntitlementState),
       ),
-      Field<EntitlementEntry, Object?>(
+      ZorphyDescriptorField<EntitlementEntry, Object?>(
         'grantedAt',
         (entity) => entity.grantedAt,
         (entity, value) => entity.copyWith(grantedAt: value as int),
       ),
-      Field<EntitlementEntry, Object?>(
+      ZorphyDescriptorField<EntitlementEntry, Object?>(
         'expiresAt',
         (entity) => entity.expiresAt,
         (entity, value) => entity.copyWith(expiresAt: value as int?),
@@ -990,12 +1070,26 @@ final class _EntitlementEntryDescriptor
     return EntitlementEntry.fromWire(raw, mode: mode);
   }
 
-  Field<EntitlementEntry, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<EntitlementEntry, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<EntitlementEntry, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -1006,28 +1100,67 @@ final class _EntitlementDocumentDescriptor
     implements ZorphyValueDescriptor<EntitlementDocument> {
   const _EntitlementDocumentDescriptor._();
 
+  static final List<ZorphyDescriptorField<EntitlementDocument, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<EntitlementDocument, Object?>(
+      'userId',
+      (entity) => entity.userId,
+      (entity, value) => entity.copyWith(userId: value as String),
+    )),
+    (ZorphyDescriptorField<EntitlementDocument, Object?>(
+      'revision',
+      (entity) => entity.revision,
+      (entity, value) => entity.copyWith(revision: value as int),
+    )),
+    (ZorphyDescriptorField<EntitlementDocument, Object?>(
+      'generatedAt',
+      (entity) => entity.generatedAt,
+      (entity, value) => entity.copyWith(generatedAt: value as int),
+    )),
+    (ZorphyDescriptorField<EntitlementDocument, Object?>(
+      'entries',
+      (entity) => entity.entries,
+      (entity, value) =>
+          entity.copyWith(entries: value as Map<String, EntitlementEntry>),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    EntitlementDocument.userIdPointer,
+    EntitlementDocument.revisionPointer,
+    EntitlementDocument.generatedAtPointer,
+    EntitlementDocument.entriesPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    EntitlementDocument.userIdPointer,
+    EntitlementDocument.revisionPointer,
+    EntitlementDocument.generatedAtPointer,
+    EntitlementDocument.entriesPointer,
+  ];
+
   String get typeName {
     return 'EntitlementDocument';
   }
 
-  List<Field<EntitlementDocument, Object?>> get fields {
+  List<ZorphyDescriptorField<EntitlementDocument, Object?>> get fields {
     return [
-      Field<EntitlementDocument, Object?>(
+      ZorphyDescriptorField<EntitlementDocument, Object?>(
         'userId',
         (entity) => entity.userId,
         (entity, value) => entity.copyWith(userId: value as String),
       ),
-      Field<EntitlementDocument, Object?>(
+      ZorphyDescriptorField<EntitlementDocument, Object?>(
         'revision',
         (entity) => entity.revision,
         (entity, value) => entity.copyWith(revision: value as int),
       ),
-      Field<EntitlementDocument, Object?>(
+      ZorphyDescriptorField<EntitlementDocument, Object?>(
         'generatedAt',
         (entity) => entity.generatedAt,
         (entity, value) => entity.copyWith(generatedAt: value as int),
       ),
-      Field<EntitlementDocument, Object?>(
+      ZorphyDescriptorField<EntitlementDocument, Object?>(
         'entries',
         (entity) => entity.entries,
         (entity, value) =>
@@ -1047,12 +1180,25 @@ final class _EntitlementDocumentDescriptor
     return EntitlementDocument.fromWire(raw, mode: mode);
   }
 
-  Field<EntitlementDocument, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<EntitlementDocument, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<EntitlementDocument, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }

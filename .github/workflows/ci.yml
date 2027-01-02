@@ -27,7 +27,7 @@ jobs:
     # the first `dart pub get`, so it resolves this workspace's `sdk: flutter`
     # members (arrrrny/zuraffa_ci#147) and the job runs instead of being
     # disabled.
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@0187a1824ec561d6b0c2df27f13fe10d2cdcd987 # v1.5.0
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@7e191fb5a670167d04b67c1cce9cdfa77fe5b005 # v1.5.0
   workspace:
     if: github.event.action != 'closed'
     name: workspace (format, analyze, proof, tests)
