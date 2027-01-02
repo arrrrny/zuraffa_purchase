@@ -368,4 +368,26 @@ Map<String, Object?> toSafeWire() {
       expect(found, isEmpty, reason: found.join('\n'));
     });
   });
+
+  group('receiver tracking follows function returns and collection elements', () {
+    test('flags a receiver returned from a guarded-projection function', () {
+      final found = unguardedProjectionWireCalls('''
+PurchaseTelemetryEvent buildEvent() {
+  return PurchaseTelemetryEvent.fromTrusted(name: 'x', attributes: {});
+}
+final event = buildEvent();
+final wire = event.toWire();
+''');
+      expect(found, hasLength(1), reason: found.join('\n'));
+    });
+
+    test('flags a toWire() on an element of a collection of projections', () {
+      final found = unguardedProjectionWireCalls('''
+final event = PurchaseTelemetryEvent.fromTrusted(name: 'x', attributes: {});
+final events = [event];
+final wire = events[0].toWire();
+''');
+      expect(found, hasLength(1), reason: found.join('\n'));
+    });
+  });
 }
