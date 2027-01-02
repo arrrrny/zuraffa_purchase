@@ -1,3 +1,4 @@
+import 'package:zuraffa_purchase/flutter.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 import 'macos_purchase_exception.dart';
