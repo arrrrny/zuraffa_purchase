@@ -43,8 +43,6 @@ topics:
   - play-billing
   - zuraffa
 
-# NOTE: dependency overrides live only in the dependency_overrides section
-# above - a fleet_pubspec_tool run once appended duplicates here inside the
-# topics list and broke every pub command (arrrrny/zuraffa_purchase#8).
+# NOTE: never commit dependency_overrides to this manifest (enforced by test/release/federated_blueprint_test.dart).
 
 resolution: workspace

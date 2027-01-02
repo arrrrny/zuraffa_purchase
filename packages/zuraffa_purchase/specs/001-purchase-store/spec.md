@@ -11,6 +11,15 @@ the real in-app purchase domain and wires it to `in_app_purchase`.)
 
 **Template Version**: `zuraffa-1.0`
 
+**Amended v8** (2027-01-02): the package split described below has since
+changed — `zuraffa_purchase` is a Flutter package owning the domain and the
+store core, and `zuraffa_purchase_platform_interface` is the kernel-only
+contract. The composition is the v8 `PurchaseModule` (a `ZfaModule`) composed
+by the host into its bootstrap, with the OS adapters exposing
+`createIosPurchaseModule` / `createMacosPurchaseModule` /
+`createAndroidPurchaseModule` and registering `ZuraffaPurchasePlatform`. See
+"Package layout", "Layer Contracts" and SC-004 for the v8 wording.
+
 **Input**: User description: "implement the full federated zuraffa_purchase package
 using the latest zfa binary with TDD, as the wrapper for in_app_purchase_storekit,
 so zuraffa_subscriptions can use it directly."
@@ -35,14 +44,15 @@ purchase port, so a consuming app wires the store once and hands it to
 
 | Package | Kind | Role |
 | --- | --- | --- |
-| `zuraffa_purchase` | pure Dart | App-facing domain: `CatalogProduct`, `PurchaseOutcome`, `PurchaseStatus`, `PurchaseIntent`, `PurchasePort`, `PurchaseException`, `PurchaseService`, the `StoreApi` seam, `StoreApiPurchasePort`, `PurchaseSubscriptionStore`, `RecordingStoreApi`, DI |
-| `zuraffa_purchase_platform_interface` | Flutter | The store implementation: the `StoreClient` transport seam, the `in_app_purchase`-backed client, the `StoreEventQueue`, and the `StoreApi` flow (`InAppPurchaseStoreApi`) |
+| `zuraffa_purchase` | Flutter | App-facing domain + store core: `CatalogProduct`, `PurchaseOutcome`, `PurchaseStatus`, `PurchaseIntent`, `PurchasePort`, `PurchaseException`, `PurchaseService`, the `StoreApi` flow (`InAppPurchaseStoreApi`), `StoreApiPurchasePort`, `PurchaseSubscriptionStore`, `RecordingStoreApi`, DI |
+| `zuraffa_purchase_platform_interface` | Dart | Kernel-only contract: the `StoreClient` transport seam, the `StoreApi` contract, and the `ZuraffaPurchasePlatform` port / `zuraffaPurchasePlatformRegistry` every OS adapter registers through |
 | `zuraffa_purchase_macos` | Flutter | StoreKit adapter over `in_app_purchase` / `in_app_purchase_storekit` |
 | `zuraffa_purchase_ios` | Flutter | StoreKit adapter over `in_app_purchase` / `in_app_purchase_storekit` |
 | `zuraffa_purchase_android` | Flutter | Play Billing adapter over `in_app_purchase` / `in_app_purchase_android` |
 
-The dependency graph is a DAG: `zuraffa_purchase` ← `zuraffa_purchase_platform_interface` ←
-the three adapters. `zuraffa_purchase` additionally depends on
+The dependency graph is a DAG: `zuraffa_purchase` → `zuraffa_purchase_platform_interface`,
+and the three adapters → both `zuraffa_purchase` and
+`zuraffa_purchase_platform_interface`. `zuraffa_purchase` additionally depends on
 `zuraffa_subscriptions` for the `SubscriptionStorePort` seam;
 `zuraffa_subscriptions` does NOT depend on any purchase package, so the graph
 stays acyclic.
@@ -231,11 +241,13 @@ fake store and asserting the subscription-shaped results.
   with stable machine codes and a `recoverable` flag; a raised typed failure MUST
   grant nothing and MUST NOT be reported as a purchase.
             traces: PurchaseException.code
-- **FR-013**: The composition root `registerPurchaseDependencies` MUST register the
-  purchase port, the purchase service and the subscription store as lazy
-  singletons on the provided `GetIt`; repeated resolution MUST yield identical
-  instances, and an injected port MUST be honored.
-            traces: CompositionRoot.registerPurchaseDependencies
+- **FR-013**: The v8 composition root `PurchaseModule` (a `ZfaModule`) MUST be
+  composed by the host into its bootstrap; the adapters expose
+  `createIosPurchaseModule` / `createMacosPurchaseModule` /
+  `createAndroidPurchaseModule` and register `ZuraffaPurchasePlatform` on
+  `zuraffaPurchasePlatformRegistry`. Repeated construction over the same store
+  MUST yield identical services, and an injected port MUST be honored.
+            traces: PurchaseModule
 
 ## Layer Contracts
 
@@ -245,7 +257,8 @@ fake store and asserting the subscription-shaped results.
 - `StoreApiPurchasePort`: `products(List<String>) -> List<CatalogProduct>`, `purchase(PurchaseIntent) -> PurchaseOutcome`, `restore() -> List<PurchaseOutcome>`, `finish(String) -> void`
 - `PurchaseSubscriptionStore`: `fetchProducts(List<String>) -> List<Product>`, `purchase(PurchaseRequest) -> StorePurchase`, `restore() -> List<StorePurchase>`, `finishPurchase(String) -> void`
 - `PurchaseException`: `code() -> String`
-- `CompositionRoot`: `registerPurchaseDependencies(GetIt) -> void`
+- `PurchaseModule`: a `ZfaModule` the host composes into its bootstrap; exposes
+  `service`, `subscriptionStore` and `port` as getters
 
 **Data**:
 - `StoreApi`: `isAvailable() -> Future<bool>`, `queryProducts(Set<String>) -> List<StoreProduct>`, `purchase(StorePurchaseRequest) -> StoreTransaction`, `restore() -> List<StoreTransaction>`, `complete(String) -> void`
@@ -281,7 +294,10 @@ fake store and asserting the subscription-shaped results.
 - **SC-003**: All five packages pass `dart analyze` with no findings, and every
   package's test suite is green.
 - **SC-004**: The macOS, iOS and Android adapters each implement the same
-  `StoreApi` contract and register it on the provided `GetIt`.
+  `StoreApi` contract and register `ZuraffaPurchasePlatform` on
+  `zuraffaPurchasePlatformRegistry` from their `registerWith()`;
+  `createIosPurchaseModule` / `createMacosPurchaseModule` /
+  `createAndroidPurchaseModule` compose a `PurchaseModule` over it.
 - **SC-005**: `zuraffa_subscriptions` consumes the purchase port through
   `PurchaseSubscriptionStore` without any change to `zuraffa_subscriptions`
   itself — the subscription package keeps no dependency on any purchase package.
@@ -295,7 +311,7 @@ fake store and asserting the subscription-shaped results.
   `package:in_app_purchase` exposes on every platform.
 - The clock is injectable so purchase timestamps and expiry derivation are
   deterministic under test.
-- `zuraffa_subscriptions` 2.0.0's `SubscriptionStorePort` is the seam this
+- `zuraffa_subscriptions` 8.0.0-dev.82's `SubscriptionStorePort` is the seam this
   package adapts; its shape is treated as fixed.
 - The TDD cycle for this feature runs in `packages/zuraffa_purchase` — the
   pure-Dart package the domain lives in. The store flow in

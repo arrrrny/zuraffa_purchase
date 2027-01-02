@@ -1,9 +1,11 @@
 # zuraffa_purchase_platform_interface
 
-The shared store core of the `zuraffa_purchase` family: the transport seam the
-store flow runs over, the `in_app_purchase`-backed client, the event queue that
-turns a firehose of transactions into a terminal purchase and a settled
-restore, and the `StoreApi` implementation.
+The kernel-only platform contract of the `zuraffa_purchase` family: the
+`StoreApi` contract, the `StoreClient` transport seam, and the
+`ZuraffaPurchasePlatform` port with its `zuraffaPurchasePlatformRegistry`
+registry every OS adapter registers through. It depends on `zuraffa_core` only —
+no Flutter and no `in_app_purchase`. The `in_app_purchase`-backed client, the
+event queue and the `StoreApi` flow live in `packages/zuraffa_purchase`.
 
 Part of the [zuraffa_purchase](https://github.com/arrrrny/zuraffa_purchase) federated monorepo, built on the
 [Zuraffa](https://pub.dev/packages/zuraffa) framework.
@@ -18,21 +20,29 @@ their platform (`zuraffa_purchase_macos`, `zuraffa_purchase_ios`,
 Reach for it directly when you drive the store yourself:
 
 ```dart
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:zuraffa_purchase_platform_interface/zuraffa_purchase_platform_interface.dart';
 
-final store = InAppPurchaseStoreApi(
-  client: InAppPurchaseStoreClient(purchases: InAppPurchase.instance),
-  purchaseTimeout: const Duration(minutes: 2),
-  restoreQuietPeriod: const Duration(seconds: 2),
-);
+// The barrel exports the kernel contract only — no in_app_purchase types:
+//   StoreApi, StoreProduct, StoreTransaction, StorePurchaseRequest,
+//   StoreTransactionStatus, StoreClient, ZuraffaPurchasePlatform,
+//   zuraffaPurchasePlatformRegistry.
+
+// Read the platform implementation the active OS adapter registered:
+final ZuraffaPurchasePlatform platform = zuraffaPurchasePlatformRegistry.port;
+final StoreApi store = platform.createStore();
 ```
 
-`InAppPurchaseStoreApi` is the `StoreApi` the domain package consumes: a
-purchase resolves on the terminal transaction for the requested product, a
-restore settles after a quiet window (so a slow restore is never reported as an
-empty restore), and a purchase that never settles fails with a typed, named
-timeout instead of hanging.
+`ZuraffaPurchasePlatform` is the port every OS adapter registers through, and
+`zuraffaPurchasePlatformRegistry` (a `ZfaPlatformPortRegistry` from
+`zuraffa_core`) resolves it — lazily on first read, resettable in tests with
+`resetForTesting()`.
+
+The `in_app_purchase`-backed client and the `StoreApi` flow —
+`InAppPurchaseStoreApi`, with its purchase-timeout and quiet-window semantics —
+live in `packages/zuraffa_purchase`: an app composes it through
+`PurchaseModule(store: ...)` or an adapter's `createIosPurchaseModule()`,
+`createMacosPurchaseModule()` or `createAndroidPurchaseModule()`, which register
+`ZuraffaPurchasePlatform` through their `registerWith()`.
 
 ## Develop
 
