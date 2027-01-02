@@ -41,7 +41,9 @@ String _repoRoot() {
     }
     final parent = dir.parent;
     if (parent.path == dir.path) {
-      throw StateError('no workspace pubspec.yaml above ${Directory.current.path}');
+      throw StateError(
+        'no workspace pubspec.yaml above ${Directory.current.path}',
+      );
     }
     dir = parent;
   }
