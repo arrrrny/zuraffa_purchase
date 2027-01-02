@@ -1,4 +1,6 @@
 import 'package:test/test.dart';
+import 'package:zuraffa_purchase/src/billing_period_label.dart';
+import 'package:zuraffa_purchase/src/store_dialect.dart';
 import 'package:zuraffa_purchase/zuraffa_purchase.dart';
 
 /// A catalog entry that lets the store derive the period label itself —
@@ -85,6 +87,15 @@ void main() {
       ).fetchProducts(['pro.monthly']);
 
       expect(products.single.period, 'P1Y');
+    });
+  });
+
+  group('the billing period label round-trips through the store dialect', () {
+    test('a zero period labels P0D and parses back to Duration.zero', () {
+      final label = billingPeriodLabel(Duration.zero);
+
+      expect(label, 'P0D');
+      expect(storePeriodDuration(label), Duration.zero);
     });
   });
 }
