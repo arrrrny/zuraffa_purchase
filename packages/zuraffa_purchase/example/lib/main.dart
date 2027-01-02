@@ -76,8 +76,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   diagnose('dart-main');
 
-  const mode = String.fromEnvironment('EXAMPLE_MODE', defaultValue: 'manual');
-
   final harness = StoreKitHarness();
   final storekitJson = await rootBundle.loadString('assets/Products.storekit');
   const storekitEnabled = bool.fromEnvironment(
@@ -125,7 +123,7 @@ Future<void> main() async {
     }
   }
 
-  debugPrint('EXAMPLE: runApp (mode=$mode)');
+  debugPrint('EXAMPLE: runApp');
   runApp(
     PurchaseExampleApp(
       platform: purchase.platform,
